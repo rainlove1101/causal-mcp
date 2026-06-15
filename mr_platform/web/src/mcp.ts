@@ -1,0 +1,367 @@
+import type { GWASResult, MRAnalysisOutput, SensitivityResult, IVSelectionResult } from './types';
+
+// MCP Bridge — connects the React frontend to the MR analysis MCP server
+// In production, this communicates via stdio or HTTP to the Python MCP server.
+// For the MVP, we expose the same interface for both real MCP and mock fallback.
+
+const MCP_SERVER_URL = 'http://localhost:8765/mcp';
+
+interface McpResponse {
+  content: Array<{ type: string; text: string }>;
+  isError?: boolean;
+}
+
+async function mcpCall(toolName: string, args: Record<string, unknown>): Promise<unknown> {
+  try {
+    const resp = await fetch(MCP_SERVER_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        method: 'tools/call',
+        params: { name: toolName, arguments: args },
+        id: Date.now(),
+      }),
+    });
+
+    if (!resp.ok) {
+      throw new Error(`MCP error: ${resp.status} ${resp.statusText}`);
+    }
+
+    const data: McpResponse = await resp.json();
+    if (data.isError) {
+      throw new Error(data.content[0]?.text || 'Unknown MCP error');
+    }
+
+    const text = data.content[0]?.text;
+    if (!text) throw new Error('Empty MCP response');
+    return JSON.parse(text);
+  } catch (err) {
+    // Fall back to mock if MCP server unavailable
+    console.warn(`MCP ${toolName} failed, using mock:`, err);
+    return mockMcpCall(toolName, args);
+  }
+}
+
+// ============================================================
+// Public API — mirrors the MCP tools defined in server.py
+// ============================================================
+
+export async function searchGwas(
+  traitKeyword: string,
+  options: {
+    sourceFilter?: string;
+    population?: string;
+    minSampleSize?: number;
+    maxResults?: number;
+  } = {}
+): Promise<GWASResult[]> {
+  const result = await mcpCall('search_gwas', {
+    trait_keyword: traitKeyword,
+    source_filter: options.sourceFilter || 'all',
+    population: options.population || 'all',
+    min_sample_size: options.minSampleSize || 0,
+    max_results: options.maxResults || 20,
+  }) as { results: GWASResult[]; n_results: number };
+  return result.results;
+}
+
+export async function fetchGwas(gwasId: string): Promise<void> {
+  await mcpCall('fetch_gwas', { gwas_id: gwasId });
+}
+
+export async function harmoniseData(
+  exposureId: string,
+  outcomeId: string
+): Promise<unknown> {
+  return mcpCall('harmonise_data', {
+    exposure_gwas_id: exposureId,
+    outcome_gwas_id: outcomeId,
+  });
+}
+
+export async function selectInstruments(
+  exposureId: string,
+  outcomeId: string,
+  options: {
+    pThreshold?: number;
+    ldClumpKb?: number;
+    ldR2Threshold?: number;
+    fStatThreshold?: number;
+    steigerFilter?: boolean;
+  } = {}
+): Promise<IVSelectionResult> {
+  return mcpCall('select_instruments', {
+    exposure_gwas_id: exposureId,
+    outcome_gwas_id: outcomeId,
+    p_threshold: options.pThreshold || 5e-8,
+    ld_clump_kb: options.ldClumpKb || 10000,
+    ld_r2_threshold: options.ldR2Threshold || 0.001,
+    f_stat_threshold: options.fStatThreshold || 10,
+    steiger_filter: options.steigerFilter ?? true,
+  }) as Promise<IVSelectionResult>;
+}
+
+export async function runMr(
+  exposureId: string,
+  outcomeId: string,
+  options: {
+    methods?: string[];
+    nBootstrap?: number;
+    outcomeIsBinary?: boolean;
+    sessionId?: string;
+  } = {}
+): Promise<MRAnalysisOutput> {
+  return mcpCall('run_mr', {
+    exposure_gwas_id: exposureId,
+    outcome_gwas_id: outcomeId,
+    methods: options.methods || ['ivw', 'mr_egger', 'weighted_median'],
+    n_bootstrap: options.nBootstrap || 1000,
+    outcome_is_binary: options.outcomeIsBinary || false,
+    session_id: options.sessionId || '',
+  }) as Promise<MRAnalysisOutput>;
+}
+
+export async function sensitivityAnalysis(
+  exposureId: string,
+  outcomeId: string,
+  sessionId?: string
+): Promise<SensitivityResult> {
+  return mcpCall('sensitivity_analysis', {
+    exposure_gwas_id: exposureId,
+    outcome_gwas_id: outcomeId,
+    session_id: sessionId || '',
+  }) as Promise<SensitivityResult>;
+}
+
+export async function createSession(
+  title: string,
+  description: string = '',
+  hypothesis: string = ''
+): Promise<{ session_id: string; created_at: string; expires_at: string }> {
+  return mcpCall('create_session', {
+    study_title: title,
+    description,
+    hypothesis,
+  }) as Promise<{ session_id: string; created_at: string; expires_at: string }>;
+}
+
+export async function getSessionSummary(sessionId: string): Promise<unknown> {
+  return mcpCall('get_session_summary', { session_id: sessionId });
+}
+
+export async function exportSession(
+  sessionId: string,
+  format: 'json' | 'r_script' | 'python_script' = 'json'
+): Promise<{ export_path: string; format: string }> {
+  return mcpCall('export_session', {
+    session_id: sessionId,
+    format,
+  }) as Promise<{ export_path: string; format: string }>;
+}
+
+export async function generateReport(
+  sessionId: string,
+  options: {
+    format?: 'md' | 'html';
+    template?: 'standard' | 'drug_target' | 'brief';
+    language?: 'en' | 'zh';
+  } = {}
+): Promise<{ report_path: string; report_preview: string }> {
+  return mcpCall('generate_report', {
+    session_id: sessionId,
+    format: options.format || 'md',
+    template: options.template || 'standard',
+    language: options.language || 'en',
+  }) as Promise<{ report_path: string; report_preview: string }>;
+}
+
+export async function interpretResults(
+  sessionId: string,
+  audience: 'researcher' | 'clinician' | 'lay' = 'researcher'
+): Promise<unknown> {
+  return mcpCall('interpret_results', {
+    session_id: sessionId,
+    audience,
+  });
+}
+
+export async function recommendMethods(options: {
+  exposureType?: string;
+  expectedNInstruments?: number;
+  expectedHeritability?: number;
+  knownPleiotropyRisk?: string;
+  outcomeType?: string;
+  outcomeSampleSize?: number;
+} = {}): Promise<unknown> {
+  return mcpCall('recommend_methods', {
+    exposure_type: options.exposureType || 'continuous',
+    expected_n_instruments: options.expectedNInstruments || 10,
+    expected_heritability: options.expectedHeritability || 0.1,
+    known_pleiotropy_risk: options.knownPleiotropyRisk || 'moderate',
+    outcome_type: options.outcomeType || 'binary',
+    outcome_sample_size: options.outcomeSampleSize || 50000,
+  });
+}
+
+// ============================================================
+// Mock fallback — returns realistic demo data
+// ============================================================
+
+async function mockMcpCall(toolName: string, args: Record<string, unknown>): Promise<unknown> {
+  // Simulate network latency
+  await new Promise(r => setTimeout(r, 800 + Math.random() * 1200));
+
+  switch (toolName) {
+    case 'search_gwas': {
+      const kw = (args.trait_keyword as string || '').toLowerCase();
+      return mockSearchGwas(kw);
+    }
+    case 'run_mr': {
+      return mockRunMr();
+    }
+    case 'sensitivity_analysis': {
+      return mockSensitivityAnalysis();
+    }
+    case 'select_instruments': {
+      return mockSelectInstruments();
+    }
+    case 'create_session': {
+      return {
+        session_id: `mr_${Date.now().toString(36)}`,
+        created_at: new Date().toISOString(),
+        expires_at: new Date(Date.now() + 30 * 86400000).toISOString(),
+      };
+    }
+    case 'generate_report': {
+      return {
+        report_path: '/tmp/report.md',
+        report_preview: '# MR Analysis Report\n\nMock report content...',
+      };
+    }
+    case 'recommend_methods': {
+      return {
+        primary_method: 'IVW (fixed effects)',
+        sensitivity_methods: ['Weighted Median', 'MR-Egger'],
+        recommendations: [
+          { method: 'IVW (fixed effects)', why: 'Most efficient when instruments are valid', limitations: 'Sensitive to pleiotropy' },
+        ],
+        additional_checks: ['Verify F-statistics > 10 for all instruments'],
+      };
+    }
+    default:
+      return { error: `Mock not implemented for: ${toolName}` };
+  }
+}
+
+function mockSearchGwas(kw: string): { results: GWASResult[]; n_results: number } {
+  const catalog: GWASResult[] = [
+    { id: 'ieu-a-2', trait: 'Body mass index', author: 'Locke et al.', year: 2015, sample_size: 339224, n_snp: 2555510, population: 'European', source: 'ieu', unit: 'SD', build: 'GRCh37', pmid: '25673413', url: null, category: 'Anthropometric' },
+    { id: 'ieu-b-40', trait: 'Body mass index', author: 'Yengo et al.', year: 2018, sample_size: 681275, n_snp: 2277808, population: 'European', source: 'ieu', unit: 'SD', build: 'GRCh37', pmid: '30124842', url: null, category: 'Anthropometric' },
+    { id: 'ieu-a-7', trait: 'Coronary heart disease', author: 'CARDIoGRAMplusC4D', year: 2015, sample_size: 184305, n_snp: 9472755, population: 'Mixed', source: 'ieu', unit: 'log odds', build: 'GRCh37', pmid: '26343387', url: null, category: 'Cardiovascular' },
+    { id: 'ieu-a-23', trait: 'Type 2 diabetes', author: 'Morris et al.', year: 2012, sample_size: 149821, n_snp: 2542534, population: 'European', source: 'ieu', unit: 'log odds', build: 'GRCh37', pmid: '22885922', url: null, category: 'Metabolic' },
+    { id: 'ieu-a-299', trait: 'HDL cholesterol', author: 'Willer et al.', year: 2013, sample_size: 188577, n_snp: 2522925, population: 'Mixed', source: 'ieu', unit: 'SD', build: 'GRCh37', pmid: '24097068', url: null, category: 'Lipids' },
+    { id: 'ieu-a-300', trait: 'LDL cholesterol', author: 'Willer et al.', year: 2013, sample_size: 188577, n_snp: 2521464, population: 'Mixed', source: 'ieu', unit: 'SD', build: 'GRCh37', pmid: '24097068', url: null, category: 'Lipids' },
+    { id: 'ieu-a-302', trait: 'Triglycerides', author: 'Willer et al.', year: 2013, sample_size: 188577, n_snp: 2530460, population: 'Mixed', source: 'ieu', unit: 'SD', build: 'GRCh37', pmid: '24097068', url: null, category: 'Lipids' },
+    { id: 'ieu-a-89', trait: 'Height', author: 'Wood et al.', year: 2014, sample_size: 253288, n_snp: 2550858, population: 'European', source: 'ieu', unit: 'SD', build: 'GRCh37', pmid: '25282103', url: null, category: 'Anthropometric' },
+    { id: 'ieu-a-25', trait: 'Systolic blood pressure', author: 'Intl Consortium', year: 2011, sample_size: 201529, n_snp: 2559344, population: 'European', source: 'ieu', unit: 'mmHg', build: 'GRCh37', pmid: '21909110', url: null, category: 'Cardiovascular' },
+    { id: 'ieu-a-31', trait: 'Rheumatoid arthritis', author: 'Okada et al.', year: 2014, sample_size: 103638, n_snp: 8434570, population: 'Mixed', source: 'ieu', unit: 'log odds', build: 'GRCh37', pmid: '24390342', url: null, category: 'Autoimmune' },
+    { id: 'ieu-a-97', trait: 'Atrial fibrillation', author: 'Christophersen et al.', year: 2017, sample_size: 537409, n_snp: 8048563, population: 'Mixed', source: 'ieu', unit: 'log odds', build: 'GRCh37', pmid: '28416818', url: null, category: 'Cardiovascular' },
+    { id: 'ieu-b-25', trait: 'Smoking initiation', author: 'Liu et al.', year: 2019, sample_size: 1232091, n_snp: 6654450, population: 'European', source: 'ieu', unit: 'log odds', build: 'GRCh37', pmid: '30643251', url: null, category: 'Lifestyle' },
+    { id: 'ieu-a-794', trait: 'C-reactive protein', author: 'Ligthart et al.', year: 2018, sample_size: 204402, n_snp: 10223583, population: 'European', source: 'ieu', unit: 'SD', build: 'GRCh37', pmid: '30388399', url: null, category: 'Inflammatory' },
+  ];
+
+  const filtered = catalog.filter(g =>
+    g.trait.toLowerCase().includes(kw) ||
+    g.id.toLowerCase().includes(kw) ||
+    (g.category || '').toLowerCase().includes(kw)
+  );
+
+  return { results: filtered.slice(0, 20), n_results: filtered.length };
+}
+
+function mockRunMr(): MRAnalysisOutput {
+  return {
+    primary_method: 'IVW (fixed effects)',
+    primary_beta: 0.312,
+    primary_se: 0.048,
+    primary_pval: 8.2e-11,
+    primary_ci: [0.218, 0.406],
+    results: [
+      { method: 'IVW (fixed effects)', n_snp: 45, beta: 0.312, se: 0.048, pval: 8.2e-11, ci_lower: 0.218, ci_upper: 0.406, or: 1.366 },
+      { method: 'MR-Egger', n_snp: 45, beta: 0.278, se: 0.092, pval: 0.0034, ci_lower: 0.098, ci_upper: 0.458, or: 1.321 },
+      { method: 'Weighted Median', n_snp: 45, beta: 0.295, se: 0.062, pval: 2.0e-6, ci_lower: 0.174, ci_upper: 0.416, or: 1.343 },
+      { method: 'Weighted Mode', n_snp: 45, beta: 0.334, se: 0.085, pval: 1.3e-4, ci_lower: 0.167, ci_upper: 0.501, or: 1.397 },
+    ],
+    heterogeneity: { Q_statistic: 52.3, Q_pval: 0.18, I2: 15.9, df: 44 },
+    pleiotropy: { egger_intercept: -0.0021, egger_intercept_se: 0.0038, egger_intercept_pval: 0.58, i2_gx: 94.2 },
+    diagnostics: {
+      n_snp: 45,
+      consistent_across_methods: true,
+      weak_instruments_present: false,
+      mean_f_statistic: 38.5,
+      min_f_statistic: 21.3,
+      methods_run: ['IVW (fixed effects)', 'MR-Egger', 'Weighted Median', 'Weighted Mode'],
+    },
+  };
+}
+
+function mockSensitivityAnalysis(): SensitivityResult {
+  // Use deterministic pseudo-random for consistent rendering
+  const seededRandom = (i: number, offset: number) => {
+    const x = Math.sin(i * 127.1 + offset) * 43758.5453;
+    return x - Math.floor(x);
+  };
+
+  return {
+    heterogeneity: { Q_statistic: 52.3, Q_pval: 0.18, I2: 15.9, df: 44 },
+    pleiotropy: { egger_intercept: -0.0021, egger_intercept_se: 0.0038, egger_intercept_pval: 0.58, i2_gx: 94.2 },
+    leave_one_out: Array.from({ length: 45 }, (_, i) => ({
+      rsid: `rs${1000000 + i}`,
+      beta: 0.312 + (seededRandom(i, 1) - 0.5) * 0.04,
+      se: 0.049 + (seededRandom(i, 2) - 0.5) * 0.005,
+      pval: seededRandom(i, 3) * 0.001,
+    })),
+    single_snp: Array.from({ length: 45 }, (_, i) => ({
+      rsid: `rs${1000000 + i}`,
+      beta: 0.312 + (seededRandom(i, 4) - 0.5) * 0.5,
+      se: 0.15 + seededRandom(i, 5) * 0.1,
+      pval: seededRandom(i, 6),
+    })),
+    summary: {
+      overall_robustness: 'robust',
+      key_concerns: [],
+      n_instruments: 45,
+    },
+  };
+}
+
+function mockSelectInstruments(): IVSelectionResult {
+  const seededRandom = (i: number, offset: number) => {
+    const x = Math.sin(i * 127.1 + offset) * 43758.5453;
+    return x - Math.floor(x);
+  };
+  return {
+    n_instruments: 45,
+    instruments: Array.from({ length: 45 }, (_, i) => ({
+      rsid: `rs${1000000 + i}`,
+      chr: (i % 22) + 1,
+      pos: Math.floor(seededRandom(i, 7) * 250000000),
+      ea: ['A', 'C', 'G', 'T'][Math.floor(seededRandom(i, 8) * 4)],
+      beta: (seededRandom(i, 9) - 0.5) * 0.05,
+      se: 0.008 + seededRandom(i, 10) * 0.004,
+      pval: seededRandom(i, 11) * 1e-8,
+      f_stat: 25 + seededRandom(i, 12) * 60,
+      steiger_correct: true,
+    })),
+    diagnostic: {
+      n_original: 5000000,
+      n_after_p_filter: 320,
+      n_after_ld_clump: 48,
+      n_final: 45,
+      p_threshold: 5e-8,
+      mean_f_statistic: 38.5,
+      min_f_statistic: 21.3,
+    },
+  };
+}

@@ -4,6 +4,7 @@ import StudyDesign from './components/StudyDesign';
 import MRAnalysisPanel from './components/MRAnalysis';
 import AdvancedAnalysis from './components/AdvancedAnalysis';
 import ReportPanel from './components/ReportPanel';
+import RuntimeBanner from './components/RuntimeBanner';
 
 export default function App() {
   const { currentStep, error, setError } = useStore();
@@ -13,6 +14,8 @@ export default function App() {
       <Sidebar />
 
       <main className="flex-1 overflow-y-auto">
+        <RuntimeBanner />
+
         {error && (
           <div className="mx-6 mt-4 p-3 bg-red-50 border border-red-200 rounded-lg flex items-center justify-between">
             <span className="text-sm text-red-700">{error}</span>

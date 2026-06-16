@@ -5,7 +5,8 @@ import pytest
 from mr_analysis_mcp.engine.mr_methods import (
     MRInput, MRResult, MRAnalysisResult,
     ivw_fixed_effect, ivw_multiplicative_random_effects,
-    mr_egger, weighted_median, weighted_mode,
+    wald_ratio, mr_egger, weighted_median, simple_median,
+    weighted_mode, maximum_likelihood,
     calculate_f_statistics, steiger_directionality_test,
     heterogeneity_test, run_mr_analysis,
 )
@@ -196,8 +197,47 @@ class TestSteiger:
         assert result["correct_direction"] == False
 
 
+class TestWaldRatio:
+    """Tests for the standalone Wald ratio estimator (WP-1)."""
+
+    def test_single_instrument_ratio_and_se(self, single_instrument):
+        result = wald_ratio(single_instrument)
+        by = single_instrument.beta_outcome[0]
+        bx = single_instrument.beta_exposure[0]
+        se_y = single_instrument.se_outcome[0]
+        assert result.method == "Wald ratio"
+        assert abs(result.beta - by / bx) < 1e-9
+        assert abs(result.se - abs(se_y / bx)) < 1e-9
+        assert result.n_snp == 1
+        assert result.per_snp_stats["single_instrument"] is True
+
+    def test_multi_instrument_is_ivw_equivalent(self, valid_mr_input):
+        wr = wald_ratio(valid_mr_input)
+        ivw = ivw_fixed_effect(valid_mr_input)
+        assert wr.method == "Wald ratio (IVW-equivalent)"
+        assert abs(wr.beta - ivw.beta) < 1e-9
+        assert abs(wr.se - ivw.se) < 1e-9
+
+    def test_no_instruments_raises(self):
+        empty = MRInput(
+            beta_exposure=np.array([]), se_exposure=np.array([]),
+            beta_outcome=np.array([]), se_outcome=np.array([]),
+            snp_ids=[],
+        )
+        with pytest.raises(ValueError):
+            wald_ratio(empty)
+
+
 class TestRunMRAnalysis:
     """Integration tests for the full MR pipeline."""
+
+    def test_single_instrument_primary_is_wald(self, single_instrument):
+        result = run_mr_analysis(single_instrument)
+        assert result.primary_result is not None
+        assert result.primary_result.method == "Wald ratio"
+        assert result.diagnostics["single_instrument"] is True
+        expected = single_instrument.beta_outcome[0] / single_instrument.beta_exposure[0]
+        assert abs(result.primary_result.beta - expected) < 1e-9
 
     def test_runs_all_default_methods(self, valid_mr_input):
         result = run_mr_analysis(valid_mr_input)
@@ -235,3 +275,57 @@ class TestHeterogeneityTest:
         assert "I2" in het
         assert het["Q_statistic"] >= 0
         assert het["I2"] >= 0
+
+
+class TestSimpleMedian:
+    """Tests for equal-weight median estimator (WP-5)."""
+
+    def test_returns_valid_estimate(self, valid_mr_input):
+        result = simple_median(valid_mr_input, n_bootstrap=200, seed=42)
+        assert result.method == "Simple Median"
+        assert not np.isnan(result.beta)
+        assert result.se > 0
+        assert 0 <= result.pval <= 1
+        assert result.n_snp == 10
+
+    def test_few_instruments_returns_nan(self, two_instruments):
+        result = simple_median(two_instruments)
+        assert np.isnan(result.beta)
+
+    def test_direction_consistent_with_ivw(self, valid_mr_input):
+        sm = simple_median(valid_mr_input, seed=0)
+        ivw = ivw_fixed_effect(valid_mr_input)
+        assert np.sign(sm.beta) == np.sign(ivw.beta)
+
+    def test_dispatch_via_run_mr_analysis(self, valid_mr_input):
+        result = run_mr_analysis(valid_mr_input, methods=["simple_median"], seed=0)
+        assert any(r.method == "Simple Median" for r in result.results)
+
+
+class TestMaximumLikelihood:
+    """Tests for the ML estimator (WP-5)."""
+
+    def test_returns_valid_estimate(self, valid_mr_input):
+        result = maximum_likelihood(valid_mr_input)
+        assert result.method == "Maximum Likelihood"
+        assert not np.isnan(result.beta)
+        assert result.se > 0
+        assert 0 <= result.pval <= 1
+
+    def test_close_to_ivw_on_valid_data(self, valid_mr_input):
+        ml = maximum_likelihood(valid_mr_input)
+        ivw = ivw_fixed_effect(valid_mr_input)
+        assert abs(ml.beta - ivw.beta) < 0.05
+
+    def test_no_instruments_raises(self):
+        empty = MRInput(
+            beta_exposure=np.array([]), se_exposure=np.array([]),
+            beta_outcome=np.array([]), se_outcome=np.array([]),
+            snp_ids=[],
+        )
+        with pytest.raises(ValueError):
+            maximum_likelihood(empty)
+
+    def test_dispatch_via_run_mr_analysis(self, valid_mr_input):
+        result = run_mr_analysis(valid_mr_input, methods=["maximum_likelihood"])
+        assert any(r.method == "Maximum Likelihood" for r in result.results)

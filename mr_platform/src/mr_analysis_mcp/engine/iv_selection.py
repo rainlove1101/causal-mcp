@@ -1,11 +1,15 @@
 """Instrument variable selection: LD clumping, F-statistics, Steiger filtering."""
 
 import logging
-from typing import List, Optional, Dict, Any
+from typing import List, Optional, Dict, Any, Callable
 import numpy as np
 import pandas as pd
 
 logger = logging.getLogger(__name__)
+
+# A clumper takes (rsids, pvals) and returns the rsids to KEEP after LD clumping.
+# Injected by the server (OpenGWAS ld/clump) so this module stays dependency-free.
+Clumper = Callable[[List[str], List[float]], List[str]]
 
 
 def select_instruments(
@@ -18,6 +22,8 @@ def select_instruments(
     sample_size_exposure: Optional[int] = None,
     sample_size_outcome: Optional[int] = None,
     outcome_gwas: Optional[pd.DataFrame] = None,
+    clumper: Optional[Clumper] = None,
+    clumping: str = "auto",
     snp_col: str = "rsid",
     chr_col: str = "chr",
     pos_col: str = "pos",
@@ -31,7 +37,7 @@ def select_instruments(
 
     Pipeline:
     1. Filter by genome-wide significance (p < threshold)
-    2. LD clumping (remove correlated SNPs)
+    2. LD clumping (proper LD-based via injected `clumper`, else distance-based)
     3. F-statistic calculation and filtering (removes weak instruments)
     4. Optional Steiger directionality filter
 
@@ -45,6 +51,13 @@ def select_instruments(
         sample_size_exposure: Sample size of exposure GWAS
         sample_size_outcome: Sample size of outcome GWAS
         outcome_gwas: Outcome GWAS (required if steiger_filter=True)
+        clumper: Optional callback performing proper LD clumping (e.g. OpenGWAS
+            ld/clump against a 1000G panel). Signature (rsids, pvals) -> kept rsids.
+        clumping: "auto" uses `clumper` when supplied and falls back to
+            distance-based otherwise; "opengwas" requires `clumper` (errors if
+            it fails); "distance" forces distance-based pruning. The method
+            actually used is recorded in the diagnostic output so benchmark
+            differences against R tools (TwoSampleMR) remain explainable.
 
     Returns:
         Dictionary with selected instruments and diagnostic information.
@@ -76,15 +89,42 @@ def select_instruments(
             "diagnostic": {"error": "No SNPs pass the p-value threshold"},
         }
 
-    # Step 2: LD clumping (distance-based pruning when plink2 unavailable)
-    if chr_col in exp.columns and pos_col in exp.columns:
-        exp = _distance_based_clumping(exp, pval_col, snp_col, chr_col, pos_col,
-                                       window_kb=ld_clump_kb)
-        n_after_ld = len(exp)
-        logger.info(f"After LD clumping: {n_after_ld}/{n_after_p} SNPs")
-    else:
-        logger.warning("Chromosome/position columns missing; skipping LD clumping")
-        n_after_ld = n_after_p
+    # Step 2: LD clumping.
+    # Prefer proper LD-based clumping via the injected `clumper` (e.g. OpenGWAS
+    # ld/clump on a 1000G panel). Fall back to distance-based pruning otherwise.
+    clumping_method = "none"
+    clumping_note = ""
+    use_ld = clumper is not None and clumping in ("auto", "opengwas")
+
+    if use_ld:
+        try:
+            rsids = [str(r) for r in exp[snp_col].tolist()]
+            pvals = [float(p) for p in exp[pval_col].tolist()]
+            kept = set(clumper(rsids, pvals))
+            if not kept:
+                raise RuntimeError("clumper returned no variants")
+            exp = exp[exp[snp_col].astype(str).isin(kept)].copy()
+            clumping_method = "ld_reference"
+            clumping_note = "Proper LD-based clumping via injected reference panel (e.g. OpenGWAS 1000G)."
+        except Exception as e:
+            if clumping == "opengwas":
+                raise
+            logger.warning(f"LD clumper failed ({e}); falling back to distance-based")
+            use_ld = False
+
+    if not use_ld:
+        if chr_col in exp.columns and pos_col in exp.columns:
+            exp = _distance_based_clumping(exp, pval_col, snp_col, chr_col, pos_col,
+                                           window_kb=ld_clump_kb)
+            clumping_method = "distance"
+            clumping_note = ("Distance-based clumping (no LD reference). "
+                             "Configure an LD clumper for publication-grade results.")
+        else:
+            logger.warning("Chromosome/position columns missing; skipping LD clumping")
+            clumping_method = "skipped"
+            clumping_note = "Chromosome/position missing; clumping skipped."
+    n_after_ld = len(exp)
+    logger.info(f"After LD clumping ({clumping_method}): {n_after_ld}/{n_after_p} SNPs")
 
     # Step 3: F-statistic filtering
     exp["f_stat"] = (exp[beta_col] / exp[se_col]) ** 2
@@ -140,7 +180,8 @@ def select_instruments(
             "f_stat_threshold": f_stat_threshold,
             "steiger_applied": steiger_filter,
             "steiger_results": steiger_info,
-            "ld_reference_note": "Distance-based clumping (plink2 not available). For production use, configure plink2 path for proper LD-based clumping.",
+            "clumping_method": clumping_method,
+            "ld_reference_note": clumping_note,
         },
     }
 

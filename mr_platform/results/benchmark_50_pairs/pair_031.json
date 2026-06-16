@@ -1,0 +1,12 @@
+{
+  "pair_id": "pair_031",
+  "gene": "TNF",
+  "exposure_dataset": "pqtl:TNF",
+  "outcome_dataset": "ieu-a-31",
+  "population": "EUR",
+  "expected_direction": "positive",
+  "positive_control": "true",
+  "status": "skipped",
+  "note": "exposure skipped_external: pqtl:TNF",
+  "runtime_sec": 0.0
+}

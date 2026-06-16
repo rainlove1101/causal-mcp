@@ -1,6 +1,8 @@
-"""MCP Server - Mendelian Randomization Analysis Platform.
+"""MCP Server - Mendelian Randomization Analysis Platform (Causal-MCP).
 
-Exposes 22 MCP tools for end-to-end automated MR analysis.
+Exposes 23 MCP tools for end-to-end automated MR analysis, including
+colocalisation (coloc.abf), multi-omics QTL MR (pQTL/eQTL/mQTL), two-step
+mediation, and grounded, self-audited result interpretation.
 """
 
 import json
@@ -26,6 +28,13 @@ from mr_analysis_mcp.engine.advanced_mr import (
     drug_target_mr_analysis,
 )
 from mr_analysis_mcp.engine.iv_selection import select_instruments
+from mr_analysis_mcp.engine.coloc import coloc_abf
+from mr_analysis_mcp.engine.mr_presso import run_mr_presso
+from mr_analysis_mcp.engine.mr_raps import run_mr_raps
+from mr_analysis_mcp.engine.mediation import mediation_analysis
+from mr_analysis_mcp.data.qtl_schema import QTLAssociation
+from mr_analysis_mcp.data.qtl_sources import load_qtl, list_available_features
+from mr_analysis_mcp.engine import grounding
 from mr_analysis_mcp.data.gwas_data import search_gwas, GWASDataCache, WELL_KNOWN_GWAS
 from mr_analysis_mcp.data.opengwas_client import OpenGWASClient
 from mr_analysis_mcp.data.harmonise import harmonise_alleles, extract_harmonised_arrays
@@ -38,13 +47,30 @@ def _get_opengwas_client() -> Optional[OpenGWASClient]:
     """Get or create the OpenGWAS API client if JWT is configured."""
     global _opengwas_client
     if _opengwas_client is None:
-        jwt = os.environ.get("OPENGWAS_JWT", "")
-        if jwt:
-            _opengwas_client = OpenGWASClient(jwt=jwt)
-            logger.info("OpenGWAS client initialized")
+        # OpenGWASClient resolves the JWT from (in order) explicit arg,
+        # $OPENGWAS_JWT, then a token file (e.g. repo-root openGWAS_Token.txt).
+        client = OpenGWASClient()
+        if client.jwt:
+            _opengwas_client = client
+            logger.info("OpenGWAS client initialized (real data available)")
         else:
-            logger.debug("No OPENGWAS_JWT set; real GWAS data unavailable")
+            logger.debug("No OpenGWAS JWT found; real GWAS data unavailable")
     return _opengwas_client
+
+
+def _build_clumper(population: str = "EUR", p_threshold: float = 5e-8):
+    """Return an LD clumper backed by the OpenGWAS ld/clump endpoint, or None.
+
+    None signals select_instruments to fall back to distance-based pruning.
+    """
+    client = _get_opengwas_client()
+    if not (client and client.jwt):
+        return None
+
+    def _clump(rsids, pvals):
+        return client.ld_clump(rsids, population=population, pval_threshold=p_threshold)
+
+    return _clump
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("mr-analysis-mcp")
@@ -61,6 +87,8 @@ sessions: Dict[str, Dict] = {}
 
 # Track loaded GWAS data in memory
 loaded_gwas: Dict[str, pd.DataFrame] = {}
+# QTL datasets loaded via fetch_qtl, keyed by feature id (e.g. "PCSK9")
+loaded_qtl: Dict[str, QTLAssociation] = {}
 
 server = Server("mr-analysis-mcp")
 
@@ -382,9 +410,14 @@ async def handle_select_instruments(arguments: Dict) -> List[TextContent]:
     n_exp = WELL_KNOWN_GWAS.get(exp_id, None)
     n_out = WELL_KNOWN_GWAS.get(out_id, None) if out_id else None
 
+    p_threshold = arguments.get("p_threshold", 5e-8)
+    clumping = arguments.get("clumping", "auto")
+    population = arguments.get("population", "EUR")
+    clumper = _build_clumper(population, p_threshold) if clumping != "distance" else None
+
     result = select_instruments(
         exposure_gwas=exp_data,
-        p_threshold=arguments.get("p_threshold", 5e-8),
+        p_threshold=p_threshold,
         ld_clump_kb=arguments.get("ld_clump_kb", 10000),
         ld_r2_threshold=arguments.get("ld_r2_threshold", 0.001),
         f_stat_threshold=arguments.get("f_stat_threshold", 10.0),
@@ -392,6 +425,8 @@ async def handle_select_instruments(arguments: Dict) -> List[TextContent]:
         sample_size_exposure=n_exp.sample_size if n_exp else None,
         sample_size_outcome=n_out.sample_size if n_out else None,
         outcome_gwas=out_data,
+        clumper=clumper,
+        clumping=clumping,
     )
 
     return [TextContent(type="text", text=json.dumps(_safe_dict(result), indent=2))]
@@ -561,18 +596,32 @@ async def handle_sensitivity_analysis(arguments: Dict) -> List[TextContent]:
     else:
         robustness = "robust"
 
-    result = _safe_dict({
+    # MR-PRESSO global test + outlier detection (skippable via run_presso=false)
+    presso_result = None
+    if arguments.get("run_presso", True):
+        try:
+            presso_result = run_mr_presso(
+                mr_input,
+                n_sim=arguments.get("presso_n_sim", 1000),
+                seed=arguments.get("seed", 20260615),
+            )
+        except Exception as exc:
+            presso_result = {"available": False, "reason": str(exc)}
+
+    result_dict: dict = {
         "heterogeneity": analysis.heterogeneity,
         "pleiotropy": analysis.pleiotropy,
         "leave_one_out": loo_results,
         "single_snp": single_snp,
+        "mr_presso": presso_result,
         "summary": {
             "overall_robustness": robustness,
             "key_concerns": concerns,
             "n_instruments": n_snp,
         },
-    })
+    }
 
+    result = _safe_dict(result_dict)
     return [TextContent(type="text", text=json.dumps(result, indent=2))]
 
 
@@ -922,73 +971,16 @@ async def handle_interpret_results(arguments: Dict) -> List[TextContent]:
     r = mr_results[latest]
     audience = arguments.get("audience", "researcher")
 
-    # Build interpretation based on results
-    pval = r.get("primary_pval")
-    beta = r.get("primary_beta")
-    diag = r.get("diagnostics", {})
-    pleio = r.get("pleiotropy", {})
-    het = r.get("heterogeneity", {})
+    # Optional colocalisation posterior to ground a (drug-)target claim.
+    if arguments.get("coloc_pp_h4") is not None:
+        r = {**r, "coloc_pp_h4": arguments.get("coloc_pp_h4")}
 
-    n_snp = diag.get("n_snp", 0)
-    mean_f = diag.get("mean_f_statistic")
-    consist = diag.get("consistent_across_methods", True)
-    weak_iv = diag.get("weak_instruments_present", False)
-    egger_p = pleio.get("egger_intercept_pval", 1.0)
-    q_p = het.get("Q_pval", 1.0)
-    i2 = het.get("I2", 0)
+    # Grounded interpretation: every claim is bound to structured evidence
+    # fields, confidence is derived (not asserted), and the narrative is
+    # self-audited for grounding, over-claiming and STROBE-MR compliance.
+    interp = grounding.interpret(r, audience=audience)
 
-    if pval is not None and isinstance(pval, (int, float)):
-        if pval < 0.001:
-            evidence = "strong"
-        elif pval < 0.01:
-            evidence = "moderate"
-        elif pval < 0.05:
-            evidence = "suggestive"
-        else:
-            evidence = "insufficient"
-    else:
-        evidence = "inconclusive"
-
-    concerns = []
-    if weak_iv:
-        concerns.append("Weak instruments detected (F < 10)")
-    if isinstance(egger_p, (int, float)) and egger_p < 0.05:
-        concerns.append("Directional pleiotropy detected (MR-Egger intercept p < 0.05)")
-    if isinstance(q_p, (int, float)) and q_p < 0.05:
-        concerns.append(f"Significant heterogeneity (Q p = {q_p:.3f}, I² = {i2:.1f}%)")
-    if not consist:
-        concerns.append("Inconsistent effect direction across methods")
-    if n_snp < 5:
-        concerns.append(f"Small number of instruments (n={n_snp})")
-
-    overall = "low" if len(concerns) >= 2 else ("moderate" if concerns else "high")
-
-    interp = {
-        "interpretation": {
-            "narrative": (
-                f"The MR analysis provides {evidence} evidence "
-                f"{'supporting' if isinstance(beta, (int, float)) and isinstance(pval, (int, float)) and pval < 0.05 and beta != 0 else 'against'} "
-                f"a causal effect (primary beta = {beta}, p = {pval}). "
-                f"Analyses included {n_snp} genetic instruments "
-                f"(mean F-statistic = {mean_f})."
-            ),
-            "key_points": [
-                f"Primary result: beta = {beta}, p = {pval}",
-                f"Number of instruments: {n_snp}, Mean F = {mean_f}",
-                f"MR-Egger intercept test for pleiotropy: p = {egger_p}",
-                f"Heterogeneity: I² = {i2:.1f}%",
-            ],
-            "limitations": concerns if concerns else ["No major concerns detected"],
-            "confidence_assessment": {
-                "overall": overall,
-                "instrument_strength": "adequate" if not weak_iv else "concerning",
-                "pleiotropy_concern": "present" if (isinstance(egger_p, (int, float)) and egger_p < 0.05) else "not detected",
-                "consistency_across_methods": "consistent" if consist else "inconsistent",
-            },
-        }
-    }
-
-    return [TextContent(type="text", text=json.dumps(interp, indent=2, default=str))]
+    return [TextContent(type="text", text=json.dumps(_safe_dict(interp), indent=2, default=str))]
 
 
 async def handle_multivariable_mr(arguments: Dict) -> List[TextContent]:
@@ -1135,12 +1127,66 @@ async def handle_drug_target_mr(arguments: Dict) -> List[TextContent]:
         snp_ids=arrays["snp_ids"],
     )
 
+    # Run colocalization over the same harmonised locus before scoring.
+    # coloc_abf needs at least 2 variants; fall through silently if not.
+    coloc_result = None
+    if len(arrays["beta_exposure"]) >= 2:
+        try:
+            coloc_result = coloc_abf(
+                beta1=arrays["beta_exposure"], se1=arrays["se_exposure"],
+                beta2=arrays["beta_outcome"], se2=arrays["se_outcome"],
+                snp_ids=arrays["snp_ids"],
+            )
+        except Exception:
+            pass
+
     result = drug_target_mr_analysis(
-        prot_input, prot_input, gene_name,
+        protein_qtl_data=prot_input,
+        disease_gwas_data=prot_input,
+        gene_name=gene_name,
         methods=arguments.get("methods", ["ivw", "weighted_median"]),
         druggable_genome_filter=arguments.get("druggable_genome_filter", True),
+        coloc_result=coloc_result,
     )
     return [TextContent(type="text", text=json.dumps(_safe_dict(result), indent=2))]
+
+
+async def handle_run_colocalization(arguments: Dict) -> List[TextContent]:
+    """Bayesian colocalisation (coloc.abf) between two traits over a locus.
+
+    Used in drug-target MR to test whether the exposure (e.g. cis-pQTL) and the
+    disease share a single causal variant, guarding against LD-confounded signals.
+    """
+    t1 = arguments["trait1_gwas_id"]
+    t2 = arguments["trait2_gwas_id"]
+    d1 = loaded_gwas.get(t1)
+    d2 = loaded_gwas.get(t2)
+    if d1 is None or d2 is None:
+        return [TextContent(type="text", text=json.dumps(
+            {"error": "GWAS data not loaded. Call fetch_gwas for both traits first."}))]
+
+    # Align the two traits on shared variants + effect allele via harmonisation.
+    harm = harmonise_alleles(d1, d2)
+    arrays = extract_harmonised_arrays(harm)
+    if len(arrays["beta_exposure"]) == 0:
+        return [TextContent(type="text", text=json.dumps(
+            {"error": "No shared variants after harmonisation for colocalisation."}))]
+
+    try:
+        result = coloc_abf(
+            beta1=arrays["beta_exposure"], se1=arrays["se_exposure"],
+            beta2=arrays["beta_outcome"], se2=arrays["se_outcome"],
+            snp_ids=arrays["snp_ids"],
+            p1=arguments.get("p1", 1e-4),
+            p2=arguments.get("p2", 1e-4),
+            p12=arguments.get("p12", 1e-5),
+        )
+    except Exception as e:
+        return [TextContent(type="text", text=json.dumps({"error": f"coloc failed: {e}"}))]
+
+    out = _safe_dict(result.to_dict())
+    out["n_shared_variants"] = len(arrays["snp_ids"])
+    return [TextContent(type="text", text=json.dumps(out, indent=2, default=str))]
 
 
 async def handle_recommend_methods(arguments: Dict) -> List[TextContent]:
@@ -1187,6 +1233,15 @@ async def handle_recommend_methods(arguments: Dict) -> List[TextContent]:
             "limitations": "Multiplicative correction may not fully capture complex heterogeneity patterns",
         })
 
+    # Recommend MR-RAPS for weak instruments
+    mean_f = arguments.get("mean_f_statistic")
+    if (mean_f is not None and mean_f < 20) or (n_iv_expected < 5):
+        recs.append({
+            "method": "MR-RAPS",
+            "why": "Robust to weak instruments via profile-likelihood with Huber loss (Zhao 2020); reduces weak-IV bias vs IVW",
+            "limitations": "Requires R package mr.raps for exact estimates; Python fallback available",
+        })
+
     add_checks = []
     if n_iv_expected < 10:
         add_checks.append("Check F-statistics carefully — weak instrument bias more likely with < 10 IVs")
@@ -1203,6 +1258,163 @@ async def handle_recommend_methods(arguments: Dict) -> List[TextContent]:
     }
 
     return [TextContent(type="text", text=json.dumps(result, indent=2, default=str))]
+
+
+# ============================================================
+# WP-10: Multi-omics QTL tools
+# ============================================================
+
+async def handle_search_qtl(arguments: Dict) -> List[TextContent]:
+    """List QTL features available in a local source directory."""
+    directory = arguments["qtl_dir"]
+    feats = list_available_features(directory)
+    keyword = arguments.get("keyword", "").upper()
+    if keyword:
+        feats = [f for f in feats if keyword in f.upper()]
+    return [TextContent(type="text", text=json.dumps({
+        "qtl_dir": directory, "n_features": len(feats),
+        "features": feats[:200],
+    }, indent=2))]
+
+
+async def handle_fetch_qtl(arguments: Dict) -> List[TextContent]:
+    """Load a QTL feature (pQTL/eQTL/mQTL) from a local source directory."""
+    directory = arguments["qtl_dir"]
+    feature = arguments["feature_id"]
+    source = arguments.get("source", "deCODE")
+    try:
+        qtl = load_qtl(
+            directory, feature, source=source,
+            qtl_type=arguments.get("qtl_type"),
+            tissue=arguments.get("tissue"),
+            cis_window_kb=arguments.get("cis_window_kb"),
+            tss=arguments.get("tss"),
+        )
+    except (FileNotFoundError, ValueError) as e:
+        return [TextContent(type="text", text=json.dumps(
+            {"error": str(e), "status": "skipped_external"}))]
+
+    loaded_qtl[feature] = qtl
+    # Also expose as a GWAS-like frame so downstream MR/coloc tools can use it
+    loaded_gwas[f"qtl:{feature}"] = qtl.to_dataframe()
+    return [TextContent(type="text", text=json.dumps({
+        "feature_id": feature, "qtl_type": qtl.qtl_type, "source": qtl.source,
+        "n_variants": qtl.n_variants, "tissue": qtl.tissue,
+        "sample_size": qtl.sample_size,
+        "loaded_as": f"qtl:{feature}",
+    }, indent=2, default=str))]
+
+
+async def handle_run_qtl_mr(arguments: Dict) -> List[TextContent]:
+    """QTL -> outcome MR (cis-MR for a molecular feature)."""
+    feature = arguments["feature_id"]
+    out_id = arguments["outcome_gwas_id"]
+    qtl = loaded_qtl.get(feature)
+    out_data = loaded_gwas.get(out_id)
+    if qtl is None:
+        return [TextContent(type="text", text=json.dumps(
+            {"error": f"QTL {feature} not loaded. Call fetch_qtl first."}))]
+    if out_data is None:
+        return [TextContent(type="text", text=json.dumps(
+            {"error": f"Outcome {out_id} not loaded. Call fetch_gwas first."}))]
+
+    harm = harmonise_alleles(qtl.to_dataframe(), out_data)
+    arrays = extract_harmonised_arrays(harm)
+    if len(arrays["beta_exposure"]) == 0:
+        return [TextContent(type="text", text=json.dumps(
+            {"error": "No shared variants after harmonisation."}))]
+
+    mr_in = MRInput(
+        beta_exposure=arrays["beta_exposure"], se_exposure=arrays["se_exposure"],
+        beta_outcome=arrays["beta_outcome"], se_outcome=arrays["se_outcome"],
+        snp_ids=arrays["snp_ids"],
+    )
+    analysis = run_mr_analysis(mr_in, methods=arguments.get("methods", ["ivw", "weighted_median"]))
+    p = analysis.primary_result
+    return [TextContent(type="text", text=json.dumps(_safe_dict({
+        "feature_id": feature, "qtl_type": qtl.qtl_type, "outcome": out_id,
+        "n_snp": analysis.diagnostics.get("n_snp"),
+        "primary_method": p.method, "beta": p.beta, "se": p.se, "pval": p.pval,
+        "ci": [p.ci_lower, p.ci_upper],
+        "mean_f": analysis.diagnostics.get("mean_f_statistic"),
+    }), indent=2))]
+
+
+def _mr_input_from_pair(exp_id: str, out_id: str):
+    exp = loaded_gwas.get(exp_id)
+    out = loaded_gwas.get(out_id)
+    if exp is None or out is None:
+        return None
+    harm = harmonise_alleles(exp, out)
+    arrays = extract_harmonised_arrays(harm)
+    if len(arrays["beta_exposure"]) == 0:
+        return None
+    return MRInput(
+        beta_exposure=arrays["beta_exposure"], se_exposure=arrays["se_exposure"],
+        beta_outcome=arrays["beta_outcome"], se_outcome=arrays["se_outcome"],
+        snp_ids=arrays["snp_ids"],
+    )
+
+
+async def handle_mediation_mr(arguments: Dict) -> List[TextContent]:
+    """Two-step mediation MR: exposure -> mediator -> outcome."""
+    exp_id = arguments["exposure_gwas_id"]
+    med_id = arguments["mediator_gwas_id"]
+    out_id = arguments["outcome_gwas_id"]
+
+    eo = _mr_input_from_pair(exp_id, out_id)
+    em = _mr_input_from_pair(exp_id, med_id)
+    mo = _mr_input_from_pair(med_id, out_id)
+    if eo is None or em is None or mo is None:
+        return [TextContent(type="text", text=json.dumps(
+            {"error": "Could not build all three MR inputs; load all datasets via fetch_gwas/fetch_qtl."}))]
+
+    result = mediation_analysis(eo, em, mo, methods=arguments.get("methods"))
+    return [TextContent(type="text", text=json.dumps(_safe_dict(result), indent=2))]
+
+
+async def handle_multi_exposure_mr(arguments: Dict) -> List[TextContent]:
+    """Multiple exposures -> one outcome (alias of multivariable MR)."""
+    return await handle_multivariable_mr({
+        "exposure_gwas_ids": arguments["exposure_gwas_ids"],
+        "outcome_gwas_id": arguments["outcome_gwas_id"],
+    })
+
+
+async def handle_multi_outcome_mr(arguments: Dict) -> List[TextContent]:
+    """One exposure -> multiple outcomes, with FDR correction."""
+    exp_id = arguments["exposure_gwas_id"]
+    out_ids = arguments["outcome_gwas_ids"]
+    methods = arguments.get("methods", ["ivw", "weighted_median"])
+
+    results = []
+    pvals = []
+    for out_id in out_ids:
+        mr_in = _mr_input_from_pair(exp_id, out_id)
+        if mr_in is None:
+            results.append({"outcome": out_id, "status": "skipped",
+                            "note": "no shared variants / not loaded"})
+            continue
+        analysis = run_mr_analysis(mr_in, methods=methods)
+        p = analysis.primary_result
+        results.append({
+            "outcome": out_id, "status": "ok",
+            "primary_method": p.method, "beta": p.beta, "se": p.se, "pval": p.pval,
+            "n_snp": analysis.diagnostics.get("n_snp"),
+        })
+        pvals.append((len(results) - 1, p.pval))
+
+    # Benjamini-Hochberg FDR
+    if pvals:
+        m = len(pvals)
+        ordered = sorted(pvals, key=lambda x: (x[1] if x[1] is not None else 1.0))
+        for rank, (idx, pv) in enumerate(ordered, 1):
+            q = (pv * m / rank) if pv is not None else None
+            results[idx]["fdr_bh"] = min(q, 1.0) if q is not None else None
+
+    return [TextContent(type="text", text=json.dumps(_safe_dict({
+        "exposure": exp_id, "n_outcomes": len(out_ids), "results": results,
+    }), indent=2))]
 
 
 # ============================================================
@@ -1244,6 +1456,8 @@ async def list_tools() -> List[Tool]:
                 "ld_r2_threshold": {"type": "number", "default": 0.001},
                 "f_stat_threshold": {"type": "number", "default": 10.0},
                 "steiger_filter": {"type": "boolean", "default": True},
+                "clumping": {"type": "string", "enum": ["auto", "opengwas", "distance"], "default": "auto", "description": "auto=LD clump via OpenGWAS when JWT set, else distance-based; method used is reported in diagnostics"},
+                "population": {"type": "string", "enum": ["EUR", "EAS", "AFR", "SAS", "AMR"], "default": "EUR"},
             }, "required": ["exposure_gwas_id"]
         }),
         Tool(name="run_mr", description="Execute multiple MR methods (IVW, MR-Egger, Weighted Median, Weighted Mode). Returns causal estimates with diagnostics.", inputSchema={
@@ -1256,11 +1470,16 @@ async def list_tools() -> List[Tool]:
                 "session_id": {"type": "string"},
             }, "required": ["exposure_gwas_id", "outcome_gwas_id"]
         }),
-        Tool(name="sensitivity_analysis", description="Complete sensitivity analysis: heterogeneity, pleiotropy, leave-one-out, single-SNP", inputSchema={
+        Tool(name="sensitivity_analysis", description="Complete sensitivity analysis: heterogeneity, pleiotropy, leave-one-out, single-SNP, MR-PRESSO", inputSchema={
             "type": "object", "properties": {
                 "exposure_gwas_id": {"type": "string"},
                 "outcome_gwas_id": {"type": "string"},
                 "session_id": {"type": "string"},
+                "run_presso": {"type": "boolean", "default": True,
+                               "description": "Run MR-PRESSO global test and outlier detection (default true)"},
+                "presso_n_sim": {"type": "integer", "default": 1000,
+                                 "description": "Number of Monte Carlo simulations for MR-PRESSO"},
+                "seed": {"type": "integer", "default": 20260615},
             }, "required": ["exposure_gwas_id", "outcome_gwas_id"]
         }),
         Tool(name="create_session", description="Create a new analysis session to track all steps", inputSchema={
@@ -1335,6 +1554,60 @@ async def list_tools() -> List[Tool]:
                 "druggable_genome_filter": {"type": "boolean", "default": True},
             }, "required": ["protein_qtl_gwas_id", "disease_gwas_id", "gene_name"]
         }),
+        Tool(name="run_colocalization", description="Bayesian colocalisation (coloc.abf) between two traits over a locus. Returns PP.H0-H4; PP.H4 tests a shared causal variant.", inputSchema={
+            "type": "object", "properties": {
+                "trait1_gwas_id": {"type": "string", "description": "First trait (e.g. cis-QTL/exposure) GWAS ID"},
+                "trait2_gwas_id": {"type": "string", "description": "Second trait (e.g. disease outcome) GWAS ID"},
+                "p1": {"type": "number", "default": 1e-4},
+                "p2": {"type": "number", "default": 1e-4},
+                "p12": {"type": "number", "default": 1e-5},
+            }, "required": ["trait1_gwas_id", "trait2_gwas_id"]
+        }),
+        Tool(name="search_qtl", description="List molecular QTL features (pQTL/eQTL/mQTL) available in a local source directory (deCODE/UKB-PPP/GTEx/eQTLGen/GoDMC)", inputSchema={
+            "type": "object", "properties": {
+                "qtl_dir": {"type": "string", "description": "Directory of downloaded QTL files"},
+                "keyword": {"type": "string", "description": "Optional gene/feature substring filter"},
+            }, "required": ["qtl_dir"]
+        }),
+        Tool(name="fetch_qtl", description="Load a QTL feature (pQTL/eQTL/mQTL) from a local source directory into the unified schema", inputSchema={
+            "type": "object", "properties": {
+                "qtl_dir": {"type": "string"},
+                "feature_id": {"type": "string", "description": "Gene symbol / protein / CpG id"},
+                "source": {"type": "string", "enum": ["deCODE", "UKB-PPP", "GTEx", "eQTLGen", "GoDMC"], "default": "deCODE"},
+                "qtl_type": {"type": "string", "enum": ["pqtl", "eqtl", "mqtl", "sqtl"]},
+                "tissue": {"type": "string"},
+                "cis_window_kb": {"type": "integer", "description": "Keep only variants within this window of the TSS"},
+                "tss": {"type": "integer", "description": "Transcription start site position for cis filtering"},
+            }, "required": ["qtl_dir", "feature_id"]
+        }),
+        Tool(name="run_qtl_mr", description="QTL -> outcome MR (cis-MR for a molecular feature loaded via fetch_qtl)", inputSchema={
+            "type": "object", "properties": {
+                "feature_id": {"type": "string"},
+                "outcome_gwas_id": {"type": "string"},
+                "methods": {"type": "array", "items": {"type": "string"}},
+            }, "required": ["feature_id", "outcome_gwas_id"]
+        }),
+        Tool(name="mediation_mr", description="Two-step mediation MR (exposure -> mediator -> outcome) with delta-method indirect effect and proportion mediated", inputSchema={
+            "type": "object", "properties": {
+                "exposure_gwas_id": {"type": "string"},
+                "mediator_gwas_id": {"type": "string"},
+                "outcome_gwas_id": {"type": "string"},
+                "methods": {"type": "array", "items": {"type": "string"}},
+            }, "required": ["exposure_gwas_id", "mediator_gwas_id", "outcome_gwas_id"]
+        }),
+        Tool(name="multi_exposure_mr", description="Multiple exposures -> one outcome (multivariable MR), e.g. LDL+HDL+TG -> CHD", inputSchema={
+            "type": "object", "properties": {
+                "exposure_gwas_ids": {"type": "array", "items": {"type": "string"}},
+                "outcome_gwas_id": {"type": "string"},
+            }, "required": ["exposure_gwas_ids", "outcome_gwas_id"]
+        }),
+        Tool(name="multi_outcome_mr", description="One exposure -> multiple outcomes with BH-FDR correction", inputSchema={
+            "type": "object", "properties": {
+                "exposure_gwas_id": {"type": "string"},
+                "outcome_gwas_ids": {"type": "array", "items": {"type": "string"}},
+                "methods": {"type": "array", "items": {"type": "string"}},
+            }, "required": ["exposure_gwas_id", "outcome_gwas_ids"]
+        }),
     ]
 
 
@@ -1358,6 +1631,13 @@ async def call_tool(name: str, arguments: dict) -> List[TextContent]:
         "bidirectional_mr": handle_bidirectional_mr,
         "phenome_wide_mr": handle_phenome_wide_mr,
         "drug_target_mr": handle_drug_target_mr,
+        "run_colocalization": handle_run_colocalization,
+        "search_qtl": handle_search_qtl,
+        "fetch_qtl": handle_fetch_qtl,
+        "run_qtl_mr": handle_run_qtl_mr,
+        "mediation_mr": handle_mediation_mr,
+        "multi_exposure_mr": handle_multi_exposure_mr,
+        "multi_outcome_mr": handle_multi_outcome_mr,
     }
 
     handler = handlers.get(name)

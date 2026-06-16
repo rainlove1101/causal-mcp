@@ -1,6 +1,6 @@
-# MR Analysis Platform
+# Causal-MCP
 
-基于「MCP 服务 + Web 前端」双层架构的孟德尔随机化自动化分析平台。后端以 MCP Server 形式提供 16 个 MR 分析工具，前端以 React Web 应用提供可视化交互界面。
+基于「MCP 服务 + Web 前端」双层架构的孟德尔随机化自动化分析平台。v2 目标是支持可发表级别的真实数据验证、主流工具 benchmark、多组学扩展、LLM 可信解释和药物靶点优先级分析。
 
 ---
 
@@ -36,18 +36,24 @@
 ### 一键启动（推荐）
 
 ```bash
-# 1. 安装 MCP Server
+# Windows PowerShell
 cd mr_platform
-pip install -e . --break-system-packages
+.\scripts\start_v2_dev.ps1
 
-# 2. 启动 MCP Server (stdio 模式，供大模型调用)
-python -m mr_analysis_mcp.server
+# macOS/Linux
+cd mr_platform
+bash scripts/start_v2_dev.sh
+```
 
-# 3. 启动 Web 前端 (另一个终端)
+打开 `http://localhost:3000`。顶部状态条会显示当前是 Real MCP data mode 还是 Demo fallback mode。
+
+首次运行前如未安装依赖：
+
+```bash
+cd mr_platform
+pip install -e .
 cd web
 npm install
-npm run dev
-# 打开 http://localhost:3000
 ```
 
 ---

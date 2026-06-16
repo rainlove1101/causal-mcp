@@ -1,0 +1,12 @@
+{
+  "pair_id": "pair_050",
+  "gene": "CTLA4",
+  "exposure_dataset": "resolve:CTLA4 expression|EUR",
+  "outcome_dataset": "ieu-a-31",
+  "population": "EUR",
+  "expected_direction": "positive",
+  "positive_control": "true",
+  "status": "skipped",
+  "note": "exposure unresolved: resolve:CTLA4 expression|EUR",
+  "runtime_sec": 11.794
+}

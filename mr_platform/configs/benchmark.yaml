@@ -1,0 +1,37 @@
+benchmark:
+  name: causal_mcp_v2_benchmark
+  random_seed: 20260615
+  cache_results: true
+  output_dir: results/benchmark
+
+comparators:
+  - Causal-MCP
+  - TwoSampleMR
+  - MendelianRandomization
+  - MR-PRESSO
+  - MR-RAPS
+
+metrics:
+  - beta_correlation
+  - direction_concordance
+  - significance_concordance
+  - snp_match_rate
+  - runtime_seconds
+  - type_1_error
+  - power
+
+real_world_validation:
+  min_pairs: 50
+  ancestry_groups:
+    - EUR
+    - EAS
+
+simulation:
+  n_replicates: 1000
+  scenarios:
+    - null_effect
+    - true_effect
+    - directional_pleiotropy
+    - balanced_pleiotropy
+    - weak_instruments
+    - few_snps

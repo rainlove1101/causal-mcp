@@ -1,0 +1,12 @@
+{
+  "pair_id": "pair_051",
+  "gene": "EGFR",
+  "exposure_dataset": "resolve:EGFR expression|EUR",
+  "outcome_dataset": "resolve:lung carcinoma|EUR",
+  "population": "EUR",
+  "expected_direction": "positive",
+  "positive_control": "true",
+  "status": "skipped",
+  "note": "exposure unresolved: resolve:EGFR expression|EUR",
+  "runtime_sec": 27.618
+}

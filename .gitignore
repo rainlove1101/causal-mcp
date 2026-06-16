@@ -20,6 +20,7 @@ yarn-error.log*
 pnpm-debug.log*
 mr_platform/web/dist/
 mr_platform/web/.vite/
+mr_platform/web/tsconfig.tsbuildinfo
 
 # Local runtime data
 .env
@@ -38,3 +39,6 @@ Thumbs.db
 .idea/
 .vscode/
 
+openGWAS_Token.txt
+*.token
+*_Token.txt

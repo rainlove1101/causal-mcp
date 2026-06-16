@@ -1,0 +1,12 @@
+{
+  "pair_id": "pair_045",
+  "gene": "IL6R",
+  "exposure_dataset": "pqtl:IL6R",
+  "outcome_dataset": "ieu-a-97",
+  "population": "EUR",
+  "expected_direction": "uncertain",
+  "positive_control": "false",
+  "status": "skipped",
+  "note": "exposure skipped_external: pqtl:IL6R",
+  "runtime_sec": 0.0
+}

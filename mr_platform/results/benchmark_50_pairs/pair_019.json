@@ -1,0 +1,12 @@
+{
+  "pair_id": "pair_019",
+  "gene": "PCSK9",
+  "exposure_dataset": "pqtl:PCSK9",
+  "outcome_dataset": "ieu-a-7",
+  "population": "EUR",
+  "expected_direction": "positive",
+  "positive_control": "true",
+  "status": "skipped",
+  "note": "exposure skipped_external: pqtl:PCSK9",
+  "runtime_sec": 0.0
+}

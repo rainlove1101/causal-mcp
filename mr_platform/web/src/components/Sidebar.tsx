@@ -22,9 +22,9 @@ export default function Sidebar() {
       <div className="p-4 border-b border-slate-700">
         <h1 className="text-white font-bold text-sm flex items-center gap-2">
           <Activity size={20} className="text-primary-400" />
-          MR Platform
+          Causal-MCP
         </h1>
-        <p className="text-xs text-slate-500 mt-1">Mendelian Randomization</p>
+        <p className="text-xs text-slate-500 mt-1">Agent-ready causal MR</p>
       </div>
 
       {/* Session info */}

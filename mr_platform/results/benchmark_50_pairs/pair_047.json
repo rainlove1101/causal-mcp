@@ -1,0 +1,12 @@
+{
+  "pair_id": "pair_047",
+  "gene": "CRP",
+  "exposure_dataset": "pqtl:CRP",
+  "outcome_dataset": "ieu-a-23",
+  "population": "EUR",
+  "expected_direction": "null",
+  "positive_control": "false",
+  "status": "skipped",
+  "note": "exposure skipped_external: pqtl:CRP",
+  "runtime_sec": 0.0
+}

@@ -28,6 +28,34 @@ logger = logging.getLogger(__name__)
 # Base URL for IEU OpenGWAS API
 API_BASE = "https://api.opengwas.io/api"
 
+# Candidate token-file locations searched when OPENGWAS_JWT is not set.
+# Keeps the live credential out of code and shell history.
+_TOKEN_FILENAMES = ("openGWAS_Token.txt", "opengwas_token.txt", ".opengwas_jwt")
+
+
+def _read_token_from_file() -> str:
+    """Best-effort load of the OpenGWAS JWT from a token file.
+
+    Order: $OPENGWAS_JWT_FILE, then known filenames walked up from this module
+    toward the repository root. Returns "" if none found.
+    """
+    explicit = os.environ.get("OPENGWAS_JWT_FILE", "")
+    candidates = [Path(explicit)] if explicit else []
+    here = Path(__file__).resolve()
+    for parent in list(here.parents)[:6]:
+        for name in _TOKEN_FILENAMES:
+            candidates.append(parent / name)
+    for path in candidates:
+        try:
+            if path and path.is_file():
+                token = path.read_text(encoding="utf-8").strip()
+                if token:
+                    logger.info("Loaded OpenGWAS token from %s", path.name)
+                    return token
+        except Exception:
+            continue
+    return ""
+
 # Standard columns we want from GWAS data
 STANDARD_COLS = ["rsid", "chr", "position", "ea", "oa", "eaf", "beta", "se", "p", "n"]
 
@@ -56,9 +84,9 @@ class OpenGWASClient:
         self,
         jwt: Optional[str] = None,
         cache_dir: Optional[str] = None,
-        timeout: float = 30.0,
+        timeout: float = 120.0,
     ):
-        self.jwt = jwt or os.environ.get("OPENGWAS_JWT", "")
+        self.jwt = jwt or os.environ.get("OPENGWAS_JWT", "") or _read_token_from_file()
         self.timeout = timeout
 
         if cache_dir is None:
@@ -107,8 +135,18 @@ class OpenGWASClient:
         resp = self._http.get(f"{API_BASE}/gwasinfo", headers=self.headers, params=params)
         resp.raise_for_status()
 
-        # API returns list of lists (each inner list is one row)
         raw = resp.json()
+        # Modern API (v4) returns a dict keyed by GWAS id: {id: {meta...}}.
+        if isinstance(raw, dict):
+            out = []
+            for gid, meta in raw.items():
+                if isinstance(meta, dict):
+                    entry = {"id": gid, **meta}
+                else:
+                    entry = {"id": gid}
+                out.append(entry)
+            return out
+        # Legacy: list of lists with a header row.
         if isinstance(raw, list) and len(raw) > 0 and isinstance(raw[0], list):
             return [dict(zip(raw[0], row)) for row in raw[1:]]
         return raw
@@ -213,15 +251,21 @@ class OpenGWASClient:
         if cached is not None:
             return cached
 
-        params = {
-            "id": gwas_id,
+        # The modern OpenGWAS API requires POST with a JSON body and `id`
+        # supplied as a list (GET returns 405 Method Not Allowed).
+        payload: Dict[str, Any] = {
+            "id": [gwas_id],
             "clump": 1 if clump else 0,
             "pop": population,
         }
         if pval_threshold is not None:
-            params["pval"] = pval_threshold
+            payload["pval"] = pval_threshold
 
-        resp = self._http.get(f"{API_BASE}/tophits", headers=self.headers, params=params)
+        resp = self._http.post(
+            f"{API_BASE}/tophits",
+            headers={**self.headers, "Content-Type": "application/json"},
+            json=payload,
+        )
         resp.raise_for_status()
 
         df = self._parse_response_to_df(resp.json())
@@ -232,7 +276,7 @@ class OpenGWASClient:
         self,
         gwas_id: str,
         variants: List[str],
-        proxies: bool = True,
+        proxies: bool = False,
         population: str = "EUR",
     ) -> pd.DataFrame:
         """Get variant-trait associations for specific SNPs.
@@ -251,11 +295,16 @@ class OpenGWASClient:
         if cached is not None:
             return cached
 
-        # Use POST for large variant lists
-        if len(variants) > 50:
+        # Modern OpenGWAS API: POST only, `id` as a list, variants under the
+        # `variant` key (accepts rsid / chr:pos / chr:pos1-pos2).
+        # The API enforces N(id) * N(variant) <= 64 per request, so chunk.
+        max_variants = max(1, 64 // max(1, 1))  # 1 id -> 64 variants per call
+        frames: List[pd.DataFrame] = []
+        for start in range(0, len(variants), max_variants):
+            chunk = variants[start:start + max_variants]
             payload = {
-                "id": gwas_id,
-                "rsid": variants,
+                "id": [gwas_id],
+                "variant": chunk,
                 "proxies": 1 if proxies else 0,
                 "pop": population,
             }
@@ -264,17 +313,12 @@ class OpenGWASClient:
                 headers={**self.headers, "Content-Type": "application/json"},
                 json=payload,
             )
-        else:
-            params = {
-                "id": gwas_id,
-                "rsid": ",".join(variants),
-                "proxies": 1 if proxies else 0,
-                "pop": population,
-            }
-            resp = self._http.get(f"{API_BASE}/associations", headers=self.headers, params=params)
+            resp.raise_for_status()
+            chunk_df = self._parse_response_to_df(resp.json())
+            if len(chunk_df) > 0:
+                frames.append(chunk_df)
 
-        resp.raise_for_status()
-        df = self._parse_response_to_df(resp.json())
+        df = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=STANDARD_COLS)
         self._save_cache(cache_key, df)
         return df
 
@@ -294,8 +338,8 @@ class OpenGWASClient:
         """
         chrpos_list = [f"{c}:{p}" for c, p in chr_pos_pairs]
         payload = {
-            "id": gwas_id,
-            "chrpos": chrpos_list,
+            "id": [gwas_id],
+            "variant": chrpos_list,
         }
         resp = self._http.post(
             f"{API_BASE}/associations",
@@ -320,8 +364,8 @@ class OpenGWASClient:
             DataFrame with association results in the region
         """
         payload = {
-            "id": gwas_id,
-            "cprange": [region],
+            "id": [gwas_id],
+            "variant": [region],
         }
         resp = self._http.post(
             f"{API_BASE}/associations",

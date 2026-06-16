@@ -2,7 +2,7 @@
 # Mendelian Randomization computational methods
 
 import numpy as np
-from scipy import stats
+from scipy import stats, optimize
 from typing import Optional, Dict, List, Tuple
 from dataclasses import dataclass, field
 import logging
@@ -107,6 +107,55 @@ def ivw_fixed_effect(data: MRInput) -> MRResult:
             "wald_ratios": wald_ratios.tolist(),
             "weights": weights.tolist(),
         },
+    )
+
+
+def wald_ratio(data: MRInput) -> MRResult:
+    """Single-instrument Wald ratio estimate.
+
+    For a single instrument the causal effect is the ratio of coefficients
+    with a first-order (delta-method) standard error that ignores uncertainty
+    in the exposure coefficient:
+
+        β = β_outcome / β_exposure
+        se = |se_outcome / β_exposure|
+
+    Reference: Burgess et al. (2017) Eur J Epidemiol
+
+    With more than one instrument the same ratios are combined via inverse-
+    variance weighting (numerically identical to IVW fixed effects), but the
+    method is only labelled "Wald ratio" when a single instrument is supplied.
+    """
+    bx = data.beta_exposure
+    by = data.beta_outcome
+    by_se = data.se_outcome
+    n_snp = len(bx)
+
+    if n_snp == 0:
+        raise ValueError("No instruments provided")
+
+    if n_snp == 1:
+        beta = float(by[0] / bx[0])
+        se = float(abs(by_se[0] / bx[0]))
+        method = "Wald ratio"
+    else:
+        weights = (bx ** 2) / (by_se ** 2)
+        beta = float(np.sum(weights * (by / bx)) / np.sum(weights))
+        se = float(np.sqrt(1 / np.sum(weights)))
+        method = "Wald ratio (IVW-equivalent)"
+
+    z = beta / se if se > 0 else 0.0
+    pval = float(2 * (1 - stats.norm.cdf(abs(z))))
+
+    return MRResult(
+        method=method,
+        beta=beta,
+        se=se,
+        pval=pval,
+        ci_lower=float(beta - 1.96 * se),
+        ci_upper=float(beta + 1.96 * se),
+        n_snp=n_snp,
+        per_snp_stats={"single_instrument": n_snp == 1},
     )
 
 
@@ -410,6 +459,112 @@ def weighted_mode(data: MRInput, n_bootstrap: int = 1000, seed: Optional[int] = 
     )
 
 
+def simple_median(data: MRInput, n_bootstrap: int = 1000, seed: Optional[int] = None) -> MRResult:
+    """Simple (unweighted) median estimator.
+
+    Takes the median of per-SNP Wald ratios, giving equal weight to all
+    instruments.  Consistent when ≥50 % of instruments are valid.
+    Standard error via non-parametric bootstrap.
+
+    Reference: Bowden et al. (2016) IJE (companion to weighted median)
+    """
+    bx = data.beta_exposure
+    by = data.beta_outcome
+    n_snp = len(bx)
+
+    if n_snp < 3:
+        return MRResult(
+            method="Simple Median",
+            beta=float("nan"), se=float("nan"), pval=float("nan"),
+            ci_lower=float("nan"), ci_upper=float("nan"),
+            n_snp=n_snp,
+        )
+
+    wald_ratios = by / bx
+    beta = float(np.median(wald_ratios))
+
+    rng = np.random.default_rng(seed)
+    boot = [
+        float(np.median(data.beta_outcome[idx] / data.beta_exposure[idx]))
+        for idx in (rng.choice(n_snp, size=n_snp, replace=True) for _ in range(n_bootstrap))
+    ]
+    se = float(np.std(boot, ddof=1))
+    z = beta / se if se > 0 else 0.0
+    pval = float(2 * (1 - stats.norm.cdf(abs(z))))
+
+    return MRResult(
+        method="Simple Median",
+        beta=beta,
+        se=se,
+        pval=pval,
+        ci_lower=float(beta - 1.96 * se),
+        ci_upper=float(beta + 1.96 * se),
+        n_snp=n_snp,
+        per_snp_stats={"n_bootstrap": n_bootstrap},
+    )
+
+
+def maximum_likelihood(data: MRInput) -> MRResult:
+    """Maximum likelihood MR estimator (profile likelihood).
+
+    Minimises the negative profile log-likelihood obtained by profiling
+    out the true exposure effects α_j:
+
+        ℓ(β) = Σ_j -(β̂_y_j - β·β̂_x_j)² / [2(σ_y_j² + β²·σ_x_j²)]
+               - ½ Σ_j log(σ_y_j² + β²·σ_x_j²)
+
+    This accounts for measurement error in the exposure association
+    estimates (SIMEX-style).  Standard error from the inverse of the
+    observed Hessian at the MLE.
+
+    Reference: Burgess et al. (2013) Genetic Epidemiology
+    """
+    bx = data.beta_exposure
+    bx_se = data.se_exposure
+    by = data.beta_outcome
+    by_se = data.se_outcome
+    n_snp = len(bx)
+
+    if n_snp == 0:
+        raise ValueError("No instruments provided")
+
+    var_y = by_se ** 2
+    var_x = bx_se ** 2
+
+    def neg_loglik(b: np.ndarray) -> float:
+        beta_val = b[0]
+        denom = var_y + beta_val ** 2 * var_x
+        denom = np.maximum(denom, 1e-300)
+        resid = by - beta_val * bx
+        return float(0.5 * np.sum(resid ** 2 / denom + np.log(denom)))
+
+    # Start from IVW estimate as initial guess
+    weights_init = bx ** 2 / var_y
+    beta0 = float(np.sum(weights_init * (by / bx)) / np.sum(weights_init))
+
+    opt = optimize.minimize(neg_loglik, x0=[beta0], method="Brent"
+                            if n_snp == 1 else "L-BFGS-B")
+    beta = float(opt.x[0])
+
+    # SE from numerical Hessian (observed information, central difference)
+    hess_val = (neg_loglik([beta + 1e-5]) - 2 * neg_loglik([beta]) + neg_loglik([beta - 1e-5])) / (1e-5 ** 2)
+    se = float(1.0 / np.sqrt(max(hess_val, 1e-300)))
+
+    z = beta / se if se > 0 else 0.0
+    pval = float(2 * (1 - stats.norm.cdf(abs(z))))
+
+    return MRResult(
+        method="Maximum Likelihood",
+        beta=beta,
+        se=se,
+        pval=pval,
+        ci_lower=float(beta - 1.96 * se),
+        ci_upper=float(beta + 1.96 * se),
+        n_snp=n_snp,
+        per_snp_stats={"converged": bool(opt.success), "n_iter": int(opt.nit)},
+    )
+
+
 def calculate_f_statistics(beta_exposure: np.ndarray, se_exposure: np.ndarray,
                            sample_size: int) -> np.ndarray:
     """Calculate F-statistics for instrument strength.
@@ -535,15 +690,24 @@ def run_mr_analysis(
     Returns:
         MRAnalysisResult with all method results, heterogeneity, and pleiotropy tests
     """
+    single_instrument = len(data.beta_exposure) == 1
+
     if methods is None:
         methods = ["ivw", "mr_egger", "weighted_median", "weighted_mode"]
+
+    # A single instrument only supports the Wald ratio; the regression- and
+    # bootstrap-based methods are undefined with one SNP.
+    if single_instrument:
+        methods = ["wald_ratio"]
 
     results: List[MRResult] = []
 
     for method in methods:
         method_lower = method.lower().strip()
         try:
-            if method_lower in ("ivw", "ivw_fe", "ivw_fixed_effects"):
+            if method_lower in ("wald_ratio", "wald"):
+                r = wald_ratio(data)
+            elif method_lower in ("ivw", "ivw_fe", "ivw_fixed_effects"):
                 r = ivw_fixed_effect(data)
             elif method_lower in ("ivw_mre", "ivw_random_effects"):
                 r = ivw_multiplicative_random_effects(data)
@@ -551,8 +715,15 @@ def run_mr_analysis(
                 r = mr_egger(data)
             elif method_lower == "weighted_median":
                 r = weighted_median(data, n_bootstrap=n_bootstrap, seed=seed)
+            elif method_lower in ("simple_median", "median"):
+                r = simple_median(data, n_bootstrap=n_bootstrap, seed=seed)
             elif method_lower == "weighted_mode":
                 r = weighted_mode(data, n_bootstrap=n_bootstrap, seed=seed)
+            elif method_lower in ("maximum_likelihood", "ml"):
+                r = maximum_likelihood(data)
+            elif method_lower in ("mr_raps", "raps"):
+                from mr_analysis_mcp.engine.mr_raps import run_mr_raps
+                r = run_mr_raps(data)
             else:
                 logger.warning(f"Unknown method: {method}")
                 continue
@@ -573,14 +744,18 @@ def run_mr_analysis(
                 n_snp=len(data.beta_exposure),
             ))
 
-    # Primary result: use IVW fixed effects, or first available
-    primary = next((r for r in results if "IVW (fixed" in r.method), None)
+    # Primary result: Wald ratio for a single instrument, otherwise IVW
+    # fixed effects, falling back to the first available result.
+    if single_instrument:
+        primary = next((r for r in results if r.method == "Wald ratio"), None)
+    else:
+        primary = next((r for r in results if "IVW (fixed" in r.method), None)
     if primary is None:
         primary = results[0] if results else None
 
-    # Heterogeneity from IVW result
+    # Heterogeneity from IVW result (undefined for a single instrument)
     het_result = None
-    if primary is not None and not np.isnan(primary.beta):
+    if not single_instrument and primary is not None and not np.isnan(primary.beta):
         het_result = heterogeneity_test(data, primary.beta)
 
         # Automatic switching: if I² > 50% and only fixed-effects IVW was run,
@@ -635,6 +810,7 @@ def run_mr_analysis(
         primary_result=primary,
         diagnostics={
             "n_snp": n_snp_used,
+            "single_instrument": single_instrument,
             "consistent_across_methods": consistent,
             "weak_instruments_present": weak_ivs,
             "mean_f_statistic": float(np.mean(f_stats)),

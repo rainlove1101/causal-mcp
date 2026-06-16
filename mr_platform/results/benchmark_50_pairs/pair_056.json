@@ -1,0 +1,12 @@
+{
+  "pair_id": "pair_056",
+  "gene": "NA",
+  "exposure_dataset": "ieu-a-300",
+  "outcome_dataset": "resolve:coronary heart disease|EAS",
+  "population": "EAS",
+  "expected_direction": "positive",
+  "positive_control": "true",
+  "status": "skipped",
+  "note": "outcome unresolved: resolve:coronary heart disease|EAS",
+  "runtime_sec": 13.113
+}

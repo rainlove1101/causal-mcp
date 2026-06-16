@@ -1,0 +1,2 @@
+beta_eas,beta_eur,direction_concordant,exp_eas,exp_eur,harmonise_retention_eas,harmonise_retention_eur,iv_transferability,n_iv_eas,n_iv_eur,out_eas,out_eur,pair,pval_eas,pval_eur,status
+0.6735,0.3979,True,ebi-a-GCST90018741,ieu-a-300,0.879,0.987,0.013,33,75,bbj-a-159,ieu-a-7,manual,6.2562359737228235e-09,0.0,ok

@@ -6,12 +6,33 @@ import type { GWASResult, MRAnalysisOutput, SensitivityResult, IVSelectionResult
 
 const MCP_SERVER_URL = 'http://localhost:8765/mcp';
 
+export type RuntimeMode = 'unknown' | 'real-mcp' | 'demo-fallback';
+
+interface RuntimeState {
+  mode: RuntimeMode;
+  lastTool: string | null;
+  lastError: string | null;
+  serverUrl: string;
+}
+
+const runtimeState: RuntimeState = {
+  mode: 'unknown',
+  lastTool: null,
+  lastError: null,
+  serverUrl: MCP_SERVER_URL,
+};
+
+export function getMcpRuntimeState(): RuntimeState {
+  return { ...runtimeState };
+}
+
 interface McpResponse {
   content: Array<{ type: string; text: string }>;
   isError?: boolean;
 }
 
 async function mcpCall(toolName: string, args: Record<string, unknown>): Promise<unknown> {
+  runtimeState.lastTool = toolName;
   try {
     const resp = await fetch(MCP_SERVER_URL, {
       method: 'POST',
@@ -35,10 +56,14 @@ async function mcpCall(toolName: string, args: Record<string, unknown>): Promise
 
     const text = data.content[0]?.text;
     if (!text) throw new Error('Empty MCP response');
+    runtimeState.mode = 'real-mcp';
+    runtimeState.lastError = null;
     return JSON.parse(text);
   } catch (err) {
     // Fall back to mock if MCP server unavailable
     console.warn(`MCP ${toolName} failed, using mock:`, err);
+    runtimeState.mode = 'demo-fallback';
+    runtimeState.lastError = err instanceof Error ? err.message : String(err);
     return mockMcpCall(toolName, args);
   }
 }

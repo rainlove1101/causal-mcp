@@ -1,0 +1,12 @@
+{
+  "pair_id": "pair_030",
+  "gene": "TYK2",
+  "exposure_dataset": "resolve:TYK2 expression|EUR",
+  "outcome_dataset": "ieu-a-31",
+  "population": "EUR",
+  "expected_direction": "positive",
+  "positive_control": "true",
+  "status": "skipped",
+  "note": "exposure unresolved: resolve:TYK2 expression|EUR",
+  "runtime_sec": 12.519
+}

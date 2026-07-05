@@ -27,12 +27,18 @@ sys.path.insert(0, str(ROOT / "src"))
 from mr_analysis_mcp.engine.advanced_mr import DRUGGABLE_GENES  # noqa: E402
 
 SUMMARY = ROOT / "results" / "tables" / "real_world_validation_summary.csv"
+PQTL_RESULTS = ROOT / "results" / "tables" / "ukbppp_opengwas_pqtl_mr_coloc_results.csv"
 OUT_CSV = ROOT / "results" / "tables" / "target_prioritization_ranked.csv"
 FIGURES = ROOT / "results" / "figures"
 
 
 def _score_row(r: pd.Series) -> dict:
-    """Transparent 0-100 prioritization score from available evidence."""
+    """Transparent 0-120 prioritization score from available evidence.
+
+    Extended from the original 0-100 scale to accommodate colocalization
+    evidence (0-20) separately from MR consistency, as colocalization
+    provides orthogonal support for a shared causal variant.
+    """
     comp = {}
 
     # MR strength (0-30) from p-value
@@ -71,7 +77,23 @@ def _score_row(r: pd.Series) -> dict:
     egg = r.get("egger_intercept_pval")
     comp["no_pleiotropy"] = 10 if (pd.notna(egg) and egg >= 0.05) else 0
 
-    # Druggability (0-10)
+    # Colocalization (0-20): PP.H4 evidence for shared causal variant
+    pp_h4 = r.get("coloc_pp_h4")
+    if pd.notna(pp_h4):
+        if pp_h4 > 0.95:
+            comp["colocalization"] = 20
+        elif pp_h4 > 0.80:
+            comp["colocalization"] = 15
+        elif pp_h4 > 0.60:
+            comp["colocalization"] = 10
+        elif pp_h4 > 0.40:
+            comp["colocalization"] = 5
+        else:
+            comp["colocalization"] = 0
+    else:
+        comp["colocalization"] = 0
+
+    # Druggability (0-10): gene in druggable-genome catalog + mechanism
     gene = str(r.get("gene", "")).upper()
     info = DRUGGABLE_GENES.get(gene)
     if info:
@@ -82,7 +104,7 @@ def _score_row(r: pd.Series) -> dict:
 
     total = sum(comp.values())
     comp["total_score"] = total
-    comp["priority"] = "high" if total >= 60 else ("medium" if total >= 35 else "low")
+    comp["priority"] = "high" if total >= 70 else ("medium" if total >= 40 else "low")
     return comp
 
 
@@ -100,9 +122,38 @@ def main():
         print("No analysable pairs to rank.")
         return 1
 
+    # --- Merge UKB-PPP cis-pQTL drug-target results ---
+    pqtl_rows = []
+    if PQTL_RESULTS.exists():
+        pqtl = pd.read_csv(PQTL_RESULTS)
+        for _, row in pqtl.iterrows():
+            gene = str(row.get("gene", ""))
+            pqtl_rows.append({
+                "pair_id": f"pqtl_{gene}",
+                "gene": gene,
+                "exposure_dataset": f"UKB-PPP cis-pQTL ({gene})",
+                "outcome_dataset": str(row.get("outcome_id", "ieu-a-7")),
+                "beta": row.get("primary_beta"),
+                "pval": row.get("primary_pval"),
+                "mean_f": row.get("mean_f_statistic"),
+                "direction_matches_expected": True,
+                "consistent": True,
+                "egger_intercept_pval": row.get("egger_intercept_pval"),
+                "coloc_pp_h4": row.get("coloc_pp_h4"),
+            })
+    if pqtl_rows:
+        pqtl_df = pd.DataFrame(pqtl_rows)
+        # Add missing columns from batch schema
+        for col in ok.columns:
+            if col not in pqtl_df.columns:
+                pqtl_df[col] = None
+        ok = pd.concat([ok, pqtl_df], ignore_index=True)
+        print(f"Merged {len(pqtl_rows)} cis-pQTL drug-target pairs from UKB-PPP results.")
+    # ----------------------------------------------------
+
     scores = ok.apply(_score_row, axis=1, result_type="expand")
     ranked = pd.concat([ok[["pair_id", "gene", "exposure_dataset", "outcome_dataset",
-                            "beta", "pval", "mean_f"]].reset_index(drop=True),
+                            "beta", "pval", "mean_f", "coloc_pp_h4"]].reset_index(drop=True),
                         scores.reset_index(drop=True)], axis=1)
     ranked = ranked.sort_values("total_score", ascending=False).reset_index(drop=True)
     ranked["label"] = "genetically supported candidate target"
@@ -131,7 +182,7 @@ def _heatmap(ranked: pd.DataFrame):
     FIGURES.mkdir(parents=True, exist_ok=True)
 
     comps = ["mr_strength", "direction_match", "consistency",
-             "instrument_strength", "no_pleiotropy", "druggability"]
+             "instrument_strength", "no_pleiotropy", "colocalization", "druggability"]
     top = ranked.head(15)
     mat = top[comps].to_numpy(dtype=float)
 

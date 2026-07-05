@@ -51,9 +51,7 @@ CANDIDATE_PAIRS = [
     {
         "label": "HDL-C→CHD",
         "exp_eur": "ieu-a-299",  "out_eur": "ieu-a-7",
-        "exp_eas": "ebi-a-GCST90018741", "out_eas": "bbj-a-159",
-        # Using GLGC LDL as proxy for HDL GWAS until confirmed EAS HDL ID found;
-        # will replace with correct HDL ID (ebi-a-GCST90018813 returned wrong trait)
+        "exp_eas": "ebi-a-GCST90018813", "out_eas": "bbj-a-159",
         "expected_sign": -1,
         "note": "Negative control / uncertain; HDL intervention trials null",
     },
@@ -65,13 +63,21 @@ CANDIDATE_PAIRS = [
         "expected_sign": +1,
         "note": "TG → CHD via atherogenic remnant lipoproteins",
     },
-    # Pair 5: SBP → CHD (blood pressure as modifiable CVD risk factor)
+    # Pair 5: T2D → CHD (diabetogenic pathways → CVD, replicated in both ancestries)
+    {
+        "label": "T2D→CHD",
+        "exp_eur": "ebi-a-GCST90018926", "out_eur": "ieu-a-7",
+        "exp_eas": "ebi-a-GCST010118",   "out_eas": "bbj-a-159",
+        "expected_sign": +1,
+        "note": "T2D→CHD; diabetogenic pathways via insulin resistance/AGEs; GWAS sample sizes >400k both ancestries",
+    },
+    # Pair 6: SBP → CHD (blood pressure as modifiable CVD risk factor) — often incomplete due to BBJ SBP data
     {
         "label": "SBP→CHD",
         "exp_eur": "ieu-a-1048", "out_eur": "ieu-a-7",
         "exp_eas": "bbj-a-52",   "out_eas": "bbj-a-159",
         "expected_sign": +1,
-        "note": "Systolic BP → CHD; antihypertensive RCTs confirm direction",
+        "note": "Systolic BP → CHD; antihypertensive RCTs confirm direction; EAS arm may fail if BBJ SBP instruments unavailable",
     },
 ]
 

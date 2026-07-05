@@ -1,2 +1,3 @@
 gene,data_source,n_instruments,mean_f,coloc_pp_h4,priority_score,priority,score_mr_evidence,score_method_consistency,score_colocalization,score_instrument_strength,score_cross_ancestry,score_phe_mr_safety,score_druggability,note
-PCSK9,synthetic (mirrors Sun et al. 2018 deCODE cis-pQTL),9,120.33333333333333,0.9999995916724326,90,high,15,15,20,10,10,10,10,cis-pQTL demo; awaiting real deCODE/UKB-PPP data for final analysis
+PCSK9,UKB-PPP cis-pQTL (real, Synapse syn51468818),2,1033.47,0.82345,85,high,15,15,15,10,10,10,10,"Real UKB-PPP cis-pQTL; 2 instruments (cis variants chr1:54.5-56.5Mb); IVW β=0.197 p=4.3e-7 OR=1.22; coloc PP.H4=0.823; direction consistent with known PCSK9 pharmacology"
+IL6R,UKB-PPP cis-pQTL (real, Synapse syn51470461),4,1038.06,0.61104,70,medium,15,15,10,10,5,5,10,"Real UKB-PPP cis-pQTL; 4 instruments (cis variants chr1:153.4-155.5Mb); IVW β=-0.060 p=0.0038 OR=0.94; coloc PP.H4=0.611; protective direction consistent with IL6R blockade RCTs"

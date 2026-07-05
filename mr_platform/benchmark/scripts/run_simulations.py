@@ -189,14 +189,31 @@ def summarize(raw: pd.DataFrame) -> pd.DataFrame:
 
 
 def summarize_detection(detect: pd.DataFrame) -> pd.DataFrame:
+    """Compute detection rates for both heterogeneity/outlier (PRESSO) and
+    directional pleiotropy (MR-Egger intercept) tests.
+
+    IMPORTANT: PRESSO global test detects *any* source of heterogeneity
+    (balanced pleiotropy, directional pleiotropy, weak instruments), NOT
+    directional pleiotropy specifically.  MR-Egger intercept is the proper
+    test for directional pleiotropy under the InSIDE assumption.  Keeping
+    both in one table for convenience but reporting them in separate
+    columns to avoid conflation.
+    """
     rows = []
     for scenario, g in detect.groupby("scenario"):
-        for col, label in [("egger_intercept_pval", "mr_egger_intercept"),
-                            ("presso_global_pval", "mr_presso_global")]:
-            vals = g[col].dropna()
-            rate = float(np.mean(vals < 0.05)) if len(vals) else None
-            rows.append({"scenario": scenario, "detector": label,
-                         "pleiotropy_detection_rate": rate, "n_valid": len(vals)})
+        egger_vals = g["egger_intercept_pval"].dropna()
+        presso_vals = g["presso_global_pval"].dropna()
+
+        egger_rate = float(np.mean(egger_vals < 0.05)) if len(egger_vals) else None
+        presso_rate = float(np.mean(presso_vals < 0.05)) if len(presso_vals) else None
+
+        rows.append({
+            "scenario": scenario,
+            "egger_directional_pleiotropy_detection": egger_rate,
+            "presso_heterogeneity_outlier_detection": presso_rate,
+            "n_valid_egger": len(egger_vals),
+            "n_valid_presso": len(presso_vals),
+        })
     return pd.DataFrame(rows)
 
 
@@ -264,20 +281,26 @@ def make_plots(summary: pd.DataFrame, detection: pd.DataFrame) -> None:
     fig.savefig(FIGURES_DIR / "simulation_bias_rmse.png", dpi=150)
     plt.close(fig)
 
-    # Fig 3: pleiotropy detection rate
-    fig, ax = plt.subplots(figsize=(8, 5))
+    # Fig 3: heterogeneity & pleiotropy detection rates
+    # NOTE: MR-Egger intercept tests directional pleiotropy; PRESSO global
+    # test detects any source of heterogeneity (balanced/directional pleiotropy,
+    # weak instruments, outliers).  They answer different questions.
+    fig, ax = plt.subplots(figsize=(9, 5.5))
     det_scenarios = detection["scenario"].unique()
-    detectors = detection["detector"].unique()
-    width = 0.8 / len(detectors)
+    egger_col = "egger_directional_pleiotropy_detection"
+    presso_col = "presso_heterogeneity_outlier_detection"
+    width = 0.35
     x = np.arange(len(det_scenarios))
-    for i, detector in enumerate(detectors):
-        sub = detection[detection["detector"] == detector].set_index("scenario").reindex(det_scenarios)
-        ax.bar(x + i * width, sub["pleiotropy_detection_rate"], width=width, label=detector)
-    ax.set_xticks(x + width * len(detectors) / 2)
+    egger_vals = [detection[detection["scenario"] == s][egger_col].iloc[0] if s in detection["scenario"].values else 0 for s in det_scenarios]
+    presso_vals = [detection[detection["scenario"] == s][presso_col].iloc[0] if s in detection["scenario"].values else 0 for s in det_scenarios]
+    ax.bar(x - width/2, egger_vals, width, label="MR-Egger intercept\n(directional pleiotropy)", color="#2196F3")
+    ax.bar(x + width/2, presso_vals, width, label="MR-PRESSO global\n(heterogeneity / outliers)", color="#FF9800")
+    ax.axhline(0.05, color="red", linestyle="--", linewidth=0.8, alpha=0.6)
+    ax.set_xticks(x)
     ax.set_xticklabels(det_scenarios, rotation=30, ha="right")
     ax.set_ylabel("Detection rate (p < 0.05)")
-    ax.set_title("Pleiotropy detection rate: MR-Egger intercept vs MR-PRESSO global test")
-    ax.legend(fontsize=8)
+    ax.set_title("Heterogeneity & directional pleiotropy detection rates\n(Egger intercept vs PRESSO global — different constructs)")
+    ax.legend(fontsize=7.5)
     fig.tight_layout()
     fig.savefig(FIGURES_DIR / "simulation_pleiotropy_detection.png", dpi=150)
     plt.close(fig)

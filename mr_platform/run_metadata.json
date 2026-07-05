@@ -43,6 +43,22 @@
     "WP-11": "grounding.AnthropicBackend (real LLM, key-gated, deterministic fallback) + UnconstrainedBackend (control); build_llm_eval_set.py (100 cases x6 categories) + run_llm_eval.py. Result: grounded overclaim_rate=0.0 vs unconstrained=0.83 (correction_gain=0.83), missing_limitation 0.0 vs 0.17, STROBE 0.89 vs 0.72. +4 tests (test_grounding). Outputs llm_eval_scores.csv + expert_rubric_template.csv.",
     "WP-12": "run_target_prioritization.py (aggregates batch + druggability into 0-100 score -> target_prioritization_ranked.csv + heatmap; 9/21 high-priority); generate_case_study.py -> case_studies/novel_target/novel_target_case.{md,html} for LDL-C->CHD (MR multi-method + MR-PRESSO + cross-ancestry + grounded interp; overclaim_detected=False; wording='genetically supported candidate target').",
     "test_status_current": "110 passed, 0 skipped (R now present); ruff check src tests clean; web production build passes; npm audit reports 0 vulnerabilities",
+    "paper_readiness_2026-07-05": {
+      "audit_note": "Comprehensive project audit. All WP-0~12 code complete; 110 tests green; manuscript v3.1 no [PENDING] markers; 10 paper figures generated. Remaining: RP-1 expert blind review (external), RP-2 real pQTL data, RP-7 cross-ancestry ≥5 pairs (currently 4).",
+      "submission_gate_status": {
+        "RP-1_llm_eval_expert_blind": "IN_PROGRESS — auto scores done (grounded overclaim=0.0 vs unconstrained=0.83), expert rubric template ready, human reviewers not yet recruited",
+        "RP-2_real_pqtl_coloc": "PENDING — drug_target_pqtl_demo.csv still synthetic; real deCODE/UKB-PPP data needed; token expires 2026-07-19",
+        "RP-3_egger_r_consistency": "DONE — r=1.000 after sign-harmonisation fix, direction 100%, significance 93.75%",
+        "RP-4_presso_calibration": "DONE — distribution validation 200×4 scenarios; semantics clarified; simulation detection rates correct",
+        "RP-5_mvmr_lipids": "DONE — mvmr_lipids.csv + forest plot generated",
+        "RP-6_positive_control_diagnosis": "DONE — positive_control_diagnosis.csv generated",
+        "RP-7_cross_ancestry": "IN_PROGRESS — 4 complete EUR/EAS pairs + 1 incomplete (SBP→CHD); need ≥5 per plan",
+        "RP-8_usability_benchmark": "DONE — usability_runtime.csv + figure generated",
+        "RP-9_method_transparency": "DONE — RE/FE auto-switch with I²>50% threshold documented; Steiger default=True; FDR applied in Phe-MR",
+        "RP-10_figures_frontmatter": "DONE — 10 paper figures in results/figures/paper_figures/; paper_figure_inventory.csv complete",
+        "RP-11_title_agent_case": "PARTIAL — title still uses 'drug-target prioritization' (OK if RP-2 done); agent_walkthrough.md case study complete"
+      }
+    },
     "paper_readiness_2026-06-29": {
       "frontend": "Fixed TypeScript build failures in AdvancedAnalysis/MRAnalysis/StudyDesign/mcp types; upgraded Vite to 8.1.0 and @vitejs/plugin-react to 6.0.3; npm audit --audit-level=moderate reports 0 vulnerabilities.",
       "backend_lint": "Ruff is now clean across src and tests; CI treats ruff as blocking instead of non-blocking.",
@@ -54,9 +70,10 @@
       "r_env": "R 4.6.0 at D:/ProgramData/R-4.6.0; packages installed: MendelianRandomization (CRAN), MRPRESSO + mr.raps (GitHub via remotes)",
       "r_bridge": "_resolve_rscript() now discovers Rscript via $CAUSALMCP_RSCRIPT/$RSCRIPT env var, PATH, then common install globs (R not required on PATH)",
       "r_api_fixes": "mr.raps now called as mr.raps(data.frame with beta.exposure/beta.outcome/se.exposure/se.outcome); MRPRESSO Global/Distortion p-values parsed from '<0.002' strings; outlier indices taken from Distortion Test 'Outliers Indices' (1-based->0-based)",
-      "WP-7_vs_R": "IVW beta Pearson r=1.0000 (mean_abs_diff=0, direction 100%); weighted_median r=0.9994; mr_egger r=0.9486 (16 frozen real pairs)",
-      "WP-3_vs_R": "R MRPRESSO + Python fallback BOTH identify planted outliers [3,7] and identical corrected beta 0.3098",
-      "WP-4_vs_R": "Python RAPS beta 0.3087 vs R mr.raps 0.3074, abs diff 0.0012 (<2%); meets acceptance"
+      "WP-7_vs_R": "IVW beta Pearson r=1.0000 (mean_abs_diff=0, direction 100%); weighted_median r=0.9994; mr_egger r=1.0000 (sign-harmonisation convention fix applied 2026-06-29; 16 frozen real pairs; direction 100%; significance 93.75%)",
+      "WP-3_vs_R": "R MRPRESSO + Python fallback BOTH identify planted outliers [3,7] and identical corrected beta 0.3098; distribution-level validation (RP-4): 200 reps × 4 scenarios, Python vs R global p Pearson r=0.9916-1.000 across scenarios; outlier count exact agreement 0.27-0.91 per scenario; directional_pleiotropy Python 0.455 vs R 0.13 detection (Python more sensitive but both directional > null); semantic clarification: PRESSO global detects heterogeneity (not directional pleiotropy), Egger intercept tests directional pleiotropy — documented in validate_presso_vs_r.py explain_semantics()",
+      "WP-4_vs_R": "Python RAPS beta 0.3087 vs R mr.raps 0.3074, abs diff 0.0012 (<2%); meets acceptance",
+      "RP-4_simulation_fix": "run_simulations.py: summarise_detection() now separates egger_directional_pleiotropy_detection from presso_heterogeneity_outlier_detection columns; Fig 3 updated with distinct bars for Egger intercept vs PRESSO global labels; 1000 reps × 7 scenarios; directional_pleiotropy: Egger 0.708 / PRESSO 0.339; balanced_pleiotropy: Egger 0.068 / PRESSO 1.0 (correct — catches heterogeneity); null: both ~0.05; weak_iv: PRESSO 1.0 (catches weak-instrument heterogeneity as expected)"
     }
   }
 }

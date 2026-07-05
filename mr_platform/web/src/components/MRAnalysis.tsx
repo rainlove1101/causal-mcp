@@ -136,7 +136,9 @@ export default function MRAnalysisPanel() {
   );
 }
 
-function StatCard({ label, value, color = 'blue' }: { label: string; value: string; color?: string }) {
+type StatColor = 'blue' | 'green' | 'yellow';
+
+function StatCard({ label, value, color = 'blue' }: { label: string; value: string; color?: StatColor }) {
   const colorMap = { blue: 'border-blue-200 bg-blue-50', green: 'border-green-200 bg-green-50', yellow: 'border-yellow-200 bg-yellow-50' };
   const textMap = { blue: 'text-blue-800', green: 'text-green-800', yellow: 'text-yellow-800' };
   return (
@@ -222,7 +224,6 @@ function ForestPlot({ results }: { results: MRAnalysisOutput }) {
   const xMin = Math.min(...validResults.map(r => (r.ci_lower || 0)), 0) - 0.05;
   const xMax = Math.max(...validResults.map(r => (r.ci_upper || 0)), 0) + 0.05;
   // Add margin: at least ±0.3 from zero, or 15% from data range
-  const dataRange = xMax - xMin || 0.1;
   const xMinPadded = Math.min(xMin, -0.3);
   const xMaxPadded = Math.max(xMax, 0.3);
   const xRange = xMaxPadded - xMinPadded;
@@ -313,7 +314,6 @@ function LooPlot({ looData }: { looData: SensitivityResult['leave_one_out'] }) {
 
   const w = 500, h = Math.max(80, valid.length * 14 + 30);
   const betas = valid.map(d => d.beta!);
-  const ses = valid.map(d => d.se!).filter(s => s !== null && s !== undefined) as number[];
   const allMin = Math.min(...betas) - 0.05;
   const allMax = Math.max(...betas) + 0.05;
   const range = allMax - allMin || 0.1;

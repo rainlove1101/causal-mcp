@@ -69,7 +69,6 @@ class TestRunRWithR:
         assert "deliberate error" in result["reason"]
 
     def test_json_output(self):
-        import json
         script = (
             'library(jsonlite)\n'
             'writeLines(toJSON(list(val = 42)), "res.json")'

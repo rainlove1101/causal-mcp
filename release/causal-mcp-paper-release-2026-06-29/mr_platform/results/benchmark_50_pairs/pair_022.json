@@ -1,0 +1,12 @@
+{
+  "pair_id": "pair_022",
+  "gene": "CETP",
+  "exposure_dataset": "pqtl:CETP",
+  "outcome_dataset": "ieu-a-7",
+  "population": "EUR",
+  "expected_direction": "protective",
+  "positive_control": "false",
+  "status": "skipped",
+  "note": "exposure skipped_external: pqtl:CETP",
+  "runtime_sec": 0.0
+}

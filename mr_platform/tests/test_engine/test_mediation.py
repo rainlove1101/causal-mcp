@@ -7,7 +7,7 @@ import pytest
 from mr_analysis_mcp.engine.mr_methods import MRInput
 from mr_analysis_mcp.engine.mediation import mediation_analysis, chain_mediation
 from mr_analysis_mcp.data.qtl_schema import (
-    QTLAssociation, qtl_from_dataframe, QTL_TYPES,
+    QTLAssociation, qtl_from_dataframe,
 )
 from mr_analysis_mcp.data.qtl_sources import load_qtl, list_available_features
 

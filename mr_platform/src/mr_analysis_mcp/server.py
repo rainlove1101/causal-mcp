@@ -11,7 +11,7 @@ import os
 import uuid
 from datetime import datetime, timedelta
 from pathlib import Path
-from typing import Optional, List, Dict, Any
+from typing import Optional, List, Dict
 
 import numpy as np
 import pandas as pd
@@ -20,8 +20,7 @@ from mcp.server.stdio import stdio_server
 from mcp.types import Tool, TextContent
 
 from mr_analysis_mcp.engine.mr_methods import (
-    run_mr_analysis, MRInput, calculate_f_statistics,
-    steiger_directionality_test, heterogeneity_test,
+    run_mr_analysis, MRInput,
 )
 from mr_analysis_mcp.engine.advanced_mr import (
     multivariable_mr, bidirectional_mr, phenome_wide_mr,
@@ -30,7 +29,6 @@ from mr_analysis_mcp.engine.advanced_mr import (
 from mr_analysis_mcp.engine.iv_selection import select_instruments
 from mr_analysis_mcp.engine.coloc import coloc_abf
 from mr_analysis_mcp.engine.mr_presso import run_mr_presso
-from mr_analysis_mcp.engine.mr_raps import run_mr_raps
 from mr_analysis_mcp.engine.mediation import mediation_analysis
 from mr_analysis_mcp.data.qtl_schema import QTLAssociation
 from mr_analysis_mcp.data.qtl_sources import load_qtl, list_available_features
@@ -1191,12 +1189,10 @@ async def handle_run_colocalization(arguments: Dict) -> List[TextContent]:
 
 async def handle_recommend_methods(arguments: Dict) -> List[TextContent]:
     """Recommend MR methods based on data characteristics."""
-    exp_type = arguments.get("exposure_type", "continuous")
     n_iv_expected = arguments.get("expected_n_instruments", 10)
     heritability = arguments.get("expected_heritability", 0.1)
     pleio_risk = arguments.get("known_pleiotropy_risk", "moderate")
     out_type = arguments.get("outcome_type", "binary")
-    out_n = arguments.get("outcome_sample_size", 50000)
 
     recs = []
 

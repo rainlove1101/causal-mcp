@@ -1,0 +1,107 @@
+"""Adapters that read locally-downloaded QTL files into the unified schema.
+
+Each source ships idiosyncratic column names and file layouts; these
+adapters normalise them via qtl_schema.qtl_from_dataframe. Files are read
+from a directory passed at call time (e.g. --pqtl-dir), keeping large
+external datasets out of the repository.
+
+Supported source layouts (auto-detected by directory/file naming):
+    deCODE      <dir>/<GENE>.txt|.tsv|.gz   (Ferkingstad 2021 pQTL)
+    UKB-PPP     <dir>/<GENE>.tsv|.gz        (Sun 2023 pQTL)
+    GTEx        <dir>/<GENE>.tsv            (eQTL, per-tissue)
+    eQTLGen     <dir>/<GENE>.tsv            (blood eQTL)
+    GoDMC       <dir>/<CPG>.tsv             (mQTL)
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Optional
+
+import pandas as pd
+
+from mr_analysis_mcp.data.qtl_schema import QTLAssociation, qtl_from_dataframe
+
+_SOURCE_QTL_TYPE = {
+    "decode": "pqtl",
+    "ukb-ppp": "pqtl",
+    "ukb_ppp": "pqtl",
+    "gtex": "eqtl",
+    "eqtlgen": "eqtl",
+    "godmc": "mqtl",
+}
+
+_SAMPLE_SIZES = {
+    "decode": 35559,
+    "ukb-ppp": 54219,
+    "ukb_ppp": 54219,
+    "eqtlgen": 31684,
+}
+
+
+def _read_table(path: Path) -> pd.DataFrame:
+    sep = "," if path.suffix == ".csv" else "\t"
+    return pd.read_csv(path, sep=sep, compression="infer")
+
+
+def _find_feature_file(directory: Path, feature_id: str) -> Optional[Path]:
+    """Locate a feature's file by stem (case-insensitive), any extension."""
+    target = feature_id.lower()
+    for path in directory.iterdir():
+        if path.is_file() and path.stem.lower().split(".")[0] == target:
+            return path
+    return None
+
+
+def load_qtl(
+    directory: str | Path,
+    feature_id: str,
+    source: str,
+    qtl_type: Optional[str] = None,
+    tissue: Optional[str] = None,
+    sample_size: Optional[int] = None,
+    cis_window_kb: Optional[int] = None,
+    tss: Optional[int] = None,
+) -> QTLAssociation:
+    """Load one feature's QTL summary stats from a local source directory.
+
+    Raises FileNotFoundError if the directory or feature file is absent, so
+    callers can fall back to ``skipped_external`` cleanly.
+    """
+    directory = Path(directory)
+    if not directory.is_dir():
+        raise FileNotFoundError(f"QTL directory not found: {directory}")
+
+    src_key = source.lower()
+    qtl_type = qtl_type or _SOURCE_QTL_TYPE.get(src_key)
+    if qtl_type is None:
+        raise ValueError(f"Unknown source {source!r}; pass qtl_type explicitly")
+
+    path = _find_feature_file(directory, feature_id)
+    if path is None:
+        raise FileNotFoundError(
+            f"No file for feature {feature_id!r} in {directory} "
+            f"(expected {feature_id}.tsv/.txt/.csv[.gz])"
+        )
+
+    df = _read_table(path)
+    qtl = qtl_from_dataframe(
+        df, feature_id=feature_id, qtl_type=qtl_type, source=source,
+        sample_size=sample_size or _SAMPLE_SIZES.get(src_key),
+        tissue=tissue,
+    )
+    if cis_window_kb is not None:
+        qtl = qtl.cis_only(window_kb=cis_window_kb, tss=tss)
+    return qtl
+
+
+def list_available_features(directory: str | Path) -> list[str]:
+    """List feature ids (file stems) available in a QTL directory."""
+    directory = Path(directory)
+    if not directory.is_dir():
+        return []
+    feats = set()
+    for path in directory.iterdir():
+        if path.is_file() and path.suffix.lower() in (".tsv", ".txt", ".csv", ".gz"):
+            feats.add(path.stem.split(".")[0])
+    return sorted(feats)

@@ -1,0 +1,2 @@
+pair_id	gene	exposure_type	exposure_dataset	outcome_trait	outcome_dataset	population	expected_direction	known_drug	positive_control	notes
+case_web_bmi_chd	NA	risk_factor	ieu-a-2	Coronary heart disease	ieu-a-7	EUR	positive	NA	true	Web case: BMI -> CHD standard two-sample MR

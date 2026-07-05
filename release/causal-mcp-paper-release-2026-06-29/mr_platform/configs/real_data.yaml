@@ -1,0 +1,34 @@
+# Causal-MCP real-data configuration
+# Requires OPENGWAS_JWT. Used for 50+ gene-disease pairs and cross-ancestry runs.
+# Inherits keys from default.yaml; override only what differs.
+
+extends: default.yaml
+
+project:
+  mode: real
+
+data:
+  population: EUR
+  pairs_file: benchmark/datasets/gene_disease_pairs.tsv
+
+analysis:
+  clumping: opengwas       # force real LD clumping for publication runs
+
+cross_ancestry:
+  populations:
+    - EUR
+    - EAS
+  metrics:
+    - direction_concordance
+    - iv_transferability
+    - ld_retention
+    - effect_heterogeneity
+
+batch:
+  max_workers: 4
+  retry: 3
+  output_dir: results/benchmark_50_pairs
+
+outputs:
+  summary_csv: results/tables/real_world_validation_summary.csv
+  cross_ancestry_csv: results/tables/cross_ancestry_summary.csv

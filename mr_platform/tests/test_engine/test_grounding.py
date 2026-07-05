@@ -1,6 +1,5 @@
 """Tests for the grounded interpretation framework."""
 
-import pytest
 
 from mr_analysis_mcp.engine import grounding as g
 

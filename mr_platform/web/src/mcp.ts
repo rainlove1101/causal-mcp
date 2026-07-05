@@ -1,4 +1,10 @@
-import type { GWASResult, MRAnalysisOutput, SensitivityResult, IVSelectionResult } from './types';
+import type {
+  GWASResult,
+  IVSelectionResult,
+  MRAnalysisOutput,
+  MethodRecommendation,
+  SensitivityResult,
+} from './types';
 
 // MCP Bridge — connects the React frontend to the MR analysis MCP server
 // In production, this communicates via stdio or HTTP to the Python MCP server.
@@ -218,7 +224,7 @@ export async function recommendMethods(options: {
   knownPleiotropyRisk?: string;
   outcomeType?: string;
   outcomeSampleSize?: number;
-} = {}): Promise<unknown> {
+} = {}): Promise<MethodRecommendation> {
   return mcpCall('recommend_methods', {
     exposure_type: options.exposureType || 'continuous',
     expected_n_instruments: options.expectedNInstruments || 10,
@@ -226,7 +232,7 @@ export async function recommendMethods(options: {
     known_pleiotropy_risk: options.knownPleiotropyRisk || 'moderate',
     outcome_type: options.outcomeType || 'binary',
     outcome_sample_size: options.outcomeSampleSize || 50000,
-  });
+  }) as Promise<MethodRecommendation>;
 }
 
 // ============================================================
@@ -342,7 +348,7 @@ function mockSensitivityAnalysis(): SensitivityResult {
     heterogeneity: { Q_statistic: 52.3, Q_pval: 0.18, I2: 15.9, df: 44 },
     pleiotropy: { egger_intercept: -0.0021, egger_intercept_se: 0.0038, egger_intercept_pval: 0.58, i2_gx: 94.2 },
     leave_one_out: Array.from({ length: 45 }, (_, i) => ({
-      rsid: `rs${1000000 + i}`,
+      rsid_removed: `rs${1000000 + i}`,
       beta: 0.312 + (seededRandom(i, 1) - 0.5) * 0.04,
       se: 0.049 + (seededRandom(i, 2) - 0.5) * 0.005,
       pval: seededRandom(i, 3) * 0.001,

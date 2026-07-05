@@ -1,0 +1,12 @@
+{
+  "pair_id": "pair_025",
+  "gene": "ANGPTL3",
+  "exposure_dataset": "pqtl:ANGPTL3",
+  "outcome_dataset": "ieu-a-7",
+  "population": "EUR",
+  "expected_direction": "positive",
+  "positive_control": "true",
+  "status": "skipped",
+  "note": "exposure skipped_external: pqtl:ANGPTL3",
+  "runtime_sec": 0.0
+}

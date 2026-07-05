@@ -1,0 +1,4 @@
+method,n_pairs_mcp,n_pairs_compared,beta_pearson_r,direction_concordance,significance_concordance,mean_abs_beta_diff
+ivw,16,16,1.0,1.0,0.875,0.0
+mr_egger,16,16,1.0,1.0,0.9375,0.0
+weighted_median,16,16,0.9994,0.9375,0.875,0.01015

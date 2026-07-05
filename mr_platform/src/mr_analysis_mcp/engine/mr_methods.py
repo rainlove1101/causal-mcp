@@ -3,7 +3,7 @@
 
 import numpy as np
 from scipy import stats, optimize
-from typing import Optional, Dict, List, Tuple
+from typing import Optional, Dict, List
 from dataclasses import dataclass, field
 import logging
 
@@ -64,7 +64,6 @@ def ivw_fixed_effect(data: MRInput) -> MRResult:
     Reference: Burgess et al. (2013) Genetic Epidemiology
     """
     bx = data.beta_exposure
-    bx_se = data.se_exposure
     by = data.beta_outcome
     by_se = data.se_outcome
     n_snp = len(bx)
@@ -81,11 +80,6 @@ def ivw_fixed_effect(data: MRInput) -> MRResult:
     # Weighted estimate
     beta = np.sum(weights * wald_ratios) / np.sum(weights)
     se = np.sqrt(1 / np.sum(weights))
-
-    # Cochran's Q for heterogeneity
-    q_stat = np.sum(weights * (wald_ratios - beta) ** 2)
-    q_pval = 1 - stats.chi2.cdf(q_stat, n_snp - 1)
-    i2 = max(0, (q_stat - (n_snp - 1)) / q_stat * 100) if q_stat > 0 else 0
 
     # P-value (two-sided)
     z = beta / se
@@ -169,7 +163,6 @@ def ivw_multiplicative_random_effects(data: MRInput) -> MRResult:
     Reference: Bowden et al. (2018) IJE
     """
     bx = data.beta_exposure
-    bx_se = data.se_exposure
     by = data.beta_outcome
     by_se = data.se_outcome
     n_snp = len(bx)
@@ -192,7 +185,6 @@ def ivw_multiplicative_random_effects(data: MRInput) -> MRResult:
     inflation = np.sqrt(q_stat / (n_snp - 1)) if n_snp > 1 else 1.0
     se = se_fe * max(inflation, 1.0)  # never shrink below FE SE
 
-    q_pval = 1 - stats.chi2.cdf(q_stat, n_snp - 1)
     i2 = max(0, (q_stat - (n_snp - 1)) / q_stat * 100) if q_stat > 0 else 0
 
     z = beta / se
@@ -235,11 +227,17 @@ def mr_egger(data: MRInput) -> MRResult:
             n_snp=n_snp,
         )
 
+    # Sign-harmonise: MR-Egger convention requires all exposure effects to be
+    # positive. SNPs with bx < 0 have both bx and by flipped (Bowden 2015).
+    sign = np.sign(bx)
+    bx = np.abs(bx)
+    by = sign * by
+    # bx_se is always positive; no flip needed for I²_GX computation below.
+
     # Inverse-variance weights (from outcome precision)
     weights = 1.0 / (by_se ** 2)
 
     # Weighted linear regression: by ~ bx
-    # y = β₀ + β₁*x, with weights w
     w_sum = np.sum(weights)
     x_mean = np.sum(weights * bx) / w_sum
     y_mean = np.sum(weights * by) / w_sum
@@ -261,7 +259,7 @@ def mr_egger(data: MRInput) -> MRResult:
     # Intercept
     intercept = y_mean - beta * x_mean
 
-    # Standard error of slope
+    # Multiplicative random-effects SE (Bowden 2015 / R MendelianRandomization default)
     residuals = by - (intercept + beta * bx)
     sigma2 = np.sum(weights * residuals ** 2) / (n_snp - 2)
     se = np.sqrt(sigma2 / denominator)
@@ -277,8 +275,7 @@ def mr_egger(data: MRInput) -> MRResult:
 
     intercept_pval = 2 * (1 - stats.t.cdf(abs(intercept / intercept_se), n_snp - 2)) if intercept_se > 0 else 1.0
 
-    # I²_GX statistic (heterogeneity in instrument-exposure effects)
-    # Lower I²_GX indicates regression dilution bias in MR-Egger
+    # I²_GX: use original (unflipped) bx_se; bx is now |bx_original|
     q_exposure = np.sum((bx - np.mean(bx)) ** 2 / (bx_se ** 2))
     i2_gx = max(0, (q_exposure - (n_snp - 1)) / q_exposure * 100) if q_exposure > 0 else 0
 
@@ -397,7 +394,6 @@ def weighted_mode(data: MRInput, n_bootstrap: int = 1000, seed: Optional[int] = 
     Reference: Hartwig et al. (2017) IJE
     """
     bx = data.beta_exposure
-    bx_se = data.se_exposure
     by = data.beta_outcome
     by_se = data.se_outcome
     n_snp = len(bx)
@@ -435,7 +431,7 @@ def weighted_mode(data: MRInput, n_bootstrap: int = 1000, seed: Optional[int] = 
     boot_estimates = []
     for _ in range(n_bootstrap):
         idx = rng.choice(n_snp, size=n_snp, replace=True)
-        wr_boot = wr = data.beta_outcome[idx] / data.beta_exposure[idx]
+        wr = data.beta_outcome[idx] / data.beta_exposure[idx]
         w_boot = weights[idx]
         dens_boot = np.zeros(len(idx))
         for i in range(len(idx)):

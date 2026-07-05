@@ -58,6 +58,49 @@ export interface MRAnalysisOutput {
   };
 }
 
+export interface MethodRecommendation {
+  primary_method: string;
+  sensitivity_methods: string[];
+  recommendations?: Array<{
+    method: string;
+    why: string;
+    limitations: string;
+  }>;
+  additional_checks?: string[];
+}
+
+export interface BidirectionalResult {
+  forward: Pick<MRAnalysisOutput, 'primary_beta' | 'primary_pval' | 'primary_ci'>;
+  reverse: Pick<MRAnalysisOutput, 'primary_beta' | 'primary_pval' | 'primary_ci'>;
+  conclusion: {
+    direction: 'A_causes_B' | 'B_causes_A' | 'bidirectional' | 'unclear';
+    strength: string;
+    forward_pval: number | null;
+    reverse_pval: number | null;
+  };
+}
+
+export interface DrugTargetResult {
+  gene: string;
+  druggable: boolean;
+  druggable_info: {
+    mechanism: string;
+    drugs: string[];
+    indication?: string;
+  } | null;
+  prioritization_score: number;
+  prioritization_priority: 'high' | 'medium' | 'low';
+  n_instruments: number;
+  mean_f_statistic: number;
+  cis_mr_result: Pick<MRAnalysisOutput, 'primary_beta' | 'primary_pval' | 'primary_ci'>;
+  score_breakdown: {
+    mr_evidence: number;
+    druggability_potential: number;
+    instrument_strength: number;
+    sample_size: number;
+  };
+}
+
 export interface SensitivityResult {
   heterogeneity: HeterogeneityResult;
   pleiotropy: PleiotropyResult;

@@ -1,2 +1,7 @@
-beta_eas,beta_eur,direction_concordant,exp_eas,exp_eur,harmonise_retention_eas,harmonise_retention_eur,iv_transferability,n_iv_eas,n_iv_eur,out_eas,out_eur,pair,pval_eas,pval_eur,status
-0.6735,0.3979,True,ebi-a-GCST90018741,ieu-a-300,0.879,0.987,0.013,33,75,bbj-a-159,ieu-a-7,manual,6.2562359737228235e-09,0.0,ok
+beta_eas,beta_eur,direction_concordant,exp_eas,exp_eur,harmonise_retention_eas,harmonise_retention_eur,iv_transferability,n_iv_eas,n_iv_eur,out_eas,out_eur,pair,pval_eas,pval_eur,status,expected_sign,note,expected_direction_eur,expected_direction_eas
+0.6735,0.3979,True,ebi-a-GCST90018741,ieu-a-300,0.879,0.987,0.013,33,75,bbj-a-159,ieu-a-7,manual,6.2562359737228235e-09,0.0,ok,,,,
+0.6735,0.3978,True,ebi-a-GCST90018741,ieu-a-300,0.879,0.984,0.013,33,64,bbj-a-159,ieu-a-7,LDL-C→CHD,6.2562359737228235e-09,0.0,ok,1.0,"Positive control, strong pharmacological evidence",True,True
+-0.1411,-0.1655,True,ebi-a-GCST90018813,ieu-a-299,0.538,0.984,0.0,13,64,bbj-a-159,ieu-a-7,HDL-C→CHD,0.0148405881888711,0.0028188582746793,ok,-1.0,Negative control / uncertain; Mendelian evidence weak,True,True
+0.2767,0.4646,True,bbj-a-1,ieu-a-2,0.859,1.219,0.026,64,64,bbj-a-159,ieu-a-7,BMI→CHD,0.0032019458819421143,0.0,ok,1.0,"Obesity → cardiovascular disease, robust across ancestries",True,True
+0.1575,0.2424,True,ieu-b-111,ieu-a-302,0.703,0.964,0.125,64,56,bbj-a-159,ieu-a-7,TG→CHD,0.0002993756133382597,1.0601675736632288e-05,ok,1.0,TG → CHD via atherogenic remnant lipoproteins,True,True
+,,,bbj-a-52,ieu-a-1048,,,,29,0,bbj-a-159,ieu-a-7,SBP→CHD,,,incomplete,1.0,Systolic BP → CHD; antihypertensive RCTs confirm direction,,

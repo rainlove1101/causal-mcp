@@ -1,6 +1,6 @@
 # Causal-MCP
 
-基于「MCP 服务 + Web 前端」双层架构的孟德尔随机化自动化分析平台。v2 目标是支持可发表级别的真实数据验证、主流工具 benchmark、多组学扩展、LLM 可信解释和药物靶点优先级分析。
+基于「MCP 服务 + Web 前端」双层架构的孟德尔随机化自动化分析平台。v3 目标是支持可发表级别的真实数据验证、主流工具 benchmark、多组学扩展、LLM 可信解释和药物靶点优先级分析。
 
 ---
 
@@ -29,7 +29,7 @@
 ### 前置条件
 
 - Python 3.10+
-- Node.js 18+ (仅 Web 前端需要)
+- Node.js 24+ (仅 Web 前端需要；CI 使用 Node.js 24)
 - (可选) R 4.0+ 用于 coloc/MR-PRESSO
 - (可选) plink2 用于 LD clumping
 
@@ -68,8 +68,8 @@ npm install
                │ MCP / HTTP
 ┌──────────────┴──────────────────────────┐
 │          MCP Server (Python)             │
-│  16 个工具：search_gwas, run_mr,         │
-│  coloc, drug_target_mr ...              │
+│  23 个工具：search_gwas, run_mr,         │
+│  coloc, QTL-MR, mediation, drug_target  │
 │  ┌─────────────────────────────────┐    │
 │  │ 计算引擎 (Python + R subprocess) │    │
 │  │ IVW, MR-Egger, WMedian, MVMR,   │    │
@@ -125,7 +125,7 @@ pip install -e . --break-system-packages
 | 3 | `harmonise_data` | 协调暴露和结局等位基因方向 | 数据处理 |
 | 4 | `select_instruments` | 选择工具变量（p值→LD clumping→F统计量→Steiger） | IV选择 |
 | 5 | `run_mr` | 执行 MR 分析（IVW/MR-Egger/Weighted Median/Weighted Mode） | 核心分析 |
-| 6 | `sensitivity_analysis` | 敏感性分析（异质性/多效性/LOO/单SNP/稳健性评级） | 核心分析 |
+| 6 | `sensitivity_analysis` | 敏感性分析（异质性/多效性/LOO/单SNP/MR-PRESSO/稳健性评级） | 核心分析 |
 | 7 | `multivariable_mr` | 多变量 MR（加权最小二乘法 + 条件F统计量） | 高级分析 |
 | 8 | `bidirectional_mr` | 双向 MR（正向+反向+Steiger+结论合成） | 高级分析 |
 | 9 | `phenome_wide_mr` | Phe-MR 扫描（单暴露×多结局，BH FDR 校正） | 高级分析 |
@@ -136,6 +136,13 @@ pip install -e . --break-system-packages
 | 14 | `generate_report` | 生成 STROBE-MR 兼容报告（中/英文） | 报告 |
 | 15 | `interpret_results` | 基于分析结果生成受众适配解读 | 报告 |
 | 16 | `recommend_methods` | 根据数据特征推荐 MR 方法组合 | 辅助 |
+| 17 | `run_colocalization` | 贝叶斯共定位（coloc.abf, PP.H0-H4） | 高级分析 |
+| 18 | `search_qtl` | 搜索本地 pQTL/eQTL/mQTL/sQTL 特征 | 多组学 |
+| 19 | `fetch_qtl` | 加载本地 QTL 特征到统一 schema | 多组学 |
+| 20 | `run_qtl_mr` | 分子 QTL → 结局 MR（cis-MR） | 多组学 |
+| 21 | `mediation_mr` | 两步中介 MR | 高级分析 |
+| 22 | `multi_exposure_mr` | 多暴露 → 单结局 MR | 高级分析 |
+| 23 | `multi_outcome_mr` | 单暴露 → 多结局 MR + BH-FDR | 高级分析 |
 
 ### 大模型调用示例
 
@@ -193,7 +200,7 @@ Claude 将依次调用:
 
 ```bash
 cd mr_platform/web
-npm install
+npm ci
 npm run dev
 ```
 
@@ -335,9 +342,21 @@ npm run dev
 
 ```bash
 cd mr_platform
-PYTHONPATH=src python -m pytest tests/ -v
+python -m pytest tests -q
+ruff check src tests
 
-# 当前状态：17/17 测试通过
+# 当前状态：110/110 测试通过；ruff clean
+```
+
+### 前端验证
+
+```bash
+cd mr_platform/web
+npm ci
+npm audit --audit-level=moderate
+npm run build
+
+# 当前状态：0 vulnerabilities；production build 通过
 ```
 
 ### 代码审查
@@ -384,18 +403,35 @@ mr_platform/
 ├── plan_v1.md                              # 开发计划（项目根目录）
 ├── src/mr_analysis_mcp/
 │   ├── __init__.py
-│   ├── server.py                           # MCP Server（16 tools, ~850行）
+│   ├── server.py                           # MCP Server（23 tools）
 │   ├── engine/
 │   │   ├── __init__.py
 │   │   ├── mr_methods.py                   # 核心 MR 引擎（IVW/Egger/WMedian/WMode）
 │   │   ├── iv_selection.py                 # IV 选择（LD clumping/F-stat/Steiger）
-│   │   └── advanced_mr.py                  # 高级分析（MVMR/Bidirectional/Phe-MR/Drug-target）
+│   │   ├── advanced_mr.py                  # 高级分析（MVMR/Bidirectional/Phe-MR/Drug-target）
+│   │   ├── coloc.py                        # 贝叶斯共定位
+│   │   ├── mediation.py                    # 中介 MR
+│   │   ├── mr_presso.py                    # MR-PRESSO（R优先/Python后备）
+│   │   ├── mr_raps.py                      # MR-RAPS（R优先/Python后备）
+│   │   ├── grounding.py                    # grounded 解释与审计
+│   │   └── r_bridge.py                     # R subprocess 桥接
 │   └── data/
 │       ├── __init__.py
 │       ├── gwas_data.py                    # GWAS 元数据索引 + 缓存层
-│       └── harmonise.py                    # 等位基因协调
+│       ├── harmonise.py                    # 等位基因协调
+│       ├── opengwas_client.py              # IEU OpenGWAS API 客户端
+│       ├── qtl_schema.py                   # 统一 QTL schema
+│       └── qtl_sources.py                  # 本地 QTL 文件适配器
 ├── tests/test_engine/
-│   └── test_mr_methods.py                  # 17 个单元测试
+│   ├── test_mr_methods.py                  # 核心 MR 方法测试
+│   ├── test_data_layer.py                  # GWAS/cache/harmonise/OpenGWAS 数据层测试
+│   ├── test_coloc.py                       # 共定位测试
+│   ├── test_grounding.py                   # 解释审计测试
+│   ├── test_iv_selection.py                # IV 选择测试
+│   ├── test_mediation.py                   # QTL schema + 中介测试
+│   ├── test_mr_presso.py                   # MR-PRESSO 后备实现测试
+│   ├── test_mr_raps.py                     # MR-RAPS 后备实现测试
+│   └── test_r_bridge.py                    # R 桥接测试
 ├── docker/
 │   └── Dockerfile                          # Docker 部署配置
 └── web/                                    # Web 前端
@@ -417,7 +453,7 @@ mr_platform/
             └── ReportPanel.tsx             # 报告生成与导出
 ```
 
-**文件统计：5,261 行代码，25 个源文件**
+**验证状态：Python 110 tests passed；ruff clean；Web production build passed；npm audit 0 vulnerabilities。**
 
 ---
 
@@ -444,7 +480,7 @@ mr_platform/
 | Phase 1 | MCP Server 核心基础 | ✅ 完成 |
 | Phase 2 | Web 前端 MVP | ✅ 完成 |
 | Phase 3 | 高级分析功能 | ✅ 完成 |
-| Phase 4 | 完善与发布 | 🔜 待开始 |
+| Phase 4 | 完善与发布、CI、文档同步 | ✅ 完成 |
 
 3 次生信专家审查全部通过 ✅
 

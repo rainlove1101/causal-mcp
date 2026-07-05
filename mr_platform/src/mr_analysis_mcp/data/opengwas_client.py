@@ -11,17 +11,14 @@ Required:
 API docs: https://api.opengwas.io/api/docs
 """
 
-import json
 import logging
 import os
-import time
 from pathlib import Path
 from typing import Optional, List, Dict, Any, Tuple
 
 import httpx
 import numpy as np
 import pandas as pd
-from tenacity import retry, stop_after_attempt, wait_exponential, retry_if_exception
 
 logger = logging.getLogger(__name__)
 
@@ -182,9 +179,9 @@ class OpenGWASClient:
                 abbr_map = {
                     "bmi": "body mass index", "t2d": "type 2 diabetes",
                     "hdl": "hdl cholesterol", "ldl": "ldl cholesterol",
-                    "cad": "coronary", "chd": "coronary", "sbp": "systolic blood",
+                    "cad": "coronary artery", "chd": "coronary", "sbp": "systolic blood",
                     "af": "atrial fibrillation", "ra": "rheumatoid",
-                    "crp": "c-reactive protein", "cad": "coronary artery",
+                    "crp": "c-reactive protein",
                 }
                 expanded = abbr_map.get(keyword_lower, "")
                 if expanded and expanded in trait_name:

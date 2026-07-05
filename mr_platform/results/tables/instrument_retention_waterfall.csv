@@ -1,0 +1,7 @@
+stage,n_variants,removed_from_previous
+candidate_variants,16,0
+after_p_filter,12,4
+after_ld_clump,11,1
+after_f_filter,10,1
+outcome_overlap,9,1
+after_harmonisation,6,3

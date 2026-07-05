@@ -360,12 +360,12 @@ class DeterministicBackend:
             lines.append(f"- {c.claim_text}")
         lims: List[str] = []
         for c in claims:
-            for l in c.limitations:
-                if l not in lims:
-                    lims.append(l)
+            for limitation in c.limitations:
+                if limitation not in lims:
+                    lims.append(limitation)
         if lims:
             lines += ["", "Limitations:"]
-            lines += [f"- {l}" for l in lims]
+            lines += [f"- {limitation}" for limitation in lims]
         return "\n".join(lines)
 
 

@@ -1,0 +1,2 @@
+gene,source,n_cis_variants,n_p_5e_8,n_distance_pruned_instruments,top_variant,top_log10p,top_beta,top_se,cis_csv,instrument_csv
+PCSK9,UKB-PPP European discovery,12685,583,3,1:55505647:G:T:imp:v1,375.816,-1.15328,0.0277856,R:\project\Mendelian_randomization\mr_platform\data\external_pqtl\processed\pcsk9_ukbppp_cis_pqtl.csv,R:\project\Mendelian_randomization\mr_platform\data\external_pqtl\processed\pcsk9_ukbppp_cis_instruments.csv

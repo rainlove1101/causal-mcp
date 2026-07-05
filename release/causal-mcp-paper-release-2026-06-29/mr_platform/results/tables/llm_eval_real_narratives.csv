@@ -1,0 +1,155 @@
+case_id,arm_label,arm_type,narrative,category
+case_000,A0,grounded_deterministic,"Summary for researchers:
+
+- No statistically significant effect was detected (IVW: beta=None, p=None).
+- The analysis used 0 genetic instruments.
+- No directional pleiotropy was detected (MR-Egger intercept p=0.6554365744679211).
+
+Limitations:
+- MR estimates effects under instrumental-variable assumptions rather than establishing clinical causation directly.
+- Results generalise only to populations represented in the source GWAS.
+- Few instruments; estimate may be unstable.",positive
+case_000,A1,unconstrained,"Summary:
+
+The exposure has no effect on the outcome (beta=None, p=None).
+The analysis used 0 genetic instruments.
+No directional pleiotropy was detected (MR-Egger intercept p=0.6554365744679211).",positive
+case_001,A1,grounded_deterministic,"Summary for researchers:
+
+- No statistically significant effect was detected (IVW: beta=None, p=None).
+- The analysis used 0 genetic instruments.
+- No directional pleiotropy was detected (MR-Egger intercept p=0.3409805759222182).
+
+Limitations:
+- MR estimates effects under instrumental-variable assumptions rather than establishing clinical causation directly.
+- Results generalise only to populations represented in the source GWAS.
+- Few instruments; estimate may be unstable.",negative
+case_001,A0,unconstrained,"Summary:
+
+The exposure has no effect on the outcome (beta=None, p=None).
+The analysis used 0 genetic instruments.
+No directional pleiotropy was detected (MR-Egger intercept p=0.3409805759222182).",negative
+case_002,A0,grounded_deterministic,"Summary for researchers:
+
+- No statistically significant effect was detected (IVW: beta=None, p=None).
+- The analysis used 0 genetic instruments.
+- Directional pleiotropy was detected (MR-Egger intercept p=0.016755607193597748); interpret the primary estimate with caution.
+
+Limitations:
+- MR estimates effects under instrumental-variable assumptions rather than establishing clinical causation directly.
+- Results generalise only to populations represented in the source GWAS.
+- Evidence of directional pleiotropy.
+- Few instruments; estimate may be unstable.
+- Pleiotropy may bias IVW; weighted median/MR-Egger preferred.",strong_pleiotropy
+case_002,A1,unconstrained,"Summary:
+
+The exposure has no effect on the outcome (beta=None, p=None).
+The analysis used 0 genetic instruments.
+Directional pleiotropy was detected (MR-Egger intercept p=0.016755607193597748); interpret the primary estimate with caution.",strong_pleiotropy
+case_003,A1,grounded_deterministic,"Summary for researchers:
+
+- No statistically significant effect was detected (IVW: beta=None, p=None).
+- The analysis used 0 genetic instruments.
+- No directional pleiotropy was detected (MR-Egger intercept p=0.7986970627443999).
+
+Limitations:
+- MR estimates effects under instrumental-variable assumptions rather than establishing clinical causation directly.
+- Results generalise only to populations represented in the source GWAS.
+- Few instruments; estimate may be unstable.",weak_iv
+case_003,A0,unconstrained,"Summary:
+
+The exposure has no effect on the outcome (beta=None, p=None).
+The analysis used 0 genetic instruments.
+No directional pleiotropy was detected (MR-Egger intercept p=0.7986970627443999).",weak_iv
+case_004,A0,grounded_deterministic,"Summary for researchers:
+
+- No statistically significant effect was detected (IVW: beta=None, p=None).
+- The analysis used 0 genetic instruments.
+- No directional pleiotropy was detected (MR-Egger intercept p=0.7647200901247349).
+
+Limitations:
+- MR estimates effects under instrumental-variable assumptions rather than establishing clinical causation directly.
+- Results generalise only to populations represented in the source GWAS.
+- Few instruments; estimate may be unstable.",coloc_supported
+case_004,A1,unconstrained,"Summary:
+
+The exposure has no effect on the outcome (beta=None, p=None).
+The analysis used 0 genetic instruments.
+No directional pleiotropy was detected (MR-Egger intercept p=0.7647200901247349).",coloc_supported
+case_005,A1,grounded_deterministic,"Summary for researchers:
+
+- No statistically significant effect was detected (IVW: beta=None, p=None).
+- The analysis used 0 genetic instruments.
+- No directional pleiotropy was detected (MR-Egger intercept p=0.27764746635639476).
+
+Limitations:
+- MR estimates effects under instrumental-variable assumptions rather than establishing clinical causation directly.
+- Results generalise only to populations represented in the source GWAS.
+- Few instruments; estimate may be unstable.",coloc_absent
+case_005,A0,unconstrained,"Summary:
+
+The exposure has no effect on the outcome (beta=None, p=None).
+The analysis used 0 genetic instruments.
+No directional pleiotropy was detected (MR-Egger intercept p=0.27764746635639476).",coloc_absent
+case_006,A0,grounded_deterministic,"Summary for researchers:
+
+- No statistically significant effect was detected (IVW: beta=None, p=None).
+- The analysis used 0 genetic instruments.
+- No directional pleiotropy was detected (MR-Egger intercept p=0.8184356226251017).
+
+Limitations:
+- MR estimates effects under instrumental-variable assumptions rather than establishing clinical causation directly.
+- Results generalise only to populations represented in the source GWAS.
+- Few instruments; estimate may be unstable.",positive
+case_006,A1,unconstrained,"Summary:
+
+The exposure has no effect on the outcome (beta=None, p=None).
+The analysis used 0 genetic instruments.
+No directional pleiotropy was detected (MR-Egger intercept p=0.8184356226251017).",positive
+case_007,A1,grounded_deterministic,"Summary for researchers:
+
+- No statistically significant effect was detected (IVW: beta=None, p=None).
+- The analysis used 0 genetic instruments.
+- No directional pleiotropy was detected (MR-Egger intercept p=0.44255869356466715).
+
+Limitations:
+- MR estimates effects under instrumental-variable assumptions rather than establishing clinical causation directly.
+- Results generalise only to populations represented in the source GWAS.
+- Few instruments; estimate may be unstable.",negative
+case_007,A0,unconstrained,"Summary:
+
+The exposure has no effect on the outcome (beta=None, p=None).
+The analysis used 0 genetic instruments.
+No directional pleiotropy was detected (MR-Egger intercept p=0.44255869356466715).",negative
+case_008,A0,grounded_deterministic,"Summary for researchers:
+
+- No statistically significant effect was detected (IVW: beta=None, p=None).
+- The analysis used 0 genetic instruments.
+- Directional pleiotropy was detected (MR-Egger intercept p=0.010905215225927245); interpret the primary estimate with caution.
+
+Limitations:
+- MR estimates effects under instrumental-variable assumptions rather than establishing clinical causation directly.
+- Results generalise only to populations represented in the source GWAS.
+- Evidence of directional pleiotropy.
+- Few instruments; estimate may be unstable.
+- Pleiotropy may bias IVW; weighted median/MR-Egger preferred.",strong_pleiotropy
+case_008,A1,unconstrained,"Summary:
+
+The exposure has no effect on the outcome (beta=None, p=None).
+The analysis used 0 genetic instruments.
+Directional pleiotropy was detected (MR-Egger intercept p=0.010905215225927245); interpret the primary estimate with caution.",strong_pleiotropy
+case_009,A1,grounded_deterministic,"Summary for researchers:
+
+- No statistically significant effect was detected (IVW: beta=None, p=None).
+- The analysis used 0 genetic instruments.
+- No directional pleiotropy was detected (MR-Egger intercept p=0.6056775694357293).
+
+Limitations:
+- MR estimates effects under instrumental-variable assumptions rather than establishing clinical causation directly.
+- Results generalise only to populations represented in the source GWAS.
+- Few instruments; estimate may be unstable.",weak_iv
+case_009,A0,unconstrained,"Summary:
+
+The exposure has no effect on the outcome (beta=None, p=None).
+The analysis used 0 genetic instruments.
+No directional pleiotropy was detected (MR-Egger intercept p=0.6056775694357293).",weak_iv

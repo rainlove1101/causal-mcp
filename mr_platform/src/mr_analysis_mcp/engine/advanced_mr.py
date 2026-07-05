@@ -2,14 +2,12 @@
 
 import numpy as np
 from scipy import stats
-from typing import List, Dict, Optional, Tuple, Any
-from dataclasses import dataclass
+from typing import List, Dict, Optional, Any
 import logging
 
 from mr_analysis_mcp.engine.coloc import ColocResult
 from mr_analysis_mcp.engine.mr_methods import (
-    MRInput, MRResult, MRAnalysisResult, run_mr_analysis,
-    ivw_fixed_effect, weighted_median, mr_egger, weighted_mode,
+    MRInput, MRAnalysisResult, run_mr_analysis,
     calculate_f_statistics, steiger_directionality_test,
 )
 
@@ -337,7 +335,6 @@ def phenome_wide_mr(
 
     # FDR correction
     pvals = np.array([r["pval"] for r in scan_results if r["pval"] is not None])
-    n_total = len(scan_results)
 
     if len(pvals) > 0 and fdr_method == "bh":
         # Benjamini-Hochberg

@@ -32,6 +32,9 @@ cache/
 gwas_cache/
 sessions/
 results/tmp/
+mr_platform/data/external_pqtl/ukb_ppp/
+mr_platform/data/external_pqtl/processed/
+mr_platform/data/external_pqtl/**/*.tar
 
 # OS / editor
 .DS_Store
@@ -40,5 +43,6 @@ Thumbs.db
 .vscode/
 
 openGWAS_Token.txt
+synapase_token.txt
 *.token
 *_Token.txt

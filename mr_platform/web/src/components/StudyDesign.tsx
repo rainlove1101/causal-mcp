@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Search, ChevronRight, Database, Users, FileText } from 'lucide-react';
 import { useStore } from '../store';
 import { searchGwas, createSession, recommendMethods } from '../mcp';
-import type { GWASResult } from '../types';
+import type { GWASResult, MethodRecommendation } from '../types';
 
 export default function StudyDesign() {
   const {
@@ -17,7 +17,7 @@ export default function StudyDesign() {
   } = useStore();
 
   const [hypothesis, setHypothesis] = useState('');
-  const [methodsRec, setMethodsRec] = useState<unknown>(null);
+  const [methodsRec, setMethodsRec] = useState<MethodRecommendation | null>(null);
 
   const handleSearchExposure = async () => {
     if (!exposureQuery.trim()) return;
@@ -170,9 +170,9 @@ export default function StudyDesign() {
           <div className="mb-4 p-3 bg-slate-50 rounded border border-slate-200">
             <p className="text-xs font-medium text-slate-500 mb-1">推荐方法</p>
             <p className="text-sm text-slate-700">
-              主方法: <span className="font-mono font-medium">{(methodsRec as Record<string, unknown>).primary_method as string}</span>
+              主方法: <span className="font-mono font-medium">{methodsRec.primary_method}</span>
               <span className="text-slate-400 mx-2">|</span>
-              敏感性: <span className="font-mono">{(methodsRec as Record<string, unknown>).sensitivity_methods as string[]}</span>
+              敏感性: <span className="font-mono">{methodsRec.sensitivity_methods.join(', ')}</span>
             </p>
           </div>
         )}

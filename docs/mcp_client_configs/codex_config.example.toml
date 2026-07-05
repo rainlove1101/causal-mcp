@@ -1,0 +1,12 @@
+[mcp_servers.causal-mcp]
+command = "R:\\project\\Mendelian_randomization\\mr_platform\\.venv\\Scripts\\python.exe"
+args = ["-m", "mr_analysis_mcp.server"]
+cwd = "R:\\project\\Mendelian_randomization\\mr_platform"
+startup_timeout_sec = 30
+tool_timeout_sec = 120
+enabled = true
+
+[mcp_servers.causal-mcp.env]
+OPENGWAS_JWT_FILE = "R:\\project\\Mendelian_randomization\\openGWAS_Token.txt"
+# CAUSALMCP_RSCRIPT = "D:\\ProgramData\\R-4.6.0\\bin\\Rscript.exe"
+# PLINK2_BINARY = "D:\\tools\\plink2\\plink2.exe"

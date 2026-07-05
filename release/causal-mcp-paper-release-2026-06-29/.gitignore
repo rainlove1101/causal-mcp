@@ -1,0 +1,48 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+build/
+dist/
+
+# Node / frontend
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+mr_platform/web/dist/
+mr_platform/web/.vite/
+mr_platform/web/tsconfig.tsbuildinfo
+
+# Local runtime data
+.env
+.env.*
+!.env.example
+*.log
+logs/
+cache/
+gwas_cache/
+sessions/
+results/tmp/
+mr_platform/data/external_pqtl/ukb_ppp/
+mr_platform/data/external_pqtl/processed/
+mr_platform/data/external_pqtl/**/*.tar
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+openGWAS_Token.txt
+synapase_token.txt
+*.token
+*_Token.txt

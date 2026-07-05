@@ -1,19 +1,13 @@
 import { useState } from 'react';
 import { ArrowLeftRight, Network, Target, ScanLine, GitBranch } from 'lucide-react';
 import { useStore } from '../store';
-import { selectInstruments, runMr, sensitivityAnalysis, fetchGwas } from '../mcp';
+import type { BidirectionalResult, DrugTargetResult } from '../types';
 
 type AdvancedTab = 'bidirectional' | 'phewas' | 'drug_target' | 'network';
 
 export default function AdvancedAnalysis() {
-  const {
-    selectedExposure, selectedOutcome,
-    isLoading, setLoading, setError, addLog,
-  } = useStore();
-
   const [activeTab, setActiveTab] = useState<AdvancedTab>('bidirectional');
-  const [bidirectionalResult, setBidirectionalResult] = useState<unknown>(null);
-  const [drugTargetResult, setDrugTargetResult] = useState<unknown>(null);
+  const [drugTargetResult, setDrugTargetResult] = useState<DrugTargetResult | null>(null);
   const [geneName, setGeneName] = useState('');
 
   const tabs: { id: AdvancedTab; label: string; icon: typeof ArrowLeftRight }[] = [
@@ -72,7 +66,7 @@ export default function AdvancedAnalysis() {
 
 function BidirectionalPanel() {
   const { selectedExposure, selectedOutcome, isLoading, setLoading, addLog } = useStore();
-  const [result, setResult] = useState<Record<string, unknown> | null>(null);
+  const [result, setResult] = useState<BidirectionalResult | null>(null);
 
   const handleRun = async () => {
     if (!selectedExposure || !selectedOutcome) return;
@@ -81,7 +75,7 @@ function BidirectionalPanel() {
       addLog('正在执行双向 MR 分析...');
       // In production, call MCP bidirectional_mr
       // For now, use mock
-      const mockResult = {
+      const mockResult: BidirectionalResult = {
         forward: {
           primary_beta: 0.312, primary_pval: 8.2e-11,
           primary_ci: [0.218, 0.406],
@@ -124,28 +118,28 @@ function BidirectionalPanel() {
           <DirectionCard
             direction="A → B"
             label={`${selectedExposure?.trait} → ${selectedOutcome?.trait}`}
-            beta={result.forward?.primary_beta as number}
-            pval={result.forward?.primary_pval as number}
-            ci={result.forward?.primary_ci as number[]}
+            beta={result.forward.primary_beta}
+            pval={result.forward.primary_pval}
+            ci={result.forward.primary_ci}
           />
           <DirectionCard
             direction="B → A"
             label={`${selectedOutcome?.trait} → ${selectedExposure?.trait}`}
-            beta={result.reverse?.primary_beta as number}
-            pval={result.reverse?.primary_pval as number}
-            ci={result.reverse?.primary_ci as number[]}
+            beta={result.reverse.primary_beta}
+            pval={result.reverse.primary_pval}
+            ci={result.reverse.primary_ci}
           />
           <div className="col-span-2 p-4 bg-blue-50 rounded-lg border border-blue-100">
             <p className="text-sm font-medium text-blue-800">
               结论: {
-                (result.conclusion as Record<string, unknown>)?.direction === 'A_causes_B'
+                result.conclusion.direction === 'A_causes_B'
                   ? `${selectedExposure?.trait} → ${selectedOutcome?.trait} (单向)`
-                  : (result.conclusion as Record<string, unknown>)?.direction === 'bidirectional'
+                  : result.conclusion.direction === 'bidirectional'
                   ? '双向因果'
                   : '无明确因果方向'
               }
               <span className="ml-2 text-xs text-blue-600">
-                (证据强度: {(result.conclusion as Record<string, unknown>)?.strength as string})
+                (证据强度: {result.conclusion.strength})
               </span>
             </p>
           </div>
@@ -156,9 +150,13 @@ function BidirectionalPanel() {
 }
 
 function DirectionCard({ direction, label, beta, pval, ci }: {
-  direction: string; label: string; beta: number; pval: number; ci: number[];
+  direction: string;
+  label: string;
+  beta: number | null;
+  pval: number | null;
+  ci: [number | null, number | null];
 }) {
-  const significant = pval < 0.05;
+  const significant = pval !== null && pval < 0.05;
   return (
     <div className={`p-4 rounded-lg border ${significant ? 'border-green-300 bg-green-50' : 'border-slate-200 bg-slate-50'}`}>
       <div className="flex items-center justify-between mb-2">
@@ -168,9 +166,9 @@ function DirectionCard({ direction, label, beta, pval, ci }: {
           : <span className="badge-yellow">不显著</span>}
       </div>
       <p className="text-xs text-slate-400 mb-2">{label}</p>
-      <p className="text-lg font-mono font-bold">{beta?.toFixed(4) || '—'}</p>
-      <p className="text-xs text-slate-400">p = {pval?.toExponential(2) || '—'}</p>
-      {ci && <p className="text-xs text-slate-400">[{ci[0]?.toFixed(3)}, {ci[1]?.toFixed(3)}]</p>}
+      <p className="text-lg font-mono font-bold">{beta?.toFixed(4) || '-'}</p>
+      <p className="text-xs text-slate-400">p = {pval?.toExponential(2) || '-'}</p>
+      {ci && <p className="text-xs text-slate-400">[{ci[0]?.toFixed(3) || '-'}, {ci[1]?.toFixed(3) || '-'}]</p>}
     </div>
   );
 }
@@ -217,9 +215,9 @@ function DrugTargetPanel({
   geneName, setGeneName, result, setResult,
 }: {
   geneName: string; setGeneName: (s: string) => void;
-  result: unknown; setResult: (r: unknown) => void;
+  result: DrugTargetResult | null; setResult: (r: DrugTargetResult | null) => void;
 }) {
-  const { selectedExposure, selectedOutcome, isLoading, setLoading, addLog } = useStore();
+  const { isLoading, setLoading, addLog } = useStore();
 
   const exampleGenes = ['PCSK9', 'HMGCR', 'IL6R', 'TNF', 'ACE', 'SLC5A2', 'EGFR', 'VEGFA'];
 
@@ -228,7 +226,7 @@ function DrugTargetPanel({
     setLoading(true);
     try {
       addLog(`正在分析药物靶点: ${geneName}`);
-      const mock = {
+      const mock: DrugTargetResult = {
         gene: geneName.toUpperCase(),
         druggable: exampleGenes.includes(geneName.toUpperCase()),
         druggable_info: exampleGenes.includes(geneName.toUpperCase())
@@ -241,12 +239,9 @@ function DrugTargetPanel({
         cis_mr_result: {
           primary_beta: -0.234, primary_pval: 0.00012,
           primary_ci: [-0.356, -0.112],
-          results: [
-            { method: 'IVW', n_snp: 8, beta: -0.234, pval: 0.00012, ci_lower: -0.356, ci_upper: -0.112 },
-          ],
         },
         score_breakdown: {
-          mr_evidence: 24, druggability: 30, instrument_strength: 15, sample_size: 5,
+          mr_evidence: 24, druggability_potential: 30, instrument_strength: 15, sample_size: 5,
         },
       };
       setResult(mock);
@@ -290,34 +285,33 @@ function DrugTargetPanel({
       {result && (
         <div className="p-4 bg-slate-50 rounded-lg border border-slate-200">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="font-medium text-slate-800">{(result as Record<string, unknown>).gene as string}</h3>
-            <span className={`badge-${(result as Record<string, unknown>).prioritization_priority === 'high' ? 'green' : 'yellow'}`}>
-              {(result as Record<string, unknown>).prioritization_priority as string} priority (score: {(result as Record<string, unknown>).prioritization_score as number})
+            <h3 className="font-medium text-slate-800">{result.gene}</h3>
+            <span className={`badge-${result.prioritization_priority === 'high' ? 'green' : 'yellow'}`}>
+              {result.prioritization_priority} priority (score: {result.prioritization_score})
             </span>
           </div>
 
           <div className="grid grid-cols-4 gap-2 mb-3">
             {(['mr_evidence', 'druggability_potential', 'instrument_strength', 'sample_size'] as const).map(k => {
-              const breakdown = (result as Record<string, unknown>).score_breakdown as Record<string, number>;
               return (
                 <div key={k} className="text-center p-2 bg-white rounded border border-slate-100">
-                  <p className="text-lg font-bold text-slate-800">{breakdown?.[k] || 0}</p>
+                  <p className="text-lg font-bold text-slate-800">{result.score_breakdown[k] || 0}</p>
                   <p className="text-[10px] text-slate-500">
-                    {k === 'mr_evidence' ? 'MR证据' : k === 'druggability' ? '可成药' : k === 'instrument_strength' ? 'IV强度' : '样本量'}
+                    {k === 'mr_evidence' ? 'MR证据' : k === 'druggability_potential' ? '可成药' : k === 'instrument_strength' ? 'IV强度' : '样本量'}
                   </p>
                 </div>
               );
             })}
           </div>
 
-          {((result as Record<string, unknown>).druggable_info as Record<string, unknown>) && (
+          {result.druggable_info && (
             <div className="text-xs text-slate-500 space-y-1 mt-3 pt-3 border-t border-slate-200">
-              <p>机制: {((result as Record<string, unknown>).druggable_info as Record<string, unknown>).mechanism as string}</p>
-              <p>已知药物: {(((result as Record<string, unknown>).druggable_info as Record<string, unknown>).drugs as string[])?.join(', ')}</p>
+              <p>机制: {result.druggable_info.mechanism}</p>
+              <p>已知药物: {result.druggable_info.drugs.join(', ')}</p>
             </div>
           )}
 
-          {!(result as Record<string, unknown>).druggable && (
+          {!result.druggable && (
             <p className="text-xs text-yellow-600 mt-2">该基因不在已知可成药基因组中。结果应谨慎解读。</p>
           )}
         </div>

@@ -3,9 +3,7 @@
 import numpy as np
 import pytest
 from mr_analysis_mcp.engine.mr_methods import (
-    MRInput, MRResult, MRAnalysisResult,
-    ivw_fixed_effect, ivw_multiplicative_random_effects,
-    wald_ratio, mr_egger, weighted_median, simple_median,
+    MRInput, ivw_fixed_effect, wald_ratio, mr_egger, weighted_median, simple_median,
     weighted_mode, maximum_likelihood,
     calculate_f_statistics, steiger_directionality_test,
     heterogeneity_test, run_mr_analysis,
@@ -182,7 +180,7 @@ class TestSteiger:
             sample_size_exposure=100000,
             sample_size_outcome=100000,
         )
-        assert result["correct_direction"] == True
+        assert result["correct_direction"]
 
     def test_wrong_direction(self):
         # Stronger effects on outcome than exposure = wrong direction
@@ -194,7 +192,7 @@ class TestSteiger:
             sample_size_exposure=50000,
             sample_size_outcome=50000,
         )
-        assert result["correct_direction"] == False
+        assert not result["correct_direction"]
 
 
 class TestWaldRatio:
@@ -249,7 +247,7 @@ class TestRunMRAnalysis:
     def test_methods_are_consistent(self, valid_mr_input):
         """All methods should give the same direction of effect."""
         result = run_mr_analysis(valid_mr_input)
-        assert result.diagnostics["consistent_across_methods"] == True
+        assert result.diagnostics["consistent_across_methods"]
 
     def test_handles_nan_results(self):
         """Should handle edge case with tiny standard errors."""

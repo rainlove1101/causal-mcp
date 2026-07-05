@@ -1,0 +1,12 @@
+{
+  "pair_id": "pair_023",
+  "gene": "LPA",
+  "exposure_dataset": "pqtl:LPA",
+  "outcome_dataset": "ieu-a-7",
+  "population": "EUR",
+  "expected_direction": "positive",
+  "positive_control": "true",
+  "status": "skipped",
+  "note": "exposure skipped_external: pqtl:LPA",
+  "runtime_sec": 0.0
+}

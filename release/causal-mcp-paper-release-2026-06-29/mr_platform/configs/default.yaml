@@ -1,0 +1,45 @@
+project:
+  name: Causal-MCP
+  version: 0.2.0-dev
+  mode: demo
+  seed: 20260615          # fixed global seed for reproducibility
+
+server:
+  mcp_stdio: true
+  http_bridge_host: 127.0.0.1
+  http_bridge_port: 8765
+  web_port: 3000
+
+data:
+  cache_dir: .causal_mcp/gwas_cache
+  session_dir: .causal_mcp/sessions
+  require_opengwas_jwt_for_real_mode: true
+
+analysis:
+  p_threshold: 5.0e-8
+  ld_window_kb: 10000
+  ld_r2_threshold: 0.001
+  f_stat_threshold: 10
+  steiger_filter: true
+  clumping: auto          # auto | opengwas | distance
+                          # auto = OpenGWAS ld/clump when JWT present, else distance-based
+  default_methods:
+    - ivw
+    - mr_egger
+    - weighted_median
+
+coloc:
+  p1: 1.0e-4
+  p2: 1.0e-4
+  p12: 1.0e-5
+  pp_h4_threshold: 0.7
+
+interpretation:
+  llm_backend: deterministic   # deterministic | anthropic | openai
+  forbid_clinical_advice: true
+  min_confidence_to_assert_causal: 0.6
+
+reporting:
+  language: zh
+  template: standard
+  show_demo_warning: true

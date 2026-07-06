@@ -287,7 +287,14 @@ class OpenGWASClient:
         Returns:
             DataFrame with association results
         """
-        cache_key = f"{gwas_id}_assoc_{'_'.join(sorted(variants))[:50]}"
+        # Use a hash of the full sorted variant list to avoid collisions
+        # when variant lists share a prefix (the previous truncation to
+        # 50 chars caused different queries to hit the same cache entry).
+        import hashlib
+        variant_hash = hashlib.sha256(
+            "_".join(sorted(variants)).encode()
+        ).hexdigest()[:16]
+        cache_key = f"{gwas_id}_assoc_{variant_hash}"
         cached = self._load_cache(cache_key)
         if cached is not None:
             return cached

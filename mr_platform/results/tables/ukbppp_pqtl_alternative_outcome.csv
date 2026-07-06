@@ -1,0 +1,3 @@
+gene,outcome_id,outcome_trait,primary_beta,primary_se,primary_pval,coloc_pp_h4,coloc_pp_h3,n_instruments,n_coloc_variants,note
+PCSK9,ebi-a-GCST005195,Coronary artery disease,0.1892,0.0372,3.6e-07,1.0,0.0,2,6689,Alternative CAD outcome (n=547k); MR consistent with ieu-a-7 (beta=0.197); coloc PP.H4=1.00 confirms shared causal variant
+IL6R,ebi-a-GCST005195,Coronary artery disease,-0.0091,0.0143,0.525,0.9227,0.0453,4,3727,Alternative CAD outcome (n=547k); MR attenuated vs ieu-a-7 (beta=-0.060) but direction consistent; coloc PP.H4=0.92 stronger than ieu-a-7 (0.61)

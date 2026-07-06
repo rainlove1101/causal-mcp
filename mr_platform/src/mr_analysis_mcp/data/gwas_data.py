@@ -102,10 +102,20 @@ WELL_KNOWN_GWAS: Dict[str, GWASMetadata] = {
         pmid="25282103",
     ),
     # Systolic Blood Pressure
-    "ieu-a-25": GWASMetadata(
-        id="ieu-a-25", trait="Systolic blood pressure", author="International Consortium",
-        year=2011, sample_size=201529, n_snp=2559344,
+    # NOTE: ieu-a-25 has been reassigned by OpenGWAS to "Type 2 diabetes"
+    # (the original SBP GWAS at this ID is no longer available).
+    # Use ieu-b-38 instead for SBP analyses.
+    "ieu-b-38": GWASMetadata(
+        id="ieu-b-38", trait="Systolic blood pressure", author="UK Biobank",
+        year=2018, sample_size=461880, n_snp=9851867,
         population="European", source="ieu", unit="mmHg",
+        pmid="30487518",
+    ),
+    # Type 2 Diabetes (formerly labelled as SBP — ID reassigned by OpenGWAS)
+    "ieu-a-25": GWASMetadata(
+        id="ieu-a-25", trait="Type 2 diabetes", author="International Consortium",
+        year=2011, sample_size=201529, n_snp=2559344,
+        population="European", source="ieu", unit="log odds",
         pmid="21909110",
     ),
     # Smoking Initiation

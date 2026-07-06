@@ -43,6 +43,12 @@ def test_search_gwas_uses_builtin_catalog_without_opengwas(monkeypatch):
 
 def test_fetch_gwas_falls_back_to_demo_data_without_opengwas(monkeypatch):
     monkeypatch.setattr(mcp_server, "_get_opengwas_client", lambda: None)
+    # Also disable local GWAS DB so the fallback reaches demo data
+    from mr_analysis_mcp.data.local_gwas_db import LocalGWASDB
+    monkeypatch.setattr(
+        mcp_server, "_get_local_gwas_db",
+        lambda: LocalGWASDB(db_dir="/nonexistent/path")
+    )
 
     content = asyncio.run(mcp_server.call_tool("fetch_gwas", {"gwas_id": "ieu-a-2"}))
     payload = json.loads(content[0].text)
@@ -51,6 +57,19 @@ def test_fetch_gwas_falls_back_to_demo_data_without_opengwas(monkeypatch):
     assert payload["n_snp_total"] == 50
     assert "demo data" in payload["source"]
     assert "ieu-a-2" in mcp_server.loaded_gwas
+
+
+def test_fetch_gwas_from_local_db_without_opengwas(monkeypatch):
+    """When no token but local DB has data, it should return real data."""
+    monkeypatch.setattr(mcp_server, "_get_opengwas_client", lambda: None)
+    # Don't mock local DB — let it use the real project-bundled data
+    content = asyncio.run(mcp_server.call_tool("fetch_gwas", {"gwas_id": "ieu-a-300"}))
+    payload = json.loads(content[0].text)
+
+    assert payload["id"] == "ieu-a-300"
+    assert payload["n_snp_total"] > 0
+    assert "local GWAS database" in payload["source"]
+    assert "ieu-a-300" in mcp_server.loaded_gwas
 
 
 def test_http_bridge_rejects_unsupported_method():

@@ -35,10 +35,13 @@ from mr_analysis_mcp.data.qtl_sources import load_qtl, list_available_features
 from mr_analysis_mcp.engine import grounding
 from mr_analysis_mcp.data.gwas_data import search_gwas, GWASDataCache, WELL_KNOWN_GWAS
 from mr_analysis_mcp.data.opengwas_client import OpenGWASClient
+from mr_analysis_mcp.data.local_gwas_db import LocalGWASDB
 from mr_analysis_mcp.data.harmonise import harmonise_alleles, extract_harmonised_arrays
 
 # Lazy-initialized OpenGWAS API client
 _opengwas_client: Optional[OpenGWASClient] = None
+# Lazy-initialized local GWAS database (offline, project-bundled)
+_local_gwas_db: Optional[LocalGWASDB] = None
 
 
 def _get_opengwas_client() -> Optional[OpenGWASClient]:
@@ -54,6 +57,19 @@ def _get_opengwas_client() -> Optional[OpenGWASClient]:
         else:
             logger.debug("No OpenGWAS JWT found; real GWAS data unavailable")
     return _opengwas_client
+
+
+def _get_local_gwas_db() -> LocalGWASDB:
+    """Get or create the local GWAS database (offline, project-bundled)."""
+    global _local_gwas_db
+    if _local_gwas_db is None:
+        _local_gwas_db = LocalGWASDB()
+        if _local_gwas_db.db_dir.is_dir():
+            available = _local_gwas_db.list_available()
+            logger.info("Local GWAS DB initialized: %d datasets available", len(available))
+        else:
+            logger.debug("Local GWAS DB directory not found; offline data unavailable")
+    return _local_gwas_db
 
 
 def _build_clumper(population: str = "EUR", p_threshold: float = 5e-8):
@@ -246,7 +262,7 @@ async def handle_fetch_gwas(arguments: Dict) -> List[TextContent]:
         except Exception as e:
             logger.warning(f"OpenGWAS fetch failed for {gwas_id}: {e}")
 
-    # Fallback: try local cache
+    # Fallback: try local user cache (~/.mr_analysis/gwas_cache)
     if data is None:
         try:
             data = gwas_cache.load_gwas_data(gwas_id)
@@ -255,7 +271,15 @@ async def handle_fetch_gwas(arguments: Dict) -> List[TextContent]:
         except FileNotFoundError:
             pass
 
-    # Fallback: check WELL_KNOWN_GWAS for metadata and generate demo data
+    # Fallback: try project-bundled local GWAS database (data/gwas_db/)
+    if data is None:
+        local_db = _get_local_gwas_db()
+        data = local_db.load(gwas_id)
+        if data is not None:
+            source_note = f"Loaded from local GWAS database ({len(data)} SNPs) — offline, real data"
+            logger.info(f"Loaded {gwas_id} from local GWAS DB: {len(data)} SNPs")
+
+    # Last resort: check WELL_KNOWN_GWAS for metadata and generate demo data
     if data is None:
         meta = WELL_KNOWN_GWAS.get(gwas_id)
         if meta:

@@ -1,0 +1,485 @@
+{
+  "datasets": {
+    "ieu-a-97": {
+      "id": "ieu-a-97",
+      "trait": "Height",
+      "n_rows": 1147,
+      "sample_size": 73132,
+      "columns": [
+        "id",
+        "trait",
+        "chr",
+        "position",
+        "rsid",
+        "ea",
+        "oa",
+        "eaf",
+        "beta",
+        "se",
+        "p",
+        "n"
+      ]
+    },
+    "ebi-a-GCST90018926": {
+      "id": "ebi-a-GCST90018926",
+      "trait": "Type 2 diabetes",
+      "n_rows": 185,
+      "sample_size": 490089,
+      "columns": [
+        "id",
+        "trait",
+        "chr",
+        "position",
+        "rsid",
+        "ea",
+        "oa",
+        "eaf",
+        "beta",
+        "se",
+        "p",
+        "n"
+      ]
+    },
+    "ebi-a-GCST010118": {
+      "id": "ebi-a-GCST010118",
+      "trait": "Type 2 diabetes",
+      "n_rows": 174,
+      "sample_size": 433540,
+      "columns": [
+        "id",
+        "trait",
+        "chr",
+        "position",
+        "rsid",
+        "ea",
+        "oa",
+        "eaf",
+        "beta",
+        "se",
+        "p",
+        "n"
+      ]
+    },
+    "ieu-a-7": {
+      "id": "ieu-a-7",
+      "trait": "Coronary heart disease",
+      "n_rows": 1353,
+      "sample_size": 184305,
+      "columns": [
+        "id",
+        "trait",
+        "chr",
+        "position",
+        "rsid",
+        "ea",
+        "oa",
+        "eaf",
+        "beta",
+        "se",
+        "p",
+        "n"
+      ]
+    },
+    "bbj-a-1": {
+      "id": "bbj-a-1",
+      "trait": "Body mass index",
+      "n_rows": 67,
+      "sample_size": 0,
+      "columns": [
+        "id",
+        "trait",
+        "chr",
+        "position",
+        "rsid",
+        "ea",
+        "oa",
+        "eaf",
+        "beta",
+        "se",
+        "p",
+        "n"
+      ]
+    },
+    "ieu-a-23": {
+      "id": "ieu-a-23",
+      "trait": "Type 2 diabetes",
+      "n_rows": 1157,
+      "sample_size": 104575,
+      "columns": [
+        "id",
+        "trait",
+        "chr",
+        "position",
+        "rsid",
+        "ea",
+        "oa",
+        "eaf",
+        "beta",
+        "se",
+        "p",
+        "n"
+      ]
+    },
+    "ieu-a-31": {
+      "id": "ieu-a-31",
+      "trait": "Inflammatory bowel disease",
+      "n_rows": 1193,
+      "sample_size": 34652,
+      "columns": [
+        "id",
+        "trait",
+        "chr",
+        "position",
+        "rsid",
+        "ea",
+        "oa",
+        "eaf",
+        "beta",
+        "se",
+        "p",
+        "n"
+      ]
+    },
+    "ebi-a-GCST90018644": {
+      "id": "ebi-a-GCST90018644",
+      "trait": "Ischemic stroke",
+      "n_rows": 78,
+      "sample_size": 174686,
+      "columns": [
+        "id",
+        "trait",
+        "chr",
+        "position",
+        "rsid",
+        "ea",
+        "oa",
+        "eaf",
+        "beta",
+        "se",
+        "p",
+        "n"
+      ]
+    },
+    "bbj-a-153": {
+      "id": "bbj-a-153",
+      "trait": "Type 2 diabetes",
+      "n_rows": 158,
+      "sample_size": 0,
+      "columns": [
+        "id",
+        "trait",
+        "chr",
+        "position",
+        "rsid",
+        "ea",
+        "oa",
+        "eaf",
+        "beta",
+        "se",
+        "p",
+        "n"
+      ]
+    },
+    "ieu-a-2": {
+      "id": "ieu-a-2",
+      "trait": "Body mass index",
+      "n_rows": 90,
+      "sample_size": 333087,
+      "columns": [
+        "id",
+        "trait",
+        "chr",
+        "position",
+        "rsid",
+        "ea",
+        "oa",
+        "eaf",
+        "beta",
+        "se",
+        "p",
+        "n"
+      ]
+    },
+    "ieu-a-299": {
+      "id": "ieu-a-299",
+      "trait": "HDL cholesterol",
+      "n_rows": 110,
+      "sample_size": 185471,
+      "columns": [
+        "id",
+        "trait",
+        "chr",
+        "position",
+        "rsid",
+        "ea",
+        "oa",
+        "eaf",
+        "beta",
+        "se",
+        "p",
+        "n"
+      ]
+    },
+    "ieu-a-25": {
+      "id": "ieu-a-25",
+      "trait": "Type 2 diabetes",
+      "n_rows": 37,
+      "sample_size": 73902,
+      "columns": [
+        "id",
+        "trait",
+        "chr",
+        "position",
+        "rsid",
+        "ea",
+        "oa",
+        "eaf",
+        "beta",
+        "se",
+        "p",
+        "n"
+      ]
+    },
+    "ieu-a-66": {
+      "id": "ieu-a-66",
+      "trait": "Waist circumference",
+      "n_rows": 1146,
+      "sample_size": 244281,
+      "columns": [
+        "id",
+        "trait",
+        "chr",
+        "position",
+        "rsid",
+        "ea",
+        "oa",
+        "eaf",
+        "beta",
+        "se",
+        "p",
+        "n"
+      ]
+    },
+    "ieu-a-302": {
+      "id": "ieu-a-302",
+      "trait": "Triglycerides",
+      "n_rows": 56,
+      "sample_size": 177765,
+      "columns": [
+        "id",
+        "trait",
+        "chr",
+        "position",
+        "rsid",
+        "ea",
+        "oa",
+        "eaf",
+        "beta",
+        "se",
+        "p",
+        "n"
+      ]
+    },
+    "bbj-a-159": {
+      "id": "bbj-a-159",
+      "trait": "Coronary artery disease",
+      "n_rows": 220,
+      "sample_size": 212453,
+      "columns": [
+        "id",
+        "trait",
+        "chr",
+        "position",
+        "rsid",
+        "ea",
+        "oa",
+        "eaf",
+        "beta",
+        "se",
+        "p",
+        "n"
+      ]
+    },
+    "bbj-a-129": {
+      "id": "bbj-a-129",
+      "trait": "Ischemic stroke",
+      "n_rows": 51,
+      "sample_size": 0,
+      "columns": [
+        "id",
+        "trait",
+        "chr",
+        "position",
+        "rsid",
+        "ea",
+        "oa",
+        "eaf",
+        "beta",
+        "se",
+        "p",
+        "n"
+      ]
+    },
+    "ieu-a-300": {
+      "id": "ieu-a-300",
+      "trait": "LDL cholesterol",
+      "n_rows": 102,
+      "sample_size": 172820,
+      "columns": [
+        "id",
+        "trait",
+        "chr",
+        "position",
+        "rsid",
+        "ea",
+        "oa",
+        "eaf",
+        "beta",
+        "se",
+        "p",
+        "n"
+      ]
+    },
+    "ebi-a-GCST006867": {
+      "id": "ebi-a-GCST006867",
+      "trait": "Type 2 diabetes",
+      "n_rows": 54,
+      "sample_size": 62892,
+      "columns": [
+        "id",
+        "trait",
+        "chr",
+        "position",
+        "rsid",
+        "ea",
+        "oa",
+        "eaf",
+        "beta",
+        "se",
+        "p",
+        "n"
+      ]
+    },
+    "ieu-b-73": {
+      "id": "ieu-b-73",
+      "trait": "Alcoholic drinks per week",
+      "n_rows": 35,
+      "sample_size": 514602,
+      "columns": [
+        "id",
+        "trait",
+        "chr",
+        "position",
+        "rsid",
+        "ea",
+        "oa",
+        "eaf",
+        "beta",
+        "se",
+        "p",
+        "n"
+      ]
+    },
+    "ieu-a-794": {
+      "id": "ieu-a-794",
+      "trait": "Urate",
+      "n_rows": 2,
+      "sample_size": 7189,
+      "columns": [
+        "id",
+        "trait",
+        "chr",
+        "position",
+        "rsid",
+        "ea",
+        "oa",
+        "eaf",
+        "beta",
+        "se",
+        "p",
+        "n"
+      ]
+    },
+    "ieu-a-89": {
+      "id": "ieu-a-89",
+      "trait": "Height",
+      "n_rows": 378,
+      "sample_size": 252965,
+      "columns": [
+        "id",
+        "trait",
+        "chr",
+        "position",
+        "rsid",
+        "ea",
+        "oa",
+        "eaf",
+        "beta",
+        "se",
+        "p",
+        "n"
+      ]
+    },
+    "ebi-a-GCST90018741": {
+      "id": "ebi-a-GCST90018741",
+      "trait": "LDL cholesterol",
+      "n_rows": 33,
+      "sample_size": 72866,
+      "columns": [
+        "id",
+        "trait",
+        "chr",
+        "position",
+        "rsid",
+        "ea",
+        "oa",
+        "eaf",
+        "beta",
+        "se",
+        "p",
+        "n"
+      ]
+    },
+    "ieu-b-40": {
+      "id": "ieu-b-40",
+      "trait": "body mass index",
+      "n_rows": 501,
+      "sample_size": 795553,
+      "columns": [
+        "id",
+        "trait",
+        "chr",
+        "position",
+        "rsid",
+        "ea",
+        "oa",
+        "eaf",
+        "beta",
+        "se",
+        "p",
+        "n"
+      ]
+    },
+    "ieu-b-25": {
+      "id": "ieu-b-25",
+      "trait": "Cigarettes per Day",
+      "n_rows": 23,
+      "sample_size": 255729,
+      "columns": [
+        "id",
+        "trait",
+        "chr",
+        "position",
+        "rsid",
+        "ea",
+        "oa",
+        "eaf",
+        "beta",
+        "se",
+        "p",
+        "n"
+      ]
+    }
+  },
+  "meta": {}
+}

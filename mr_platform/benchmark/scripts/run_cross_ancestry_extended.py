@@ -136,10 +136,14 @@ def _run_arm(client, exp_id: str, out_id: str, p_threshold: float):
         analysis = run_mr_analysis(mr_in, methods=["ivw", "weighted_median"])
         p = analysis.primary_result
         exp_rsids = set(exp_df[rsid_col].dropna().astype(str).tolist())
+        n_exp_total = len(exp_rsids)
+        n_queried = len(rsids)
+        n_harmonised = len(arrays["beta_exposure"])
         return {
             "exp_rsids": exp_rsids,
-            "n_exposure_iv": len(rsids),
-            "n_harmonised": len(arrays["beta_exposure"]),
+            "n_exposure_total": n_exp_total,
+            "n_exposure_queried": n_queried,
+            "n_harmonised": n_harmonised,
             "beta": p.beta, "se": p.se, "pval": p.pval,
         }
     except Exception as exc:
@@ -165,14 +169,17 @@ def run_pair(client, pair: dict, p_threshold: float) -> dict:
         rec["pval_eur"] = None; rec["pval_eas"] = None
         rec["direction_concordant"] = None
         rec["iv_transferability"] = None
-        rec["n_iv_eur"] = eur["n_exposure_iv"] if eur else 0
-        rec["n_iv_eas"] = eas["n_exposure_iv"] if eas else 0
+        rec["n_iv_eur"] = eur["n_exposure_total"] if eur else 0
+        rec["n_iv_eas"] = eas["n_exposure_total"] if eas else 0
         rec["harmonise_retention_eur"] = None
         rec["harmonise_retention_eas"] = None
+        rec["expected_direction_eur"] = None
+        rec["expected_direction_eas"] = None
         return rec
 
     transfer = (len(eur["exp_rsids"] & eas["exp_rsids"]) / max(1, len(eur["exp_rsids"])))
     direction_ok = bool(np.sign(eur["beta"]) == np.sign(eas["beta"]))
+    # expected_direction checks whether the observed effect sign matches the prior
     expected_ok_eur = bool(np.sign(eur["beta"]) == pair["expected_sign"])
     expected_ok_eas = bool(np.sign(eas["beta"]) == pair["expected_sign"])
 
@@ -184,9 +191,12 @@ def run_pair(client, pair: dict, p_threshold: float) -> dict:
         "expected_direction_eur": expected_ok_eur,
         "expected_direction_eas": expected_ok_eas,
         "iv_transferability": round(transfer, 3),
-        "n_iv_eur": eur["n_exposure_iv"], "n_iv_eas": eas["n_exposure_iv"],
-        "harmonise_retention_eur": round(eur["n_harmonised"] / max(1, eur["n_exposure_iv"]), 3),
-        "harmonise_retention_eas": round(eas["n_harmonised"] / max(1, eas["n_exposure_iv"]), 3),
+        "n_iv_eur": eur["n_exposure_total"], "n_iv_eas": eas["n_exposure_total"],
+        # harmonise_retention = n_harmonised / n_exposure_total (fraction of
+        # all genome-wide-significant instruments that survive outcome matching
+        # and allele harmonisation; always in [0, 1] by construction)
+        "harmonise_retention_eur": round(eur["n_harmonised"] / max(1, eur["n_exposure_total"]), 3),
+        "harmonise_retention_eas": round(eas["n_harmonised"] / max(1, eas["n_exposure_total"]), 3),
     })
     return rec
 

@@ -101,16 +101,9 @@ def _norm_df(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
-def _run_arm(client, exp_id: str, out_id: str, p_threshold: float,
-              max_variants: int = 64):
-    """Run one ancestry arm: fetch exposure tophits, query outcome, harmonise, MR.
-
-    ``max_variants`` caps the number of instruments sent to the OpenGWAS
-    associations endpoint.  Values above 64 trigger multiple chunked POSTs
-    and increase the risk of read timeouts on large instrument sets.
-    Instruments are sorted by p-value so the most significant ones are kept.
-    """
+def _run_arm(client, exp_id: str, out_id: str, p_threshold: float):
     try:
+        # tophits() is synchronous and returns a DataFrame
         exp_df = client.tophits(exp_id, pval_threshold=p_threshold, clump=True)
         if exp_df is None or len(exp_df) == 0:
             return None
@@ -119,14 +112,7 @@ def _run_arm(client, exp_id: str, out_id: str, p_threshold: float,
         rsid_col = "rsid" if "rsid" in exp_df.columns else "variant"
         if rsid_col not in exp_df.columns:
             return None
-
-        # Sort by p-value (ascending) and take the top max_variants
-        pval_col = "pval" if "pval" in exp_df.columns else "p"
-        if pval_col in exp_df.columns:
-            exp_df = exp_df.sort_values(pval_col).reset_index(drop=True)
-
-        rsids_all = exp_df[rsid_col].dropna().astype(str).tolist()
-        rsids = rsids_all[:max_variants]
+        rsids = exp_df[rsid_col].dropna().astype(str).tolist()[:64]
         if not rsids:
             return None
 
@@ -150,26 +136,21 @@ def _run_arm(client, exp_id: str, out_id: str, p_threshold: float,
         analysis = run_mr_analysis(mr_in, methods=["ivw", "weighted_median"])
         p = analysis.primary_result
         exp_rsids = set(exp_df[rsid_col].dropna().astype(str).tolist())
-        n_exp_total = len(exp_rsids)
-        n_queried = len(rsids)
-        n_harmonised = len(arrays["beta_exposure"])
         return {
             "exp_rsids": exp_rsids,
-            "n_exposure_total": n_exp_total,
-            "n_exposure_queried": n_queried,
-            "n_harmonised": n_harmonised,
+            "n_exposure_iv": len(rsids),
+            "n_harmonised": len(arrays["beta_exposure"]),
             "beta": p.beta, "se": p.se, "pval": p.pval,
-            "query_capped": n_exp_total > max_variants,
         }
     except Exception as exc:
         print(f"    Arm error: {exc}")
         return None
 
 
-def run_pair(client, pair: dict, p_threshold: float, max_variants: int = 64) -> dict:
+def run_pair(client, pair: dict, p_threshold: float) -> dict:
     print(f"  Running {pair['label']} ...")
-    eur = _run_arm(client, pair["exp_eur"], pair["out_eur"], p_threshold, max_variants)
-    eas = _run_arm(client, pair["exp_eas"], pair["out_eas"], p_threshold, max_variants)
+    eur = _run_arm(client, pair["exp_eur"], pair["out_eur"], p_threshold)
+    eas = _run_arm(client, pair["exp_eas"], pair["out_eas"], p_threshold)
 
     rec = {
         "pair": pair["label"],
@@ -184,8 +165,8 @@ def run_pair(client, pair: dict, p_threshold: float, max_variants: int = 64) -> 
         rec["pval_eur"] = None; rec["pval_eas"] = None
         rec["direction_concordant"] = None
         rec["iv_transferability"] = None
-        rec["n_iv_eur"] = eur["n_exposure_total"] if eur else 0
-        rec["n_iv_eas"] = eas["n_exposure_total"] if eas else 0
+        rec["n_iv_eur"] = eur["n_exposure_iv"] if eur else 0
+        rec["n_iv_eas"] = eas["n_exposure_iv"] if eas else 0
         rec["harmonise_retention_eur"] = None
         rec["harmonise_retention_eas"] = None
         rec["expected_direction_eur"] = None
@@ -206,15 +187,9 @@ def run_pair(client, pair: dict, p_threshold: float, max_variants: int = 64) -> 
         "expected_direction_eur": expected_ok_eur,
         "expected_direction_eas": expected_ok_eas,
         "iv_transferability": round(transfer, 3),
-        "n_iv_eur": eur["n_exposure_total"], "n_iv_eas": eas["n_exposure_total"],
-        "n_queried_eur": eur["n_exposure_queried"], "n_queried_eas": eas["n_exposure_queried"],
-        "query_capped_eur": eur.get("query_capped", False),
-        "query_capped_eas": eas.get("query_capped", False),
-        # harmonise_retention = n_harmonised / n_exposure_total (fraction of
-        # all genome-wide-significant instruments that survive outcome matching
-        # and allele harmonisation; always in [0, 1] by construction)
-        "harmonise_retention_eur": round(eur["n_harmonised"] / max(1, eur["n_exposure_total"]), 3),
-        "harmonise_retention_eas": round(eas["n_harmonised"] / max(1, eas["n_exposure_total"]), 3),
+        "n_iv_eur": eur["n_exposure_iv"], "n_iv_eas": eas["n_exposure_iv"],
+        "harmonise_retention_eur": round(eur["n_harmonised"] / max(1, eur["n_exposure_iv"]), 3),
+        "harmonise_retention_eas": round(eas["n_harmonised"] / max(1, eas["n_exposure_iv"]), 3),
     })
     return rec
 
@@ -263,8 +238,6 @@ def main():
     import argparse
     ap = argparse.ArgumentParser()
     ap.add_argument("--p-threshold", type=float, default=5e-8)
-    ap.add_argument("--max-variants", type=int, default=64,
-                    help="Max instruments per ancestry arm (caps associations API calls; sorted by p-value)")
     ap.add_argument("--dry-run", action="store_true", help="Skip API calls, use cached data only")
     args = ap.parse_args()
 
@@ -291,7 +264,7 @@ def main():
         if pair["label"] in existing_labels and not args.dry_run:
             print(f"  Skipping {pair['label']} (already in results)")
             continue
-        rec = run_pair(client, pair, args.p_threshold, args.max_variants)
+        rec = run_pair(client, pair, args.p_threshold)
         new_rows.append(rec)
         status_str = rec["status"]
         if status_str == "ok":

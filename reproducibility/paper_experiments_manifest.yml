@@ -237,6 +237,38 @@ experiments:
       - "python benchmark/scripts/extract_ukbppp_cis_pqtl.py --gene IL6R"
       - "python benchmark/scripts/run_ukbppp_opengwas_mr_coloc.py --genes PCSK9 IL6R --outcome-id ieu-a-7"
 
+  - id: E14_twosamplemr_snp_match
+    manuscript_section: "3.1 and 3.6"
+    purpose: "Compare live OpenGWAS SNP retention after harmonisation between Causal-MCP and TwoSampleMR on matched exposure/outcome inputs."
+    scripts:
+      - "benchmark/scripts/run_twosamplemr_snp_match.py"
+    inputs:
+      - "benchmark/datasets/gene_disease_pairs.tsv"
+      - "OPENGWAS_JWT environment variable or local ignored token file"
+      - "R package TwoSampleMR"
+    outputs:
+      - "results/tables/twosamplemr_snp_match.csv"
+      - "results/tables/twosamplemr_snp_match_summary.csv"
+      - "results/figures/twosamplemr_snp_match_retention.png"
+    command_real:
+      - "python benchmark/scripts/run_twosamplemr_snp_match.py --limit 16"
+
+  - id: E15_pqtl_sensitivity
+    manuscript_section: "3.5 and 4.4"
+    purpose: "Assess robustness of the real UKB-PPP PCSK9/IL6R drug-target case to coloc priors, prior SDs, pQTL instrument thresholds and distance-pruning windows."
+    scripts:
+      - "benchmark/scripts/run_pqtl_sensitivity.py"
+    inputs:
+      - "data/external_pqtl/processed/*_ukbppp_cis_pqtl.csv"
+      - "data/external_pqtl/processed/*_opengwas_region.csv"
+    outputs:
+      - "results/tables/ukbppp_pqtl_coloc_prior_sensitivity.csv"
+      - "results/tables/ukbppp_pqtl_instrument_sensitivity.csv"
+      - "results/figures/ukbppp_pqtl_coloc_prior_sensitivity.png"
+      - "results/figures/ukbppp_pqtl_regional_coloc.png"
+    command_offline:
+      - "python benchmark/scripts/run_pqtl_sensitivity.py --genes PCSK9 IL6R"
+
 quality_checks:
   - "python -m pytest tests -q"
   - ".\\.venv\\Scripts\\ruff.exe check src tests"

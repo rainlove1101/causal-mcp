@@ -49,7 +49,8 @@ export default function MRAnalysisPanel() {
         sessionId: sessionId || undefined,
       });
       setMrResult(mr);
-      addLog(`MR 分析完成: ${mr.primary_method} beta=${mr.primary_beta?.toFixed(4)}`);
+      const betaStr = typeof mr.primary_beta === 'number' ? mr.primary_beta.toFixed(4) : String(mr.primary_beta ?? '—');
+      addLog(`MR 分析完成: ${mr.primary_method || '?'} beta=${betaStr}`);
 
       // Step 3: Sensitivity
       addLog('正在执行敏感性分析...');
@@ -215,7 +216,10 @@ function ResultsTable({ results }: { results: MRAnalysisOutput }) {
 }
 
 function ForestPlot({ results }: { results: MRAnalysisOutput }) {
-  const validResults = results.results.filter(r => r.beta !== null && r.se !== null);
+  if (!results || !results.results || !Array.isArray(results.results)) {
+    return <p className="text-sm text-slate-400">无结果数据</p>;
+  }
+  const validResults = results.results.filter(r => r && r.beta !== null && r.se !== null);
   if (validResults.length === 0) return <p className="text-sm text-slate-400">无结果</p>;
 
   const padding = 80;

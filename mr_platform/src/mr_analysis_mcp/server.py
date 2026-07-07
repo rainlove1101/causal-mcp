@@ -184,21 +184,7 @@ async def handle_search_gwas(arguments: Dict) -> List[TextContent]:
     """
     keyword = arguments.get("trait_keyword", "")
 
-    # Try real API first
-    client = _get_opengwas_client()
-    api_results = []
-    if client and client.jwt:
-        try:
-            api_results = client.search_gwas_datasets(
-                trait_keyword=keyword,
-                population=arguments.get("population", "all"),
-                min_sample_size=arguments.get("min_sample_size", 0),
-                max_results=arguments.get("max_results", 20),
-            )
-        except Exception as e:
-            logger.warning(f"OpenGWAS search failed, falling back to catalog: {e}")
-
-    # Merge with built-in catalog results (deduplicate by ID)
+    # Built-in catalog first (instant; no network)
     builtin = search_gwas(
         trait_keyword=keyword,
         source_filter=arguments.get("source_filter", "all"),
@@ -207,21 +193,36 @@ async def handle_search_gwas(arguments: Dict) -> List[TextContent]:
         max_results=arguments.get("max_results", 20),
     )
 
-    seen = {r["id"] for r in api_results}
-    for r in builtin:
-        if r["id"] not in seen:
-            api_results.append(r)
+    # API augmentation is opt-in via `use_api=True` argument; built-in catalog
+    # returns instantly (no network). The full OpenGWAS metadata download takes
+    # 30-120s and is not suitable for interactive web use.
+    if arguments.get("use_api"):
+        client = _get_opengwas_client()
+        if client and client.jwt:
+            try:
+                api_results = client.search_gwas_datasets(
+                    trait_keyword=keyword,
+                    population=arguments.get("population", "all"),
+                    min_sample_size=arguments.get("min_sample_size", 0),
+                    max_results=arguments.get("max_results", 20),
+                )
+                seen = {r["id"] for r in builtin}
+                for r in api_results:
+                    if r["id"] not in seen:
+                        builtin.append(r)
+            except Exception as e:
+                logger.warning(f"OpenGWAS search augmentation failed: {e}")
 
     # Sort by sample size
-    api_results.sort(key=lambda x: x.get("sample_size", 0), reverse=True)
-    final = api_results[:arguments.get("max_results", 20)]
+    builtin.sort(key=lambda x: x.get("sample_size", 0), reverse=True)
+    final = builtin[:arguments.get("max_results", 20)]
 
     return [TextContent(
         type="text",
         text=json.dumps({
             "results": final,
             "n_results": len(final),
-            "source": "IEU OpenGWAS API + built-in catalog" if client and client.jwt else "Built-in catalog (set OPENGWAS_JWT for live search)",
+            "source": "Built-in catalog (instant). Set OPENGWAS_JWT + use_api=true for live OpenGWAS search.",
         }, indent=2, default=str)
     )]
 
@@ -236,33 +237,17 @@ async def handle_fetch_gwas(arguments: Dict) -> List[TextContent]:
     snp_list = arguments.get("snp_list")
     population = arguments.get("population", "EUR")
 
-    # First, try real data from IEU OpenGWAS API
-    client = _get_opengwas_client()
     data = None
     source_note = ""
 
-    if client and client.jwt:
-        try:
-            data = client.fetch_full_gwas(
-                gwas_id,
-                snp_list=snp_list,
-                pval_threshold=arguments.get("p_threshold", 5e-8),
-                population=population,
-            )
-            if data is not None and len(data) > 0:
-                # Cache locally for future use
-                gwas_cache.save_gwas_data(
-                    gwas_id, data,
-                    {"id": gwas_id, "fetched_at": datetime.now().isoformat()},
-                )
-                source_note = f"Fetched from IEU OpenGWAS API ({len(data)} SNPs)"
-                logger.info(f"Fetched {gwas_id}: {len(data)} SNPs from OpenGWAS")
-            else:
-                data = None
-        except Exception as e:
-            logger.warning(f"OpenGWAS fetch failed for {gwas_id}: {e}")
+    # 1. Try project-bundled local GWAS database FIRST (instant, real data, no network)
+    local_db = _get_local_gwas_db()
+    data = local_db.load(gwas_id)
+    if data is not None:
+        source_note = f"Loaded from local GWAS database ({len(data)} SNPs)"
+        logger.info(f"Loaded {gwas_id} from local GWAS DB: {len(data)} SNPs")
 
-    # Fallback: try local user cache (~/.mr_analysis/gwas_cache)
+    # 2. Try local user cache (~/.mr_analysis/gwas_cache)
     if data is None:
         try:
             data = gwas_cache.load_gwas_data(gwas_id)
@@ -271,13 +256,25 @@ async def handle_fetch_gwas(arguments: Dict) -> List[TextContent]:
         except FileNotFoundError:
             pass
 
-    # Fallback: try project-bundled local GWAS database (data/gwas_db/)
+    # 3. Try OpenGWAS API (slow; requires JWT + network)
     if data is None:
-        local_db = _get_local_gwas_db()
-        data = local_db.load(gwas_id)
-        if data is not None:
-            source_note = f"Loaded from local GWAS database ({len(data)} SNPs) — offline, real data"
-            logger.info(f"Loaded {gwas_id} from local GWAS DB: {len(data)} SNPs")
+        client = _get_opengwas_client()
+        if client and client.jwt:
+            try:
+                data = client.fetch_full_gwas(
+                    gwas_id, snp_list=snp_list,
+                    pval_threshold=arguments.get("p_threshold", 5e-8),
+                    population=population,
+                )
+                if data is not None and len(data) > 0:
+                    gwas_cache.save_gwas_data(gwas_id, data,
+                        {"id": gwas_id, "fetched_at": datetime.now().isoformat()})
+                    source_note = f"Fetched from IEU OpenGWAS API ({len(data)} SNPs)"
+                    logger.info(f"Fetched {gwas_id}: {len(data)} SNPs from OpenGWAS")
+                else:
+                    data = None
+            except Exception as e:
+                logger.warning(f"OpenGWAS fetch failed for {gwas_id}: {e}")
 
     # Last resort: check WELL_KNOWN_GWAS for metadata and generate demo data
     if data is None:

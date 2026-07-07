@@ -82,6 +82,8 @@ On 16 frozen real exposure-outcome pairs, Causal-MCP was compared against the Me
 
 MR-PRESSO and MR-RAPS were additionally cross-checked against their R reference implementations on planted-outlier and weak-instrument scenarios.
 
+For upstream harmonisation, a new live OpenGWAS comparison against TwoSampleMR was run on 16 attempted exposure-outcome pairs. Twelve completed end-to-end; two high-instrument pairs were skipped by a tractability guard and two OpenGWAS calls returned transient timeout/502 errors. Among completed pairs, Causal-MCP and TwoSampleMR retained 529 and 534 harmonised SNPs respectively, mean harmonised-set Jaccard was 0.979, and common outcome-beta sign concordance was 100%.
+
 ### 6.2 Simulation Evidence
 
 Seven simulation scenarios with 1,000 replicates each support the expected statistical behaviour:
@@ -111,6 +113,8 @@ The current interpretation-safety evidence is a template-based internal audit, n
 
 The target-prioritisation score integrates MR strength, method consistency, colocalisation, instrument strength, cross-ancestry support, phenome-wide safety and druggability. LDL-C to CHD and smoking to lung cancer are high-priority positive-control examples. The LDL-C to CHD case study is intentionally phrased as genetically supported evidence, not clinical proof.
 
+The real UKB-PPP/OpenGWAS pQTL case has now been stress-tested. For PCSK9 and IL6R, coloc prior sensitivity over p12 values from 1e-6 to 1e-4 and prior-SD grids produced PP.H4 ranges of 0.222-0.984 for PCSK9 and 0.135-0.940 for IL6R, with medians matching the default analysis (0.823 and 0.611). Instrument sensitivity across p-value thresholds (5e-8, 1e-10, 1e-20) and distance-pruning windows (100, 250, 500, 1000 kb) preserved the MR direction for all tested PCSK9 and IL6R settings. Regional pQTL/outcome plots are available under `mr_platform/results/figures/`.
+
 ## 7. Reproduction Commands
 
 ```bash
@@ -132,8 +136,10 @@ python benchmark/scripts/run_simulations.py
 python benchmark/scripts/run_method_consistency.py --limit 20
 Rscript benchmark/scripts/r/run_r_tools.R benchmark/results/frozen_inputs
 python benchmark/scripts/compare_consistency.py
+python benchmark/scripts/run_twosamplemr_snp_match.py --limit 16
 python benchmark/scripts/run_llm_eval.py
 python benchmark/scripts/run_target_prioritization.py
+python benchmark/scripts/run_pqtl_sensitivity.py --genes PCSK9 IL6R
 python benchmark/scripts/generate_case_study.py
 ```
 
@@ -164,7 +170,8 @@ python reproducibility/run_paper_experiments.py --profile evidence
 - The real pQTL/eQTL evidence depends on controlled local downloads from UKB-PPP, deCODE, GTEx or related sources.
 - Current interpretation-safety results are template-based and require independent expert scoring plus live-LLM evaluation.
 - The platform comparison is source-traceable but qualitative, not a timed usability benchmark.
-- Live package-level comparison with TwoSampleMR SNP matching and R `coloc` remains useful for stronger review responses.
+- Direct validation against the R `coloc` package remains pending because the package is not installed locally.
+- The new TwoSampleMR SNP-retention comparison covers live harmonisation on matched inputs, but not a complete timed user-workflow comparison against MR-Base/TwoSampleMR.
 - Web advanced-analysis screens include some demonstration interactions; manuscript claims should rely on scripts and result tables.
 
 ## 10. Version Milestones

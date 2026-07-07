@@ -142,7 +142,7 @@ def fig01_overall_workflow() -> None:
         ax,
         (2.0, 0.65),
         (6.0, 0.85),
-        "Study evidence: numerical agreement vs R, simulation calibration, real-data validation, cross-ancestry replication, LLM grounding evaluation, target prioritisation",
+        "Study evidence: numerical agreement vs R, simulation calibration, real-data validation, exploratory cross-ancestry workflow portability, template-based reporting audit, target prioritisation",
         fc="#ffffff",
         ec=GRAY,
         fontsize=8,
@@ -214,7 +214,7 @@ def fig03_agent_toolchain() -> None:
     for i in range(5, 8):
         _arrow(ax, (steps[i][1] + 1.45, 2.18), (steps[i + 1][1], 2.18))
     _box(ax, (0.45, 0.45), (9.0, 0.65), "All steps are explicit MCP tool calls with JSON inputs, JSON outputs and session provenance.", ec=GRAY, fc=LIGHT, fontsize=8)
-    ax.text(0.15, 5.15, "Figure 3. Agent-compatible MR toolchain", weight="bold", fontsize=13, color=INK)
+    ax.text(0.15, 5.15, "Figure 2. Agent-compatible MR toolchain", weight="bold", fontsize=13, color=INK)
     _save(fig, "fig03_agent_toolchain")
 
 
@@ -296,7 +296,7 @@ def fig05_simulation_dashboard() -> None:
     ax.tick_params(axis="x", rotation=20)
     ax.legend(frameon=False, fontsize=8)
 
-    fig.suptitle("Figure 5. Simulation performance dashboard", weight="bold", x=0.02, ha="left")
+    fig.suptitle("Figure 3. Simulation performance dashboard", weight="bold", x=0.02, ha="left")
     fig.tight_layout(rect=(0, 0, 1, 0.96))
     _save(fig, "fig05_simulation_dashboard")
 
@@ -372,7 +372,7 @@ def fig07_cross_ancestry_mvmr() -> None:
     ax.set_xlabel("Beta (95% CI)")
     ax.set_title("C. Lipid MVMR")
     ax.legend(frameon=False, fontsize=8)
-    fig.suptitle("Figure 7. Cross-ancestry replication and multivariable lipid MR", weight="bold", x=0.02, ha="left")
+    fig.suptitle("Figure 4. Exploratory cross-ancestry workflow portability and multivariable lipid MR", weight="bold", x=0.02, ha="left")
     fig.tight_layout(rect=(0, 0, 1, 0.92))
     _save(fig, "fig07_cross_ancestry_mvmr")
 
@@ -406,34 +406,51 @@ def fig08_grounding_dashboard() -> None:
     ax.axhline(0, color=INK, lw=0.8)
     ax.set_ylim(0, max(gains.values()) + 0.15)
     ax.set_ylabel("Absolute improvement")
-    ax.set_title("B. Audit-derived safety gain")
-    fig.suptitle("Figure 8. Grounded interpretation audit", weight="bold", x=0.02, ha="left")
+    ax.set_title("B. Template-based reporting improvement")
+    fig.suptitle("Figure 5. Template-based grounded interpretation audit", weight="bold", x=0.02, ha="left")
     fig.tight_layout(rect=(0, 0, 1, 0.9))
     _save(fig, "fig08_grounding_dashboard")
 
 
 def fig09_target_prioritization() -> None:
     df = pd.read_csv(TABLES / "target_prioritization_ranked.csv").head(12)
-    comps = ["mr_strength", "direction_match", "consistency", "instrument_strength", "no_pleiotropy", "druggability"]
+    comps = ["mr_strength", "direction_match", "consistency", "instrument_strength",
+             "no_pleiotropy", "colocalization", "druggability"]
+    # Build human-readable labels: prefer gene name, else map GWAS ID to trait
+    _trait_map = {
+        "ieu-a-300": "LDL-C", "ieu-a-2": "BMI", "ieu-a-299": "HDL-C",
+        "ieu-a-302": "TG", "ieu-a-7": "CHD", "ieu-a-25": "T2D (SBP GWAS)",
+        "ieu-b-25": "Smoking", "ieu-b-40": "BMI (Yengo)", "ieu-a-89": "Height",
+        "ieu-a-23": "T2D",
+    }
+    labels = []
+    for _, r in df.iterrows():
+        gene = str(r.get("gene", "")).strip()
+        if gene and gene != "nan":
+            labels.append(f"{gene} (pQTL)")
+        else:
+            exp = str(r.get("exposure_dataset", ""))
+            labels.append(_trait_map.get(exp, exp[:25]))
     fig, axes = plt.subplots(1, 2, figsize=(12, 5.4), gridspec_kw={"width_ratios": [1.1, 1.4]})
     ax = axes[0]
-    ax.barh(df["pair_id"], df["total_score"], color=[GREEN if p == "high" else GOLD for p in df["priority"]])
+    ax.barh(labels, df["total_score"], color=[GREEN if p == "high" else GOLD for p in df["priority"]])
     ax.invert_yaxis()
-    ax.set_xlim(0, 100)
-    ax.set_xlabel("Priority score")
-    ax.set_title("A. Top-ranked pairs")
-    ax.axvline(80, color=RED, ls="--", lw=1)
+    ax.set_xlim(0, 120)
+    ax.set_xlabel("Priority score (max 120)")
+    ax.set_title("A. Top-ranked candidates")
+    ax.axvline(70, color=RED, ls="--", lw=1, label="high-priority threshold (70)")
 
     ax = axes[1]
-    mat = df[comps].to_numpy()
+    avail_comps = [c for c in comps if c in df.columns]
+    mat = df[avail_comps].to_numpy(dtype=float)
     im = ax.imshow(mat, aspect="auto", cmap="YlGnBu")
     ax.set_yticks(np.arange(len(df)))
-    ax.set_yticklabels(df["pair_id"])
-    ax.set_xticks(np.arange(len(comps)))
-    ax.set_xticklabels([c.replace("_", "\n") for c in comps], rotation=0)
+    ax.set_yticklabels(labels, fontsize=7)
+    ax.set_xticks(np.arange(len(avail_comps)))
+    ax.set_xticklabels([c.replace("_", "\n") for c in avail_comps], rotation=0, fontsize=7)
     ax.set_title("B. Score components")
     fig.colorbar(im, ax=ax, fraction=0.035, pad=0.02, label="Component points")
-    fig.suptitle("Figure 9. Transparent target prioritisation", weight="bold", x=0.02, ha="left")
+    fig.suptitle("Figure 6. Transparent candidate-target prioritisation", weight="bold", x=0.02, ha="left")
     fig.tight_layout(rect=(0, 0, 1, 0.9))
     _save(fig, "fig09_target_prioritization")
 

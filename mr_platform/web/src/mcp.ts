@@ -10,7 +10,7 @@ import type {
 // In production, this communicates via stdio or HTTP to the Python MCP server.
 // For the MVP, we expose the same interface for both real MCP and mock fallback.
 
-const MCP_SERVER_URL = 'http://localhost:8765/mcp';
+const MCP_SERVER_URL = '/mcp';  // Proxied by Vite to localhost:8765
 
 export type RuntimeMode = 'unknown' | 'real-mcp' | 'demo-fallback';
 
@@ -279,6 +279,37 @@ async function mockMcpCall(toolName: string, args: Record<string, unknown>): Pro
         ],
         additional_checks: ['Verify F-statistics > 10 for all instruments'],
       };
+    }
+    case 'fetch_gwas': {
+      // Return a basic success response — the mock pipeline doesn't need real data
+      return { id: args.gwas_id, n_snp_total: 50, source: 'demo data (mock fallback)' };
+    }
+    case 'harmonise_data': {
+      return { n_harmonised: 45, n_removed: 5, removal_reasons: [], harmonised_snps: [] };
+    }
+    case 'run_colocalization': {
+      return { pp_h0: 0.0, pp_h1: 0.0, pp_h2: 0.0, pp_h3: 0.2, pp_h4: 0.8, pp_h4_conditional: 0.8, n_snps: 500 };
+    }
+    case 'interpret_results': {
+      return { claims: [], confidence_score: 0.85, overclaim_detected: false, strobe_compliant: true };
+    }
+    case 'export_session': {
+      return { format: args.format || 'json', content: '{}' };
+    }
+    case 'get_session_summary': {
+      return { session_id: args.session_id || 'demo', steps_completed: 3, status: 'completed' };
+    }
+    case 'multivariable_mr':
+    case 'bidirectional_mr':
+    case 'phenome_wide_mr':
+    case 'drug_target_mr':
+    case 'search_qtl':
+    case 'fetch_qtl':
+    case 'run_qtl_mr':
+    case 'mediation_mr':
+    case 'multi_exposure_mr':
+    case 'multi_outcome_mr': {
+      return { status: 'ok', note: 'Mock not implemented for advanced tool; returning empty result', results: [] };
     }
     default:
       return { error: `Mock not implemented for: ${toolName}` };

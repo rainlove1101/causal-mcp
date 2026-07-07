@@ -43,6 +43,14 @@ def has_ukbppp_processed_pqtl() -> bool:
     )
 
 
+def has_ukbppp_outcome_regions() -> bool:
+    processed = PLATFORM / "data" / "external_pqtl" / "processed"
+    return (
+        (processed / "pcsk9_ieu-a-7_opengwas_region.csv").exists()
+        and (processed / "il6r_ieu-a-7_opengwas_region.csv").exists()
+    )
+
+
 def ruff_command() -> str:
     local = PLATFORM / ".venv" / "Scripts" / "ruff.exe"
     if local.exists():
@@ -86,6 +94,10 @@ def profile_evidence() -> None:
     run("python benchmark/scripts/audit_instrument_retention.py")
     run("python benchmark/scripts/validate_coloc_reference.py")
     run("python benchmark/scripts/build_expert_review_pack.py")
+    if has_ukbppp_processed_pqtl() and has_ukbppp_outcome_regions():
+        run("python benchmark/scripts/run_pqtl_sensitivity.py --genes PCSK9 IL6R")
+    else:
+        print("\n[skip] pQTL sensitivity skipped because processed pQTL/outcome region files are absent.")
 
 
 def profile_real() -> None:
@@ -93,6 +105,7 @@ def profile_real() -> None:
         raise SystemExit("Real-data profile requires OPENGWAS_JWT or a local *_Token.txt file.")
     run("python benchmark/scripts/run_method_consistency.py --limit 16")
     run("python benchmark/scripts/compare_consistency.py")
+    run("python benchmark/scripts/run_twosamplemr_snp_match.py --limit 16")
     run("python benchmark/scripts/run_batch_pairs.py --mode auto")
     run("python benchmark/scripts/summarize_batch_results.py")
     run("python benchmark/scripts/plot_batch_results.py")
@@ -102,6 +115,8 @@ def profile_real() -> None:
     run("python benchmark/scripts/run_mvmr_lipids.py")
     if has_ukbppp_processed_pqtl():
         run("python benchmark/scripts/run_ukbppp_opengwas_mr_coloc.py --genes PCSK9 IL6R --outcome-id ieu-a-7")
+        if has_ukbppp_outcome_regions():
+            run("python benchmark/scripts/run_pqtl_sensitivity.py --genes PCSK9 IL6R")
     else:
         print("\n[skip] UKB-PPP pQTL MR/coloc skipped because processed licensed pQTL files are absent.")
 

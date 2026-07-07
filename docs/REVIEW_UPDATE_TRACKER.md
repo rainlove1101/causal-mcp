@@ -24,22 +24,23 @@ Major revision. The work is considered promising and publishable after strengthe
 | Expert grounding evaluation readiness | Expert review should be executable, not just promised | Added blinded narrative pack, blank rubric and private deblinding key generator | `benchmark/scripts/build_expert_review_pack.py`; `results/expert_review_pack/` |
 | Real pQTL case blocked by data availability | deCODE/UKB-PPP files are licensed/local and not bundled | Added real-pQTL MR/coloc template with required columns and command-line entry point | `benchmark/scripts/run_real_pqtl_coloc_template.py` |
 | pQTL data acquisition and real CHD outcome analysis | Reviewer requested trying to download deCODE/UKB-PPP data and replacing synthetic-only pQTL evidence | Located official UKB-PPP Synapse PCSK9/IL6R file IDs and deCODE form endpoints; after local Synapse token was provided, downloaded European discovery PCSK9/IL6R tar files and extracted cis-pQTL/instrument CSVs. After the OpenGWAS JWT was refreshed, fetched CHD outcome regions from `ieu-a-7` and completed real UKB-PPP pQTL MR/coloc for PCSK9 and IL6R | `benchmark/scripts/download_pqtl_data.py`; `benchmark/scripts/extract_ukbppp_cis_pqtl.py`; `benchmark/scripts/run_ukbppp_opengwas_mr_coloc.py`; `docs/PQTL_DATA_ACCESS.md`; `results/tables/ukbppp_opengwas_pqtl_mr_coloc_results.csv`; `results/tables/ukbppp_opengwas_pqtl_mr_methods.csv` |
+| Live TwoSampleMR SNP-retention comparison | Reviewer requested live SNP matching rather than only fixed-seed internal retention audit | Added a live OpenGWAS benchmark comparing Causal-MCP harmonisation against TwoSampleMR `harmonise_data` on matched exposure/outcome inputs. In the current run, 12/16 pairs completed; mean harmonised-set Jaccard was 0.979 and common outcome-beta sign concordance was 1.00. Two high-instrument pairs were skipped by the tractability guard and two OpenGWAS calls had transient errors. | `benchmark/scripts/run_twosamplemr_snp_match.py`; `results/tables/twosamplemr_snp_match.csv`; `results/tables/twosamplemr_snp_match_summary.csv`; `results/figures/twosamplemr_snp_match_retention.png` |
+| Real pQTL sensitivity analysis | Reviewer requested sensitivity checks for the UKB-PPP/OpenGWAS drug-target case | Added coloc prior/SD grid, instrument p-threshold and distance-pruning sensitivity, plus regional pQTL/outcome signal plots for PCSK9 and IL6R. MR direction was stable across all tested instrument settings; PCSK9 median PP.H4 remained strong at the default prior grid centre, while IL6R remained more prior-sensitive/suggestive. | `benchmark/scripts/run_pqtl_sensitivity.py`; `results/tables/ukbppp_pqtl_coloc_prior_sensitivity.csv`; `results/tables/ukbppp_pqtl_instrument_sensitivity.csv`; `results/figures/ukbppp_pqtl_coloc_prior_sensitivity.png`; `results/figures/ukbppp_pqtl_regional_coloc.png` |
 
 ## Still Required Before Strong Submission
 
 | Priority | Required Work | Why It Matters | Suggested Output |
 |---|---|---|---|
 | High | Actual expert blinded review or live-LLM grounding evaluation | Turns prepared materials into externally credible interpretation-safety evidence | expert score table; inter-rater agreement; updated Figure 8 |
-| High | Sensitivity analysis for the real pQTL case | The first UKB-PPP/OpenGWAS run supports feasibility, but reviewers may expect alternative CAD/CHD outcomes, LD-aware clumping and/or coloc sensitivity priors | alternate-outcome MR/coloc table; regional coloc plot; sensitivity-prior table |
+| Medium | Additional pQTL robustness beyond the new sensitivity grid | The new analysis covers coloc priors, prior SDs, p-value thresholds and distance pruning; reviewers may still ask for alternative CAD/CHD outcomes or LD-aware clumping against a reference panel | alternate-outcome MR/coloc table; LD-reference clumping comparison |
 | Medium | Measured live workflow comparison against MRAgent, MRanalysis and BioWinfordMR | Current comparison is source-traceable but qualitative, not a timed user study | runtime/user-step table; revised platform benchmark |
-| Medium | Live SNP-match comparison with TwoSampleMR | Current retention audit is fixed-seed and internal; live TwoSampleMR match rate remains pending | `snp_match_rate.csv`; live waterfall plot |
 | Medium | Python coloc vs R `coloc` package benchmark | Independent formula validation passed, but local R `coloc` was unavailable | PP.H4 agreement table against installed R coloc |
 | Medium | Real mediation MR example | Supports the multi-omics mediation claim with a real case | mediation result table and path diagram |
 
 ## Recommended Next Order
 
-1. Add a regional coloc plot and sensitivity-prior table for the UKB-PPP/OpenGWAS PCSK9/IL6R analysis.
-2. Send `results/expert_review_pack/` to at least two independent raters and aggregate with `aggregate_expert_scores.py`.
-3. If the target journal expects software usability evidence, run a measured comparison against MRAgent/MRanalysis/BioWinfordMR.
-4. Install R `coloc` and TwoSampleMR in a controlled environment for live package-level coloc and SNP-match audits.
+1. Send `results/expert_review_pack/` to at least two independent raters and aggregate with `aggregate_expert_scores.py`.
+2. If the target journal expects software usability evidence, run a measured comparison against MRAgent/MRanalysis/BioWinfordMR.
+3. Install R `coloc` in a controlled environment for direct R-package coloc validation.
+4. Add alternative CAD/CHD outcomes or LD-reference clumping for the UKB-PPP pQTL case if requested.
 5. Regenerate manuscript Word and release package after each completed evidence block.

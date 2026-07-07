@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+title: Causal-MCP
+version: v1.0.1
+license: MIT
+authors:
+  - given-names: Yunqing
+    family-names: Liu
+    email: liuyq@lit.edu.cn
+repository-code: https://github.com/rainlove1101/causal-mcp

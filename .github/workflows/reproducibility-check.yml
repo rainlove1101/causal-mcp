@@ -1,0 +1,23 @@
+name: Offline Reproducibility Validation
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: cd mr_platform && pip install -e .
+      - name: Run tests
+        run: cd mr_platform && python -m pytest -q --tb=short
+      - name: Check required files
+        run: |
+          for f in README.md LICENSE CITATION.cff REPRODUCIBILITY.md DATA_AVAILABILITY.md; do
+            [ -f "$f" ] && echo "PASS: $f" || (echo "MISSING: $f" && exit 1)
+          done

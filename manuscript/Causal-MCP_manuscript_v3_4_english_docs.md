@@ -252,7 +252,7 @@ By packaging a reproducible MR, colocalisation and multi-omics workflow as audit
 
 ## Data and code availability
 
-Source code, the MCP server, the web interface, benchmark datasets (`gene_disease_pairs.tsv`), reproduction scripts and fixed-seed configurations are available at [repository URL — to be released on acceptance]. A paper-specific reproduction package is provided in `reproducibility/`, including a manifest that maps each manuscript experiment to the exact script, input files and expected output tables/figures, plus one-command smoke, offline, evidence, quality and real-data execution profiles. Real GWAS summary statistics were obtained from the IEU OpenGWAS database (https://gwas.mrcieu.ac.uk); no original human participant data were generated. UKB-PPP pQTL files were accessed locally under the applicable Synapse/UKB-PPP data-use terms and are not redistributed. The release includes only aggregate pQTL MR/coloc result tables and executable scripts; controlled-access tar files, extracted pQTL CSVs, OpenGWAS regional extracts and harmonised variant-level derivatives are excluded. All analyses use global seed 20260615; per-experiment outputs (CSV tables, figures and per-pair JSON) are released alongside the code. The expert rubric template, blinded narrative bundles, platform comparison table, retention audit, coloc validation table, real-pQTL template and UKB-PPP/OpenGWAS aggregate result tables are deposited alongside the code to enable independent audit. User-facing materials under `docs/` have been converted to English for wider reproducibility, including the detailed user manual, pQTL access note, reviewer-update tracker, figure-generation plan, MCP client installation guide and reproducible web/agent casebook. Secret-free templates are provided for Claude Code, OpenAI Codex, Gemini CLI and Gemini Code Assist under `docs/mcp_client_configs/`.
+The Causal-MCP source code, reproducibility scripts, frozen harmonised inputs, summary result tables and figure-generation scripts are publicly available in the project GitHub repository (https://github.com/rainlove1101/causal-mcp). A paper-specific reproduction package is provided in `reproducibility/`, including a manifest that maps each manuscript experiment to the exact script, input files and expected output tables/figures, plus one-command smoke, offline, evidence, quality and real-data execution profiles. Real GWAS summary statistics were obtained from the IEU OpenGWAS database (https://gwas.mrcieu.ac.uk); real-time retrieval requires a valid JWT. UKB-PPP pQTL summary statistics were accessed under controlled-access data-use terms and are not redistributed with this repository. The release includes only aggregate pQTL MR/coloc result tables and executable scripts; controlled-access tar files, extracted pQTL CSVs, OpenGWAS regional extracts and harmonised variant-level derivatives are excluded. Comparisons involving MendelianRandomization, TwoSampleMR and the R implementation of MR-PRESSO require the corresponding R environment and packages. All analyses use global seed 20260615. The included web interface is a local development prototype and is not presented as a deployed public service. The release is archived on Zenodo (DOI: 10.5281/zenodo.21259851). User-facing materials under `docs/` include the detailed user manual, pQTL access note, and MCP client installation guide. Secret-free templates are provided for Claude Code, OpenAI Codex, Gemini CLI and Gemini Code Assist under `docs/mcp_client_configs/`.
 
 ## Documentation and user-support materials
 
@@ -269,6 +269,18 @@ Y.L. conceived the platform, designed and implemented the analysis engine, bench
 ## Competing interests
 
 The author declares no competing interests.
+
+## Declaration of Generative AI Use
+
+During preparation of this work, the authors used generative AI-assisted tools to support language drafting, document formatting and code review. All scientific interpretations, analytical results, figure content and final wording were reviewed and verified by the authors, who take full responsibility for the final content. Formal figures are hand-drawn vector artwork; no AI image generation tools were used for manuscript figures.
+
+## Funding
+
+[To be completed before submission.]
+
+## Acknowledgements
+
+[To be completed before submission.]
 
 ## Figures and Tables
 

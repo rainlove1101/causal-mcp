@@ -2,6 +2,8 @@
 
 Reproducible Mendelian randomization and QTL colocalization platform.
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21259851.svg)](https://doi.org/10.5281/zenodo.21259851)
+
 ## Quick Start
 
 ```bash

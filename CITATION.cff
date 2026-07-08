@@ -1,9 +1,23 @@
 cff-version: 1.2.0
-title: Causal-MCP
+title: "Causal-MCP: An Auditable MR/QTL Workflow for Molecular-Trait-to-Disease Evidence Integration"
 version: v1.0.1
 license: MIT
+message: "If you use Causal-MCP in your research, please cite it as below."
+type: software
 authors:
   - given-names: Yunqing
     family-names: Liu
     email: liuyq@lit.edu.cn
+    affiliation: "[To be added before submission]"
 repository-code: https://github.com/rainlove1101/causal-mcp
+keywords:
+  - Mendelian randomization
+  - colocalization
+  - QTL
+  - drug-target prioritization
+  - Model Context Protocol
+  - reproducibility
+doi: 10.5281/zenodo.21259851
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.21259851

@@ -94,6 +94,19 @@ The web banner and tool outputs identify the active data mode.
 
 Never cite demo fallback outputs as scientific results.
 
+### 4.1 Importing Your Own GWAS Data
+
+You can bring your own GWAS summary statistics into Causal-MCP without modifying any code. Save your data as a Parquet file with the required columns and place it in `data/gwas_db/` — Causal-MCP discovers and loads it automatically.
+
+Full step-by-step guide: **[Custom GWAS Import Guide](custom_gwas_import_guide.md)**.
+
+Quick checklist for your Parquet file:
+- Required columns: `rsid`, `chr`, `position`, `ea`, `oa`, `beta`, `se`, `p`
+- Recommended: `eaf`, `n`
+- File extension: `.parquet`
+- Location: `data/gwas_db/<your-id>.parquet`
+- Verify: `LocalGWASDB().load("your-id")`
+
 ## 5. Credentials and Data Privacy
 
 For IEU OpenGWAS real-data access, set:

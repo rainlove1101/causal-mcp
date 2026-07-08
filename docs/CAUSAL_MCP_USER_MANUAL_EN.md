@@ -170,7 +170,22 @@ Remove-Item Env:SYNAPSE_AUTH_TOKEN -ErrorAction SilentlyContinue
 
 The current project uses the spelling `synapase_token.txt`. The file is git-ignored and excluded from the release package.
 
-### 4.3 deCODE Data
+### 4.3 Custom GWAS Data (Your Own Summary Statistics)
+
+You can import your own GWAS summary statistics without any code changes. Save your data as a Parquet file with the standard columns and place it under `data/gwas_db/` — Causal-MCP discovers and loads it on the next call.
+
+Required columns: `rsid`, `chr`, `position`, `ea`, `oa`, `beta`, `se`, `p`. Recommended: `eaf`, `n`.
+
+```python
+import pandas as pd
+df = pd.read_csv("my_gwas.csv")
+# ... rename columns to match the schema ...
+df.to_parquet("data/gwas_db/my-gwas-id.parquet", index=False)
+```
+
+For a complete walkthrough with examples, see: **[Custom GWAS Import Guide](mr_platform/docs/custom_gwas_import_guide.md)**.
+
+### 4.4 deCODE Data
 
 deCODE summary statistics should be obtained through the official data portal:
 

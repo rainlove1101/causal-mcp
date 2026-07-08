@@ -293,13 +293,16 @@ npm run dev
 
 **内置目录：** 15 个常用 GWAS 数据集的元数据已预置。完整的 GWAS 数据集列表通过 IEU OpenGWAS API 可动态检索超过 40,000 个 GWAS。
 
-**获取真实数据（三种方式）：**
+**获取真实数据（四种方式）：**
 
 | 方式 | 操作 | 适用场景 |
 |------|------|---------|
 | **IEU OpenGWAS API**（推荐） | 设置环境变量 `OPENGWAS_JWT=<你的token>` | 公开 GWAS 数据，无需手动下载 |
+| **导入自有 GWAS** | 将 Parquet 文件放入 `data/gwas_db/`，自动识别 | 自有 GWAS 汇总统计，零代码 |
 | **CSV 上传** | Web 前端上传 CSV/VCF 文件 | 自有 GWAS 数据 |
 | **手动缓存** | 调用 `GWASDataCache.save_gwas_data()` | 批量预加载常用数据 |
+
+> 📖 **新手入门**：如果你有自己的 GWAS 汇总统计，想把它们用于 MR 分析，请先阅读 [导入自有 GWAS 数据指南](docs/custom_gwas_import_guide.md)。只需把数据整理成 Parquet 放入指定目录，平台自动识别，无需改代码。
 
 **IEU OpenGWAS API 使用方法：**
 

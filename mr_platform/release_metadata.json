@@ -10,6 +10,7 @@
   "scope": "Correct browser contracts, requested outcome acquisition, complete query cache identity, synthetic import/report provenance and final F summaries; frozen numerical results retained.",
   "fixed_attachment_baseline_sha256": "4714312c719758538d5c61ecbbeb2735df80b685dc813a3401c8feb7ec8acba3",
   "backend_scope": "HTTP/browser, requested-association acquisition and query caches, synthetic provenance, final F summaries and discovery wording corrected; estimator calculations unchanged.",
-  "packaging_revision": "v0.1.14-r1",
-  "guide_correction": "Current reproduction-guide heading, test count and correction scope synchronized; scientific code unchanged from v0.1.14."
+  "packaging_revision": "v0.1.14-r2",
+  "guide_correction": "Current reproduction-guide heading, test count and correction scope synchronized; scientific code unchanged from v0.1.14.",
+  "dependency_lock_correction": "Restore ts-interface-checker 0.1.13 with its existing integrity and use official npm tarball URLs. Runtime application, tests, frontend source and scientific outputs are unchanged from v0.1.14-r1."
 }

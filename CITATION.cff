@@ -1,12 +1,12 @@
 cff-version: 1.2.0
 title: "Causal-MCP exposes composable and auditable Mendelian randomization tools through the Model Context Protocol"
-version: "0.1.16"
+version: "0.1.17"
 date-released: 2026-11-28
 license: MIT
 message: "Please cite the software release and the relevant data sources."
 type: software
 repository-code: https://github.com/rainlove1101/causal-mcp
-url: https://github.com/rainlove1101/causal-mcp/releases/tag/v0.1.16
+url: https://github.com/rainlove1101/causal-mcp/releases/tag/v0.1.17
 authors:
   - family-names: PANG
     given-names: Yajun

@@ -154,7 +154,11 @@ def build_claims(mr_result: Dict[str, Any]) -> List[Claim]:
     sig = valid_p and pval < 0.05
     claims: List[Claim] = []
     valid_effects = list({r.get("method"):r["beta"] for r in mr_result.get("results", [])
-                     if isinstance(r.get("beta"), (int, float)) and math.isfinite(r["beta"])}.values())
+                     if all(isinstance(r.get(k), (int, float)) and math.isfinite(r[k])
+                            for k in ["beta", "se", "pval", "ci_lower", "ci_upper"])
+                     and r["se"] > 0 and 0 <= r["pval"] <= 1
+                     and r["ci_lower"] < r["ci_upper"]
+                     and r["ci_lower"] <= r["beta"] <= r["ci_upper"]}.values())
     consistency = (all(x > 0 for x in valid_effects) or all(x < 0 for x in valid_effects)) if len(valid_effects) >= 2 else None
 
     # 1. Primary effect claim (causal language gated by confidence + significance)

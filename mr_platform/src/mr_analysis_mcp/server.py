@@ -1668,7 +1668,7 @@ async def list_tools() -> List[Tool]:
             "type": "object", "properties": {
                 "exposure_gwas_id": {"type": "string"},
                 "outcome_gwas_id": {"type": "string"},
-                "methods": {"type": "array", "items": {"type": "string"}, "description": "Methods: ivw, mr_egger, weighted_median, weighted_mode"},
+                "methods": {"type": "array", "items": {"type": "string"}, "description": "Methods: ivw, mr_egger, weighted_median, weighted_mode, simple_median; maximum_likelihood/ml are unavailable pending validation"},
                 "n_bootstrap": {"type": "integer", "default": 1000},
                 "outcome_is_binary": {"type": "boolean", "default": False},
                 "session_id": {"type": "string"},

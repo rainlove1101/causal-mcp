@@ -19,7 +19,7 @@ for i in range(128):
  mr=run_mr_analysis(MRInput(bx,sx,by,sy,[f'fixture_{i}_{j}' for j in range(n)]),methods=['ivw','mr_egger','weighted_median'],n_bootstrap=1000,seed=20261124+i)
  p=mr.primary_result
  result=dict(primary_method=p.method,primary_beta=p.beta,primary_se=p.se,primary_pval=p.pval,primary_ci=[p.ci_lower,p.ci_upper],
-   results=[dict(method=z.method,beta=z.beta,se=z.se,pval=z.pval) for z in mr.results],diagnostics=mr.diagnostics,heterogeneity=mr.heterogeneity,pleiotropy=mr.pleiotropy)
+   results=[dict(method=z.method,beta=z.beta,se=z.se,pval=z.pval,ci_lower=z.ci_lower,ci_upper=z.ci_upper) for z in mr.results],diagnostics=mr.diagnostics,heterogeneity=mr.heterogeneity,pleiotropy=mr.pleiotropy)
  result=safe(result) # Match the server's strict JSON null representation.
  result['analysis_evidence']={'context':{'data_provenance':{'fixture':{'provenance':{'data_mode':'synthetic-demo','source_url':'urn:causal-mcp:computed-reporting-fixture'}}}}}
  obj=interpret(result);claims={x['claim_id']:x for x in obj['claims']}

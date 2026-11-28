@@ -2,7 +2,7 @@
 # Mendelian Randomization computational methods
 
 import numpy as np
-from scipy import stats, optimize
+from scipy import stats
 from typing import Optional, Dict, List
 from dataclasses import dataclass, field
 import logging
@@ -278,8 +278,11 @@ def mr_egger(data: MRInput) -> MRResult:
     intercept_pval = egger_p(intercept, intercept_se)
     critical = max(stats.norm.ppf(.975), stats.t.ppf(.975,n_snp-2)*rse) if rse < 1 else stats.t.ppf(.975,n_snp-2)
 
-    # I²_GX: use original (unflipped) bx_se; bx is now |bx_original|
-    q_exposure = np.sum((bx - np.mean(bx)) ** 2 / (bx_se ** 2))
+    # I²_GX on the 0--100 percent scale, with positive exposure coding and
+    # an inverse-exposure-variance centre (Bowden et al., 2016).
+    gx_weights = 1.0 / (bx_se ** 2)
+    gx_center = np.average(bx, weights=gx_weights)
+    q_exposure = np.sum(gx_weights * (bx - gx_center) ** 2)
     i2_gx = max(0, (q_exposure - (n_snp - 1)) / q_exposure * 100) if q_exposure > 0 else 0
 
     return MRResult(
@@ -295,6 +298,8 @@ def mr_egger(data: MRInput) -> MRResult:
             "intercept_se": float(intercept_se),
             "intercept_pval": float(intercept_pval),
             "i2_gx": float(i2_gx),
+            "i2_gx_unit": "percent",
+            "i2_gx_definition": "positive exposure coding; inverse-exposure-variance weighted Q",
             "residual_standard_error": float(rse),
             "inference": "t distribution with fixed-normal underdispersion lower bound",
         },
@@ -346,6 +351,27 @@ def weighted_median(data: MRInput, n_bootstrap: int = 1000, seed: Optional[int] 
                        "weights": "first-order", "interpolation": "centred-cumulative", "seed": seed})
 
 
+def _check_bootstrap_count(n_bootstrap):
+    if isinstance(n_bootstrap, (bool, np.bool_)) or not isinstance(n_bootstrap, (int, np.integer)) or n_bootstrap < 2:
+        raise ValueError("At least two integer bootstrap draws are required")
+
+
+def _bootstrap_se(estimates, beta):
+    se = float(np.std(estimates, ddof=1))
+    # Reject collapsed or floating-point-only variability. Resampling identical
+    # ratios cannot quantify association uncertainty and is not a valid zero SE.
+    if not np.isfinite(se) or se <= 16 * np.finfo(float).eps * max(1.0, abs(beta)):
+        raise ValueError("Bootstrap uncertainty unavailable: degenerate or nonfinite standard error")
+    return se
+
+
+def _valid_inference(result):
+    return (all(np.isfinite(v) for v in [result.beta, result.se, result.pval, result.ci_lower, result.ci_upper])
+            and result.se > 0 and 0 <= result.pval <= 1
+            and result.ci_lower < result.ci_upper
+            and result.ci_lower <= result.beta <= result.ci_upper)
+
+
 def weighted_mode(data: MRInput, n_bootstrap: int = 1000, seed: Optional[int] = None) -> MRResult:
     """Weighted mode-based estimator.
 
@@ -354,6 +380,7 @@ def weighted_mode(data: MRInput, n_bootstrap: int = 1000, seed: Optional[int] = 
 
     Reference: Hartwig et al. (2017) IJE
     """
+    _check_bootstrap_count(n_bootstrap)
     bx = data.beta_exposure
     by = data.beta_outcome
     by_se = data.se_outcome
@@ -400,8 +427,8 @@ def weighted_mode(data: MRInput, n_bootstrap: int = 1000, seed: Optional[int] = 
             dens_boot[i] = np.sum(w_boot * np.exp(-0.5 * z ** 2))
         boot_estimates.append(wr[np.argmax(dens_boot)])
 
-    se = float(np.std(boot_estimates))
-    z = beta / se if se > 0 else 0.0
+    se = _bootstrap_se(boot_estimates, beta)
+    z = beta / se
     pval = 2 * stats.norm.sf(abs(z))
 
     return MRResult(
@@ -425,6 +452,7 @@ def simple_median(data: MRInput, n_bootstrap: int = 1000, seed: Optional[int] = 
 
     Reference: Bowden et al. (2016) IJE (companion to weighted median)
     """
+    _check_bootstrap_count(n_bootstrap)
     bx = data.beta_exposure
     by = data.beta_outcome
     n_snp = len(bx)
@@ -445,8 +473,8 @@ def simple_median(data: MRInput, n_bootstrap: int = 1000, seed: Optional[int] = 
         float(np.median(data.beta_outcome[idx] / data.beta_exposure[idx]))
         for idx in (rng.choice(n_snp, size=n_snp, replace=True) for _ in range(n_bootstrap))
     ]
-    se = float(np.std(boot, ddof=1))
-    z = beta / se if se > 0 else 0.0
+    se = _bootstrap_se(boot, beta)
+    z = beta / se
     pval = float(2 * stats.norm.sf(abs(z)))
 
     return MRResult(
@@ -462,63 +490,15 @@ def simple_median(data: MRInput, n_bootstrap: int = 1000, seed: Optional[int] = 
 
 
 def maximum_likelihood(data: MRInput) -> MRResult:
-    """Maximum likelihood MR estimator (profile likelihood).
+    """Unavailable pending independently validated profile-likelihood inference.
 
-    Minimises the negative profile log-likelihood obtained by profiling
-    out the true exposure effects α_j:
-
-        ℓ(β) = Σ_j -(β̂_y_j - β·β̂_x_j)² / [2(σ_y_j² + β²·σ_x_j²)]
-               - ½ Σ_j log(σ_y_j² + β²·σ_x_j²)
-
-    This accounts for measurement error in the exposure association
-    estimates (SIMEX-style).  Standard error from the inverse of the
-    observed Hessian at the MLE.
-
-    Reference: Burgess et al. (2013) Genetic Epidemiology
+    The previous objective included an extra log-variance term and was not
+    the stated nuisance-profile likelihood. The legacy aliases are retained
+    only to return an explicit unavailable-method error, never an estimate.
     """
-    bx = data.beta_exposure
-    bx_se = data.se_exposure
-    by = data.beta_outcome
-    by_se = data.se_outcome
-    n_snp = len(bx)
-
-    if n_snp == 0:
-        raise ValueError("No instruments provided")
-
-    var_y = by_se ** 2
-    var_x = bx_se ** 2
-
-    def neg_loglik(b: np.ndarray) -> float:
-        beta_val = b[0]
-        denom = var_y + beta_val ** 2 * var_x
-        denom = np.maximum(denom, 1e-300)
-        resid = by - beta_val * bx
-        return float(0.5 * np.sum(resid ** 2 / denom + np.log(denom)))
-
-    # Start from IVW estimate as initial guess
-    weights_init = bx ** 2 / var_y
-    beta0 = float(np.sum(weights_init * (by / bx)) / np.sum(weights_init))
-
-    opt = optimize.minimize(neg_loglik, x0=[beta0], method="Brent"
-                            if n_snp == 1 else "L-BFGS-B")
-    beta = float(opt.x[0])
-
-    # SE from numerical Hessian (observed information, central difference)
-    hess_val = (neg_loglik([beta + 1e-5]) - 2 * neg_loglik([beta]) + neg_loglik([beta - 1e-5])) / (1e-5 ** 2)
-    se = float(1.0 / np.sqrt(max(hess_val, 1e-300)))
-
-    z = beta / se if se > 0 else 0.0
-    pval = float(2 * stats.norm.sf(abs(z)))
-
-    return MRResult(
-        method="Maximum Likelihood",
-        beta=beta,
-        se=se,
-        pval=pval,
-        ci_lower=float(beta - stats.norm.ppf(.975) * se),
-        ci_upper=float(beta + stats.norm.ppf(.975) * se),
-        n_snp=n_snp,
-        per_snp_stats={"converged": bool(opt.success), "n_iter": int(opt.nit)},
+    raise NotImplementedError(
+        "Maximum likelihood is unavailable: the previous objective did not "
+        "match the stated profile model; beta, SE and interval validation is pending"
     )
 
 
@@ -605,7 +585,8 @@ def run_mr_analysis(
     # A single instrument only supports the Wald ratio; the regression- and
     # bootstrap-based methods are undefined with one SNP.
     if single_instrument:
-        methods = ["wald_ratio"]
+        unavailable = [m for m in methods if m.lower().strip() in ("maximum_likelihood", "ml")]
+        methods = (["wald_ratio"] if len(unavailable) < len(methods) else []) + unavailable
 
     results: List[MRResult] = []
     method_errors = []
@@ -636,6 +617,9 @@ def run_mr_analysis(
                 logger.warning(f"Unknown method: {method}")
                 continue
 
+            if not _valid_inference(r):
+                raise ValueError("Method inference unavailable: finite beta, positive SE, P and ordered interval required")
+
             # Calculate OR for binary outcomes
             if outcome_is_binary and not np.isnan(r.beta):
                 # For logistic regression outcomes, exp(beta) ≈ OR
@@ -653,8 +637,7 @@ def run_mr_analysis(
                 n_snp=len(data.beta_exposure),
             ))
 
-    valid_results = [r for r in results if np.isfinite(r.beta) and np.isfinite(r.se)
-                     and r.se > 0 and np.isfinite(r.pval) and 0 <= r.pval <= 1]
+    valid_results = [r for r in results if _valid_inference(r)]
     if not valid_results:
         raise ValueError("No valid MR estimate: " + str(method_errors))
 
@@ -709,7 +692,7 @@ def run_mr_analysis(
         }
 
     # Unknown agreement is distinct from agreement between >=2 estimators.
-    valid_distinct = {r.method:r for r in results if np.isfinite(r.beta) and np.isfinite(r.pval)}
+    valid_distinct = {r.method:r for r in results if _valid_inference(r)}
     consistent = None
     if len(valid_distinct) >= 2:
         consistent = len({np.sign(r.beta) for r in valid_distinct.values()}) == 1
@@ -730,7 +713,8 @@ def run_mr_analysis(
             "weak_instruments_present": weak_ivs,
             "mean_f_statistic": float(np.mean(f_stats)),
             "min_f_statistic": float(np.min(f_stats)) if n_snp_used > 0 else None,
-            "methods_run": [r.method for r in results],
+            "methods_run": [r.method for r in results if _valid_inference(r)],
+            "methods_unavailable": [e["method"] for e in method_errors],
             "methods_requested": requested_methods,
             "method_errors": method_errors,
             "model_selection": "IVW fixed switches to MRE if I2 > 50%; actual method returned",

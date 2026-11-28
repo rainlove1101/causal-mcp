@@ -1,0 +1,14 @@
+[
+  {
+    "scale": 0.001,
+    "max_absolute_difference": 3.3306690738754696e-16
+  },
+  {
+    "scale": 0.1,
+    "max_absolute_difference": 3.3719249614705404e-11
+  },
+  {
+    "scale": 0.0,
+    "max_absolute_difference": 3.3306690738754696e-16
+  }
+]

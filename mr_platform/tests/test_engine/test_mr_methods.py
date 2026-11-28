@@ -301,29 +301,19 @@ class TestSimpleMedian:
 
 
 class TestMaximumLikelihood:
-    """Tests for the ML estimator (WP-5)."""
+    """Legacy likelihood aliases must fail explicitly until validation exists."""
 
-    def test_returns_valid_estimate(self, valid_mr_input):
-        result = maximum_likelihood(valid_mr_input)
-        assert result.method == "Maximum Likelihood"
-        assert not np.isnan(result.beta)
-        assert result.se > 0
-        assert 0 <= result.pval <= 1
+    def test_direct_method_is_unavailable(self, valid_mr_input):
+        with pytest.raises(NotImplementedError, match="unavailable"):
+            maximum_likelihood(valid_mr_input)
 
-    def test_close_to_ivw_on_valid_data(self, valid_mr_input):
-        ml = maximum_likelihood(valid_mr_input)
-        ivw = ivw_fixed_effect(valid_mr_input)
-        assert abs(ml.beta - ivw.beta) < 0.05
+    @pytest.mark.parametrize("method", ["maximum_likelihood", "ml"])
+    def test_only_unavailable_method_cannot_succeed(self, valid_mr_input, method):
+        with pytest.raises(ValueError, match="No valid MR estimate"):
+            run_mr_analysis(valid_mr_input, methods=[method])
 
-    def test_no_instruments_raises(self):
-        empty = MRInput(
-            beta_exposure=np.array([]), se_exposure=np.array([]),
-            beta_outcome=np.array([]), se_outcome=np.array([]),
-            snp_ids=[],
-        )
-        with pytest.raises(ValueError):
-            maximum_likelihood(empty)
-
-    def test_dispatch_via_run_mr_analysis(self, valid_mr_input):
-        result = run_mr_analysis(valid_mr_input, methods=["maximum_likelihood"])
-        assert any(r.method == "Maximum Likelihood" for r in result.results)
+    def test_mixed_request_preserves_valid_method(self, valid_mr_input):
+        result = run_mr_analysis(valid_mr_input, methods=["ivw", "maximum_likelihood"])
+        assert result.primary_result is not None
+        assert result.diagnostics["methods_unavailable"] == ["maximum_likelihood"]
+        assert result.diagnostics["consistent_across_methods"] is None

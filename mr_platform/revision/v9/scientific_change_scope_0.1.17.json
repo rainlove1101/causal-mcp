@@ -1,0 +1,13 @@
+{
+  "current_version": "0.1.17",
+  "baseline_version": "0.1.16",
+  "unchanged_selected_functions": {
+    "ivw_fixed_effect": "f79de7fd79063630b901afa1379f13feffee0b5a6fde676ce39dfecb2da3e748",
+    "ivw_multiplicative_random_effects": "7d1692542df6710f7d15fdf56008824a08250dc867a8aecc3de1ddba1cc63f85",
+    "wald_ratio": "b8172bf31f5a272379009d20e9a1e943ef2e0674a576e43ad0839c1c1105c3f4",
+    "weighted_median": "134b893c3ad616b673a9830ccdeb129b517b6d328a99f85c9bcf621e4f501d22",
+    "_weighted_quantile_median": "be4d9e8ce086cc2a6e9795a39069590bbebbdf72dc2d79419f06ac069f3cd9a6"
+  },
+  "changed": "Egger I2_GX only; bootstrap availability, likelihood withdrawal and result/consistency guards",
+  "whole_mr_module_unchanged": false
+}

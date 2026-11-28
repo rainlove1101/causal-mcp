@@ -31,7 +31,7 @@ def test_single_snp_report_has_no_negative_pleiotropy_or_agreement_claim():
 
 def test_report_uses_actual_method_directions():
     result = example()
-    result['results'] = [{'method':'ivw','beta':.3},{'method':'egger','beta':-.1}]
+    result['results'] = [{'method':'ivw','beta':.3,'se':.1,'pval':.01,'ci_lower':.1,'ci_upper':.5},{'method':'egger','beta':-.1,'se':.1,'pval':.3,'ci_lower':-.3,'ci_upper':.1}]
     result['diagnostics'].update(n_snp=10,consistent_across_methods=True)
     result['pleiotropy']['egger_intercept_pval'] = .9
     result['heterogeneity']['Q_pval'] = .8

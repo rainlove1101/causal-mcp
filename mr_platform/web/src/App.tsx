@@ -61,8 +61,8 @@ export default function App() {
           {currentStep === 'report' && <ReportPanel />}
           {currentStep === 'help' && <HelpPanel />}
           <div className="mx-6 mt-6 px-4 text-xs text-slate-500">
-            <span>Causal-MCP 0.1.16 · </span>
-            <a href="https://github.com/rainlove1101/causal-mcp/tree/v0.1.16" target="_blank" rel="noopener noreferrer" className="underline">Source and reproducibility materials</a>
+            <span>Causal-MCP 0.1.17 · </span>
+            <a href="https://github.com/rainlove1101/causal-mcp/tree/v0.1.17" target="_blank" rel="noopener noreferrer" className="underline">Source and reproducibility materials</a>
             <p className="mt-1">This browser interface uses an HTTP analysis adapter. The MCP tool server is available separately over stdio.</p>
           </div>
           <footer className="mx-6 mt-8 border-t border-slate-200 px-4 py-5 text-center text-xs text-slate-500 flex flex-wrap justify-center gap-x-6 gap-y-2">

@@ -1,4 +1,4 @@
-# Causal-MCP 0.1.16
+# Causal-MCP 0.1.17
 
 Causal-MCP exposes 24 MR/QTL tools through the Model Context Protocol over stdio. The optional browser interface exposes a smaller subset through a separate HTTP adapter.
 
@@ -12,9 +12,9 @@ python -m pytest tests -q
 python benchmark/scripts/validate_mcp_protocol.py revision/v9/offline_run
 ```
 
-Current local validation: 397 regression tests; 15 synthetic stdio calls with 9 checks; 128 computed reporting cases with 7 invariants. These are software checks, not live-agent or biological validation. Frozen numerical comparisons, simulations and molecular results retain their recorded earlier versions; estimator, harmonization and colocalization functions are unchanged. Final retained-instrument F summaries are corrected; this does not change the retained variant sets in the frozen runs. See [the reproduction guide](revision/v5/REPRODUCING.md).
+Current local validation: 424 regression tests; 15 synthetic stdio calls with 9 checks; 128 computed reporting cases with 7 invariants. These are software checks, not live-agent or biological validation. Frozen numerical comparisons, simulations and molecular results retain their recorded earlier versions; selected IVW and weighted-median functions, harmonization and colocalization are unchanged; corrected Egger diagnostics and availability checks are separately validated. Final retained-instrument F summaries are corrected; this does not change the retained variant sets in the frozen runs. See [the reproduction guide](revision/v5/REPRODUCING.md).
 
-Requested cis windows now require an explicit gene chromosome, positive TSS and valid per-variant chromosomes/positions. The loader applies a same-chromosome inclusive window, records the actual bounds and before/after counts, and fails without replacing valid state when the request is unsatisfied. Unrequested filtering is explicitly marked unapplied. The browser normalizes the saved analysis ID from the real MR audit response, requires that ID for reports, clears stale report state and prevents an earlier request from replacing a newer target. A two-analysis HTTP/TypeScript regression preserves report A after a different B becomes latest. Fifteen new cis-boundary regressions and sixteen TypeScript checks cover these behaviors. Version 0.1.15 formal acquisition and query-cache corrections remain in place. Release identifiers, test counts and historical attachment roles are synchronized.
+Inference now requires finite effects, positive standard errors, valid P values and ordered confidence intervals. Degenerate or numerically collapsed simple-median and weighted-mode bootstraps return unavailable errors and cannot contribute to method agreement; fewer than two valid methods leaves agreement unassessable. Requests with no valid estimate fail without saving a successful analysis. The maximum_likelihood/ml options are withdrawn pending independently validated profile-likelihood inference: the former objective included a term inconsistent with the stated model. MR-Egger I2_GX now uses positive exposure coding and inverse-exposure-variance centering, reported on the percent scale. Twenty-seven additional boundary regressions cover direct, formal-tool and saved-report paths. A new 64-comparison R rerun confirms the selected estimator effects and native intervals; eight base-R I2_GX cases check unequal/equal SE, order and allele recoding. Earlier acquisition, chromosome-aware cis-window and explicit report-ID corrections remain in place. Frozen scientific results retain their recorded versions.
 
 Synthetic-source classification is shared across retrieval, local import and reporting, including simulation declarations and explicit synthetic accessions/URNs. Synthetic imports require explicit permission. File location is recorded separately from input origin; unknown origin stays unknown. Final F summaries describe retained instruments, with separate pre-filter fields.
 
@@ -32,7 +32,7 @@ With Node.js 24, from `mr_platform`, run `node --experimental-strip-types revisi
 
 ## Evidence, figures and access
 
-[Current fixed release](https://github.com/rainlove1101/causal-mcp/releases/tag/v0.1.16). No DOI is assigned to this release. File manifests cover tracked release files and exclude the manifests themselves. Version 0.1.12-r1 remains a frozen scientific/release baseline; older snapshots remain in Git history.
+[Current fixed release](https://github.com/rainlove1101/causal-mcp/releases/tag/v0.1.17). No DOI is assigned to this release. File manifests cover tracked release files and exclude the manifests themselves. Version 0.1.12-r1 remains a frozen scientific/release baseline; older snapshots remain in Git history.
 
 The package includes source, tests, synthetic fixtures, frozen reference outputs, aggregate molecular context and reporting checks. Controlled original UKB-PPP associations, individual-level LD working files, credentials, full restricted-input transcripts, unpublished papers and private reviewer correspondence are excluded. Full molecular replay requires authorized original inputs. PCSK9 is a selected positive control, and primary IL6R is nonsignificant and pruning-sensitive. No new-target, prescribing, live-LLM or independent-human validation is claimed.
 

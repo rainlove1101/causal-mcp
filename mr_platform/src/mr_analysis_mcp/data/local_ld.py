@@ -4,6 +4,7 @@ import hashlib
 import json
 import numpy as np
 import pandas as pd
+from .chromosomes import normalize_autosome
 
 
 class LocalLDClumper:
@@ -18,7 +19,7 @@ class LocalLDClumper:
         path = Path(path)
         with np.load(path, allow_pickle=False) as z:
             self.ids = z['variant_ids'].astype(str)
-            self.chrom = z['chromosomes'].astype(str)
+            self.chrom = np.asarray([str(normalize_autosome(c)) for c in z['chromosomes']])
             self.pos = z['positions'].astype(int)
             self.ea, self.oa = z['effect_alleles'].astype(str), z['other_alleles'].astype(str)
             self.r2 = np.asarray(z['r2'], dtype=float)
@@ -51,7 +52,7 @@ class LocalLDClumper:
             if rid not in self.lookup:
                 continue
             i = self.lookup[rid]
-            if (str(row.chr) != self.chrom[i] or int(row.pos) != self.pos[i]
+            if (str(normalize_autosome(row.chr)) != self.chrom[i] or int(row.pos) != self.pos[i]
                     or {str(row.ea),str(row.oa)} != {self.ea[i],self.oa[i]}):
                 raise ValueError(f'LD reference variant identity mismatch: {rid}')
             self.valid.add(rid)

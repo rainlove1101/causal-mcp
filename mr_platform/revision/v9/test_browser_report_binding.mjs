@@ -35,11 +35,12 @@ await api.verifyArtifact(report.download);
 const before=calls.length;
 await assert.rejects(api.generateReport(sid),/Select a saved analysis/);
 assert.equal(calls.length,before);
-const result={software_version:'0.1.18',session_id:sid,all_passed:true,
+const result={software_version:'0.1.19',session_id:sid,all_passed:true,
   response_a:{analysis_id:a.analysis_id,beta:a.primary_beta,n_snps:a.diagnostics.n_snp},
   response_b:{analysis_id:b.analysis_id,beta:b.primary_beta,n_snps:b.diagnostics.n_snp},
   report_analysis_id:report.analysis_id,request_analysis_id:request.arguments.analysis_id,
   artifact_sha256:report.download.sha256,explicit_target_preserved_after_later_analysis:true,
   missing_target_rejected_before_http:true,scope:'Actual backend responses + actual TypeScript client and HTTP handler; synthetic fixture, no live OpenGWAS or biological validation'};
-writeFileSync(new URL('./browser_analysis_binding_0.1.18.json',import.meta.url),JSON.stringify(result,null,2));
+writeFileSync(new URL('./browser_analysis_binding_0.1.19.json',import.meta.url),JSON.stringify(result,null,2));
 console.log(JSON.stringify(result,null,2));
+

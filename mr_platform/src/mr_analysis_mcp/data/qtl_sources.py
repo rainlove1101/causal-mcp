@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Optional
 from copy import deepcopy
 import json
+from numbers import Real
 
 import pandas as pd
 
@@ -35,12 +36,30 @@ _SOURCE_QTL_TYPE = {
     "godmc": "mqtl",
 }
 
-_SAMPLE_SIZES = {
-    "decode": 35559,
-    "ukb-ppp": 54219,
-    "ukb_ppp": 54219,
-    "eqtlgen": 31684,
-}
+def _scientific_declarations(metadata):
+    """Normalize equivalent source names and validate feature-level declarations."""
+    metadata = deepcopy(metadata)
+    if not isinstance(metadata, dict):
+        raise ValueError('Source metadata must be an object')
+    if 'provenance' in metadata:
+        metadata['provenance'] = _scientific_declarations(metadata['provenance'])
+    for key in ['source', 'source_family']:
+        if metadata.get(key) is not None:
+            if not isinstance(metadata[key], str) or not metadata[key].strip():
+                raise ValueError(f'Declared {key} must be a nonempty string')
+            metadata[key] = str(metadata[key]).strip().lower().replace('_', '-')
+    if metadata.get('source_family') is not None:
+        family = metadata.pop('source_family')
+        if metadata.get('source') is not None and metadata['source'] != family:
+            raise ValueError('Conflicting source metadata field: source/source_family')
+        metadata['source'] = family
+    if metadata.get('sample_size') is not None:
+        n = metadata['sample_size']
+        if isinstance(n, bool) or not isinstance(n, Real) or not float(n).is_integer() or n < 3:
+            raise ValueError('Declared sample_size must be an integer >= 3')
+        metadata['sample_size'] = int(n)
+    # Missing values are unknown, not a contradictory scientific declaration.
+    return {k:v for k,v in metadata.items() if v is not None}
 
 
 def _read_table(path: Path) -> pd.DataFrame:
@@ -80,7 +99,7 @@ def load_qtl(
     if not directory.is_dir():
         raise FileNotFoundError(f"QTL directory not found: {directory}")
 
-    src_key = source.lower()
+    src_key = source.strip().lower().replace('_', '-')
     qtl_type = qtl_type or _SOURCE_QTL_TYPE.get(src_key)
     if qtl_type is None:
         raise ValueError(f"Unknown source {source!r}; pass qtl_type explicitly")
@@ -93,12 +112,16 @@ def load_qtl(
         )
 
     df = _read_table(path)
+    df.attrs = _scientific_declarations(df.attrs)
     # Origin declarations must survive this entry point just as they do the
     # general importer. File location/source-adapter names are not origins.
     for sidecar in dict.fromkeys([path.with_name(path.name + '.metadata.json'), path.with_suffix('.metadata.json')]):
         if sidecar.is_file():
-            df = with_source_metadata(df, json.loads(sidecar.read_text(encoding='utf8')))
-    df = with_source_metadata(df, provenance)
+            df = with_source_metadata(df, _scientific_declarations(json.loads(sidecar.read_text(encoding='utf8'))))
+    df = with_source_metadata(df, _scientific_declarations(provenance or {}))
+    declarations = _scientific_declarations({'source':src_key,'qtl_type':qtl_type,
+                                             'sample_size':sample_size,'tissue':tissue,'feature_id':feature_id})
+    df = with_source_metadata(df, declarations)
     if data_mode is not None:
         df = with_source_metadata(df, {'data_mode': data_mode})
     mode = declared_data_mode(df)
@@ -106,9 +129,9 @@ def load_qtl(
         raise ValueError('Declared synthetic/demo/simulation QTL inputs require allow_demo=true')
     df.attrs['provenance']['data_mode'] = mode
     qtl = qtl_from_dataframe(
-        df, feature_id=feature_id, qtl_type=qtl_type, source=source,
-        sample_size=sample_size or _SAMPLE_SIZES.get(src_key),
-        tissue=tissue, column_map=column_map,
+        df, feature_id=feature_id, qtl_type=qtl_type, source=df.attrs['provenance']['source'],
+        sample_size=df.attrs['provenance'].get('sample_size'),
+        tissue=df.attrs['provenance'].get('tissue'), column_map=column_map,
     )
     qtl.metadata['provenance'] = deepcopy(df.attrs['provenance'])
     if cis_window_kb is not None:

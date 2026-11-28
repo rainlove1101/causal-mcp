@@ -3,6 +3,7 @@
 import logging
 from typing import List, Optional, Dict, Any, Callable
 import pandas as pd
+from mr_analysis_mcp.data.chromosomes import normalize_autosome
 
 logger = logging.getLogger(__name__)
 
@@ -62,6 +63,8 @@ def select_instruments(
         Dictionary with selected instruments and diagnostic information.
     """
     exp = exposure_gwas.copy()
+    if chr_col in exp:
+        exp[chr_col] = exp[chr_col].map(lambda c: normalize_autosome(c) if not pd.isna(c) else None)
     original_n = len(exp)
     if clumping not in {"auto", "opengwas", "local_reference", "distance"}:
         raise ValueError("Unknown clumping mode")

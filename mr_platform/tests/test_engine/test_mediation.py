@@ -86,7 +86,7 @@ class TestQTLSources:
         q = load_qtl(tmp_path, "PCSK9", source="deCODE")
         assert q.qtl_type == "pqtl"
         assert q.n_variants == 3
-        assert q.sample_size == 35559
+        assert q.sample_size is None  # Resource totals cannot establish this feature's N.
 
     def test_missing_file_raises(self, tmp_path):
         with pytest.raises(FileNotFoundError):

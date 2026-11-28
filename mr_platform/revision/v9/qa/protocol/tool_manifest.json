@@ -1083,7 +1083,7 @@
             "string",
             "integer"
           ],
-          "description": "Explicit target chromosome for a requested cis window, e.g. 1 or chr1"
+          "description": "Explicit target autosome 1-22, e.g. 1 or chr1; X/Y/MT are unsupported"
         },
         "data_mode": {
           "type": "string",

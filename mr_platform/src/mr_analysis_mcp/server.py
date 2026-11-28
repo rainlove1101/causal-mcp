@@ -1321,6 +1321,13 @@ async def handle_run_colocalization(arguments: Dict) -> List[TextContent]:
         return [TextContent(type="text", text=json.dumps(
             {"error": "GWAS data not loaded. Call fetch_gwas for both traits first."}))]
 
+    from mr_analysis_mcp.data.chromosomes import normalize_autosome
+    def normalized_coordinates(frame):
+        frame = frame.copy()
+        if 'chr' in frame:
+            frame['chr'] = frame['chr'].map(normalize_autosome)
+        return frame
+    d1, d2 = normalized_coordinates(d1), normalized_coordinates(d2)
     region = arguments.get("region")
     if region:
         for key in ("chromosome", "start", "end"):
@@ -1332,7 +1339,7 @@ async def handle_run_colocalization(arguments: Dict) -> List[TextContent]:
             pos = "pos" if "pos" in frame else "position"
             if "chr" not in frame or pos not in frame:
                 raise ValueError("Region filtering requires chromosome and position columns")
-            return frame[(frame["chr"].astype(str) == str(region["chromosome"])) &
+            return frame[(frame["chr"] == normalize_autosome(region["chromosome"])) &
                          frame[pos].between(region["start"],region["end"])].copy()
         d1,d2 = subset_region(d1),subset_region(d2)
     chromosomes = set()
@@ -1510,15 +1517,17 @@ async def handle_fetch_qtl(arguments: Dict) -> List[TextContent]:
     qtl_frame = qtl.to_dataframe()
     from mr_analysis_mcp.data.qtl_sources import _find_feature_file
     source_path = _find_feature_file(Path(directory), feature)
-    qtl_frame.attrs["sample_size"] = qtl.sample_size
+    if qtl.sample_size is not None:
+        qtl_frame.attrs["sample_size"] = qtl.sample_size
     from mr_analysis_mcp.data.source_metadata import with_source_metadata
     qtl_frame.attrs["provenance"] = deepcopy(qtl.metadata.get("provenance", {}))
     scientific = {k:arguments[k] for k in ["genome_build", "effect_scale"] if arguments.get(k) is not None}
     qtl_frame = with_source_metadata(qtl_frame, scientific)
-    qtl_frame.attrs["provenance"].update({"source":source,"feature_id":feature,"path":str(source_path),
+    qtl_frame = with_source_metadata(qtl_frame, {"feature_id":feature,"path":str(source_path),
         "sha256":hashlib.sha256(source_path.read_bytes()).hexdigest()})
     qtl_frame.attrs["provenance"].update({k:v for k,v in qtl.metadata.items() if k!="provenance"})
-    qtl_frame.attrs["retrieval"] = {"kind":"local-qtl-association-file","identity_certified":False}
+    qtl_frame.attrs["retrieval"] = {"kind":"local-qtl-association-file","adapter":source,"identity_certified":False}
+    qtl.metadata['provenance'] = deepcopy(qtl_frame.attrs['provenance'])
     loaded_qtl[feature] = qtl
     loaded_gwas[f"qtl:{feature}"] = qtl_frame
     return [TextContent(type="text", text=json.dumps({
@@ -1792,7 +1801,7 @@ async def list_tools() -> List[Tool]:
                 "tissue": {"type": "string"},
                 "cis_window_kb": {"type": "integer", "minimum":0, "description": "Keep only variants on gene_chromosome within this TSS window; requires chromosome/position columns, tss and gene_chromosome"},
                 "tss": {"type": "integer", "minimum":1, "description": "Transcription start site position for cis filtering"},
-                "gene_chromosome": {"type":["string","integer"], "description":"Explicit target chromosome for a requested cis window, e.g. 1 or chr1"},
+                "gene_chromosome": {"type":["string","integer"], "description":"Explicit target autosome 1-22, e.g. 1 or chr1; X/Y/MT are unsupported"},
                 "data_mode": {"type":"string", "description":"Declared input origin; unknown if absent. Synthetic/demo/simulation requires allow_demo=true."},
                 "provenance": {"type":"object", "description":"Source declarations including accession, source_url, data_mode, genome_build and effect_scale; conflicts with sidecars or explicit arguments fail."},
                 "allow_demo": {"type":"boolean", "default":False},

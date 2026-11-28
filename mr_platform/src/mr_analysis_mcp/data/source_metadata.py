@@ -35,7 +35,8 @@ def with_source_metadata(frame, metadata=None):
     provenance = _merge(_merge(provenance, incoming), nested)
     # Some older tables stored these declarations directly in attrs.
     for key in ['data_mode', 'genome_build', 'effect_scale', 'source_accession',
-                'accession', 'source_url', 'frequency_semantics', 'trait_type']:
+                'accession', 'source_url', 'frequency_semantics', 'trait_type',
+                'sample_size', 'source', 'source_family', 'qtl_type', 'tissue', 'feature_id']:
         if key in attrs:
             provenance = _merge(provenance, {key: attrs[key]})
     attrs['provenance'] = provenance

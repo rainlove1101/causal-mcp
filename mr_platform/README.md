@@ -1,4 +1,4 @@
-# Causal-MCP 0.1.18
+# Causal-MCP 0.1.19
 
 Causal-MCP exposes 24 MR/QTL tools through the Model Context Protocol over stdio. The optional browser interface exposes a smaller subset through a separate HTTP adapter.
 
@@ -12,7 +12,9 @@ python -m pytest tests -q
 python benchmark/scripts/validate_mcp_protocol.py revision/v9/offline_run
 ```
 
-Current local validation: 440 regression tests; 15 synthetic stdio calls with 9 checks; 128 computed reporting cases with 7 invariants. These are software checks, not live-agent or biological validation. Frozen numerical comparisons, simulations and molecular results retain their recorded earlier versions; selected IVW and weighted-median functions, harmonization and colocalization are unchanged; corrected Egger diagnostics and availability checks are separately validated. Final retained-instrument F summaries are corrected; this does not change the retained variant sets in the frozen runs. See [the reproduction guide](revision/v5/REPRODUCING.md).
+Current local validation: 464 regression tests; 15 synthetic stdio calls with 9 checks; 128 computed reporting cases with 7 invariants. These are software checks, not live-agent or biological validation. Frozen numerical comparisons, simulations and molecular results retain their recorded earlier versions; selected IVW and weighted-median functions, harmonization and colocalization are unchanged; corrected Egger diagnostics and availability checks are separately validated. Final retained-instrument F summaries are corrected; this does not change the retained variant sets in the frozen runs. See [the reproduction guide](revision/v5/REPRODUCING.md).
+
+Version 0.1.19 reconciles explicit, table-attribute and sidecar feature sample sizes and source-family declarations before replacing either QTL or GWAS state. Missing feature N stays unknown; resource-wide N is not substituted. Equivalent source names are normalized, while conflicting declarations fail. Coordinate-based QTL, instrument selection, local LD and regional coloc use normalized autosomes 1-22; X/Y/MT are explicitly unsupported. Previous origin, inference, acquisition and report-binding repairs are retained. Frozen scientific outputs keep their recorded versions; no new biological validation is claimed.
 
 The QTL loader now validates and retains declared source modes and sidecar/provenance declarations, requires explicit permission for known synthetic inputs, preserves unknown origin and saves retrieval location separately. Formal QTL-to-MR/report regressions cover both languages and failure-state preservation. The legacy drug_target_mr entry now provides only general molecular-association MR: caller-supplied gene labels remain unverified, no cis_mr_result is returned, and target priority scores and druggability conclusions are unavailable. Same-chromosome inputs and arbitrary gene names cannot establish gene-specific cis identity. Recommendation text states the weighted-median total-weight condition and I2_GX percent units. Version 0.1.17 inference corrections are retained; frozen scientific outputs keep their original versions.
 
@@ -32,7 +34,7 @@ With Node.js 24, from `mr_platform`, run `node --experimental-strip-types revisi
 
 ## Evidence, figures and access
 
-[Current fixed release](https://github.com/rainlove1101/causal-mcp/releases/tag/v0.1.18). No DOI is assigned to this release. File manifests cover tracked release files and exclude the manifests themselves. Version 0.1.12-r1 remains a frozen scientific/release baseline; older snapshots remain in Git history.
+[Current fixed release](https://github.com/rainlove1101/causal-mcp/releases/tag/v0.1.19). No DOI is assigned to this release. File manifests cover tracked release files and exclude the manifests themselves. Version 0.1.12-r1 remains a frozen scientific/release baseline; older snapshots remain in Git history.
 
 The package includes source, tests, synthetic fixtures, frozen reference outputs, aggregate molecular context and reporting checks. Controlled original UKB-PPP associations, individual-level LD working files, credentials, full restricted-input transcripts, unpublished papers and private reviewer correspondence are excluded. Full molecular replay requires authorized original inputs. PCSK9 is a selected positive control, and primary IL6R is nonsignificant and pruning-sensitive. No new-target, prescribing, live-LLM or independent-human validation is claimed.
 

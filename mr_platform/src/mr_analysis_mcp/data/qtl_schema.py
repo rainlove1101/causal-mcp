@@ -12,6 +12,7 @@ from typing import Optional
 
 import numpy as np
 import pandas as pd
+from .chromosomes import normalize_autosome
 
 # QTL molecular layers
 QTL_TYPES = ("pqtl", "eqtl", "mqtl", "sqtl")
@@ -71,6 +72,8 @@ class QTLAssociation:
                 if not np.isfinite(arr).all() or ((arr < 0) | (arr > 1)).any():
                     raise ValueError(f"QTL {name} must be finite and within [0,1]")
                 setattr(self,name,arr)
+        if self.chr is not None:
+            self.chr = np.asarray([normalize_autosome(c) for c in self.chr], dtype=int)
 
     @property
     def n_variants(self) -> int:
@@ -95,16 +98,8 @@ class QTLAssociation:
                 raise ValueError("cis window requires a positive integer tss and explicit gene_chromosome")
             if self.chr is None or self.pos is None:
                 raise ValueError("cis window requires chromosome and position for every variant")
-            def chromosome(value):
-                label = str(value).strip().upper()
-                if label.startswith('CHR'): label = label[3:]
-                if label.endswith('.0'): label = label[:-2]
-                if label == 'M': label = 'MT'
-                if label not in {str(i) for i in range(1,23)} | {'X','Y','MT'}:
-                    raise ValueError("Invalid chromosome for cis window")
-                return label
-            target = chromosome(gene_chromosome)
-            chromosomes = np.asarray([chromosome(c) for c in self.chr])
+            target = str(normalize_autosome(gene_chromosome))
+            chromosomes = self.chr.astype(str)
             positions = np.asarray(self.pos, dtype=float)
             if not np.isfinite(positions).all() or (positions < 1).any() or (positions != np.floor(positions)).any():
                 raise ValueError("cis window requires finite positive integer variant positions")

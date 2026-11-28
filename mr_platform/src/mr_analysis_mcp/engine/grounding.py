@@ -280,6 +280,21 @@ def build_claims(mr_result: Dict[str, Any]) -> List[Claim]:
                          ["Low PP.H4: cannot exclude distinct causal variants in LD."]),
         ))
 
+    source_context = mr_result.get("analysis_evidence", {}).get("context", {})
+    source_modes = [str(record.get("provenance", {}).get("data_mode", "unknown"))
+                    for record in source_context.get("data_provenance", {}).values()]
+    if any("synthetic" in mode.lower() or "demo" in mode.lower() for mode in source_modes):
+        primary = next((c for c in claims if c.claim_id == "primary_effect"), None)
+        if primary is not None:
+            primary.evidence_fields["input_data_mode"] = "synthetic-demo"
+            prefix = ("No statistically significant synthetic fixture estimate" if primary.evidence_fields.get('primary_pval', 1.0) >= .05
+                      else "Nominally significant synthetic fixture estimate")
+            primary.claim_text = (f"{prefix} ({primary.evidence_fields.get('primary_method')}: "
+                f"beta={primary.evidence_fields.get('primary_beta')}, p={primary.evidence_fields.get('primary_pval')}). "
+                "These simulated inputs provide no biological evidence.")
+            primary.statistical_support = "Computed software fixture; no biological interpretation."
+            primary.confidence_score = 0.0
+            primary.limitations.append("Declared synthetic/demo inputs are software checks only.")
     return claims
 
 

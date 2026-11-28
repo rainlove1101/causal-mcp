@@ -12,6 +12,7 @@ import type {
 
 const MCP_SERVER_URL = '/mcp';  // Proxied by Vite to localhost:8765
 let openGwasJwt = '';
+export function getOpenGwasJwt(): string { return openGwasJwt; }
 
 // Deliberately in-memory only. Reloading the page clears the credential.
 export function setOpenGwasJwt(jwt: string): void {
@@ -38,7 +39,21 @@ export function getMcpRuntimeState(): RuntimeState {
   return { ...runtimeState };
 }
 
+export interface DownloadArtifact { filename: string; content_utf8: string; sha256: string; }
+export async function verifyArtifact(artifact: DownloadArtifact): Promise<void> {
+  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(artifact.content_utf8));
+  const actual = Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2, '0')).join('');
+  if (actual !== artifact.sha256) throw new Error('Downloaded artifact checksum mismatch');
+}
+export async function downloadArtifact(artifact: DownloadArtifact): Promise<void> {
+  await verifyArtifact(artifact);
+  const url = URL.createObjectURL(new Blob([artifact.content_utf8], { type: 'text/plain;charset=utf-8' }));
+  const link = document.createElement('a'); link.href = url; link.download = artifact.filename;
+  document.body.appendChild(link); link.click(); link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 interface McpResponse {
+  artifact?: DownloadArtifact;
   content: Array<{ type: string; text: string }>;
   isError?: boolean;
 }
@@ -77,16 +92,16 @@ async function mcpCall(toolName: string, args: Record<string, unknown>): Promise
     });
 
     if (!resp.ok) {
-      throw new McpToolError(`MCP error: ${resp.status} ${resp.statusText}`);
+      throw new McpToolError(`Analysis service error: ${resp.status} ${resp.statusText}`);
     }
 
     const data: McpResponse = await resp.json();
     if (data.isError) {
-      throw new McpToolError(data.content?.[0]?.text || 'Unknown MCP error');
+      throw new McpToolError(data.content?.[0]?.text || 'Unknown analysis service error');
     }
 
     const text = data.content?.[0]?.text;
-    if (!text) throw new McpToolError('Empty MCP response');
+    if (!text) throw new McpToolError('Empty analysis service response');
 
     const parsed = JSON.parse(text) as unknown;
     if (
@@ -100,7 +115,7 @@ async function mcpCall(toolName: string, args: Record<string, unknown>): Promise
 
     runtimeState.mode = 'real-mcp';
     runtimeState.lastError = null;
-    return parsed;
+    return data.artifact && parsed && typeof parsed === 'object' ? { ...parsed, download: data.artifact } : parsed;
   } catch (err) {
     if (err instanceof McpToolError || !isNetworkFailure(err)) {
       runtimeState.lastError = getErrorMessage(err);
@@ -143,8 +158,8 @@ export async function searchGwas(
   return result.results;
 }
 
-export async function fetchGwas(gwasId: string): Promise<void> {
-  await mcpCall('fetch_gwas', { gwas_id: gwasId, use_api: Boolean(openGwasJwt) });
+export async function fetchGwas(gwasId: string, snpList?: string[]): Promise<{ id: string; data_mode?: string; warnings?: string[] }> {
+  return mcpCall('fetch_gwas', { gwas_id: gwasId, use_api: Boolean(openGwasJwt), ...(snpList ? { snp_list: snpList } : {}) }) as Promise<{ id: string; data_mode?: string; warnings?: string[] }>;
 }
 
 export async function harmoniseData(
@@ -166,6 +181,8 @@ export async function selectInstruments(
     ldR2Threshold?: number;
     fStatThreshold?: number;
     steigerFilter?: boolean;
+    sessionId?: string;
+    clumping?: 'opengwas' | 'distance';
   } = {}
 ): Promise<IVSelectionResult> {
   return mcpCall('select_instruments', {
@@ -175,7 +192,9 @@ export async function selectInstruments(
     ld_clump_kb: options.ldClumpKb || 10000,
     ld_r2_threshold: options.ldR2Threshold || 0.001,
     f_stat_threshold: options.fStatThreshold || 10,
-    steiger_filter: options.steigerFilter ?? true,
+    steiger_filter: options.steigerFilter ?? false,
+    session_id: options.sessionId || '',
+    clumping: options.clumping ?? (openGwasJwt ? 'opengwas' : 'distance'),
   }) as Promise<IVSelectionResult>;
 }
 
@@ -187,6 +206,8 @@ export async function runMr(
     nBootstrap?: number;
     outcomeIsBinary?: boolean;
     sessionId?: string;
+    selectionId?: string;
+    instrumentSnps?: string[];
   } = {}
 ): Promise<MRAnalysisOutput> {
   return mcpCall('run_mr', {
@@ -196,18 +217,24 @@ export async function runMr(
     n_bootstrap: options.nBootstrap || 1000,
     outcome_is_binary: options.outcomeIsBinary || false,
     session_id: options.sessionId || '',
+    selection_id: options.selectionId,
+    instrument_snps: options.instrumentSnps,
   }) as Promise<MRAnalysisOutput>;
 }
 
 export async function sensitivityAnalysis(
   exposureId: string,
   outcomeId: string,
-  sessionId?: string
+  sessionId?: string,
+  selectionId?: string,
+  instrumentSnps?: string[]
 ): Promise<SensitivityResult> {
   return mcpCall('sensitivity_analysis', {
     exposure_gwas_id: exposureId,
     outcome_gwas_id: outcomeId,
     session_id: sessionId || '',
+    selection_id: selectionId,
+    instrument_snps: instrumentSnps,
   }) as Promise<SensitivityResult>;
 }
 
@@ -228,29 +255,29 @@ export async function getSessionSummary(sessionId: string): Promise<unknown> {
 }
 
 export async function exportSession(
-  sessionId: string,
-  format: 'json' | 'r_script' | 'python_script' = 'json'
-): Promise<{ export_path: string; format: string }> {
-  return mcpCall('export_session', {
-    session_id: sessionId,
-    format,
-  }) as Promise<{ export_path: string; format: string }>;
+  sessionId: string, format: 'json' | 'r_script' | 'python_script' = 'json'
+): Promise<void> {
+  const result = await mcpCall('export_session', { session_id: sessionId, format }) as { download?: DownloadArtifact };
+  if (!result.download) throw new Error('The analysis service did not return a downloadable artifact.');
+  await downloadArtifact(result.download);
 }
 
 export async function generateReport(
   sessionId: string,
   options: {
     format?: 'md' | 'html';
-    template?: 'standard' | 'drug_target' | 'brief';
+    template?: 'standard';
+    analysisId?: string;
     language?: 'en' | 'zh';
   } = {}
-): Promise<{ report_path: string; report_preview: string }> {
+): Promise<{ report_path: string; report_preview: string; download?: DownloadArtifact }> {
   return mcpCall('generate_report', {
     session_id: sessionId,
     format: options.format || 'md',
     template: options.template || 'standard',
     language: options.language || 'en',
-  }) as Promise<{ report_path: string; report_preview: string }>;
+    analysis_id: options.analysisId,
+  }) as Promise<{ report_path: string; report_preview: string; download?: DownloadArtifact }>;
 }
 
 export async function interpretResults(

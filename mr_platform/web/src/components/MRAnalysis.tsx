@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { TrendingUp, Activity } from 'lucide-react';
 import { useStore } from '../store';
 import { selectInstruments, runMr, sensitivityAnalysis, fetchGwas } from '../mcp';
@@ -47,9 +47,11 @@ export default function MRAnalysisPanel() {
     setCurrentStep,
   } = useStore();
 
+  const [provenance, setProvenance] = useState<string[]>([]);
+
   // Auto-run pipeline if not already done
   useEffect(() => {
-    if (!selectedExposure || !selectedOutcome) return;
+    if (!selectedExposure || !selectedOutcome || !sessionId) return;
     const key = `${sessionId || 'no-session'}:${selectedExposure.id}:${selectedOutcome.id}`;
     if (autoRunKeys.has(key)) return;
     autoRunKeys.add(key);
@@ -57,29 +59,36 @@ export default function MRAnalysisPanel() {
   }, [sessionId, selectedExposure?.id, selectedOutcome?.id]);
 
   const runPipeline = async () => {
-    if (!selectedExposure || !selectedOutcome) return;
+    if (!selectedExposure || !selectedOutcome || !sessionId) return;
     setLoading(true);
     setError(null);
+    setIvResult(null); setMrResult(null); setSensitivityResult(null); setProvenance([]);
 
     try {
       // Step 0: Load GWAS data into server memory (required for real MCP mode)
       addLog('Loading GWAS data...');
-      await fetchGwas(selectedExposure.id);
-      await fetchGwas(selectedOutcome.id);
+      const exposureSource = await fetchGwas(selectedExposure.id);
+      setProvenance([`${exposureSource.id}: ${exposureSource.data_mode || 'unknown'}. ${(exposureSource.warnings || []).join(' ')}`]);
+
       addLog(`GWAS data loaded: ${selectedExposure.id}, ${selectedOutcome.id}`);
 
       // Step 1: IV selection
       addLog('Selecting instruments...');
-      const iv = await selectInstruments(selectedExposure.id, selectedOutcome.id);
+      const iv = await selectInstruments(selectedExposure.id, selectedOutcome.id, { sessionId });
       assertIvResult(iv);
+      if (!iv.selection_id || !iv.instruments.length) throw new Error('No qualifying instruments; analysis stopped.');
       setIvResult(iv);
+      const instrumentSnps = iv.instruments.map(item => item.rsid);
+      // Retrieve outcome associations for the selected exposure SNPs, without outcome-significance selection.
+      const outcomeSource = await fetchGwas(selectedOutcome.id, instrumentSnps);
+      setProvenance(old => [...old, `${outcomeSource.id}: ${outcomeSource.data_mode || 'unknown'}. ${(outcomeSource.warnings || []).join(' ')}`]);
       addLog(`Instrument selection complete: ${iv.n_instruments} IVs`);
 
       // Step 2: Run MR
       addLog('Running MR analysis...');
       const mr = await runMr(selectedExposure.id, selectedOutcome.id, {
         outcomeIsBinary: selectedOutcome.unit === 'log odds',
-        sessionId: sessionId || undefined,
+        sessionId, selectionId: iv.selection_id, instrumentSnps,
       });
       assertMrResult(mr);
       setMrResult(mr);
@@ -88,7 +97,7 @@ export default function MRAnalysisPanel() {
 
       // Step 3: Sensitivity
       addLog('Running sensitivity analysis...');
-      const sens = await sensitivityAnalysis(selectedExposure.id, selectedOutcome.id, sessionId || undefined);
+      const sens = await sensitivityAnalysis(selectedExposure.id, selectedOutcome.id, sessionId, iv.selection_id, instrumentSnps);
       assertSensitivityResult(sens);
       setSensitivityResult(sens);
       addLog(`Sensitivity analysis complete: ${sens.summary.overall_robustness}`);
@@ -123,13 +132,15 @@ export default function MRAnalysisPanel() {
         </div>
       </div>
 
+      {ivResult && <p className="text-xs text-slate-600">Selection: {String(ivResult.diagnostic.clumping_method || 'see exported diagnostics')}. Distance pruning is not LD clumping. Steiger screening is unavailable.</p>}
+      {provenance.length > 0 && <div className="border border-amber-200 bg-amber-50 p-3 rounded text-xs text-amber-900"><strong>Dataset provenance</strong>{provenance.map(p => <p key={p}>{p}</p>)}<p>Connection status does not certify input identity. Synthetic data are software checks.</p></div>}
       {/* IV Summary */}
       {ivResult && (
         <div className="grid grid-cols-4 gap-4">
           <StatCard label="Instruments" value={ivResult.n_instruments.toString()} />
           <StatCard label="Mean F-statistic" value={(ivResult.diagnostic.mean_f_statistic as number)?.toFixed(1) || '—'} />
           <StatCard label="Minimum F-statistic" value={(ivResult.diagnostic.min_f_statistic as number)?.toFixed(1) || '—'} />
-          <StatCard label="Weak instruments" value={ivResult.diagnostic.mean_f_statistic as number > 10 ? 'No' : 'Yes'} color="green" />
+          <StatCard label="Minimum F threshold" value={typeof ivResult.diagnostic.min_f_statistic === 'number' ? (ivResult.diagnostic.min_f_statistic >= 10 ? 'Met' : 'Below 10') : 'Unavailable'} />
         </div>
       )}
 
@@ -248,7 +259,9 @@ function ResultsTable({ results }: { results: MRAnalysisOutput }) {
         </p>
         <p>
           <span className="text-slate-500">Method consistency:</span>{' '}
-          {results.diagnostics.consistent_across_methods
+          {results.diagnostics.consistent_across_methods === null || results.diagnostics.consistent_across_methods === undefined
+            ? <span className="badge-yellow">Not assessable</span>
+            : results.diagnostics.consistent_across_methods
             ? <span className="badge-green">Consistent</span>
             : <span className="badge-yellow">Inconsistent</span>}
         </p>

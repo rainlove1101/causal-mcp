@@ -1,31 +1,35 @@
-# Causal-MCP 0.1.12 software and reproducibility materials
+# Causal-MCP 0.1.13
 
-Current repository: https://github.com/rainlove1101/causal-mcp
+Causal-MCP exposes 24 MR/QTL tools through the Model Context Protocol over stdio. The optional browser interface exposes a smaller subset through a separate HTTP adapter.
 
-The text below records the fixed manuscript attachment at preparation time. Its references to local preparation describe that immutable attachment; the repository publication adds the browser client and deployment packaging. See the root README and `publication_manifest.json` for the published mapping. No authentication credential is distributed.
+## Install and check
 
+```sh
+python -m venv .venv
+# Activate the environment for your operating system.
+python -m pip install -e ".[dev,benchmark]"
+python -m pytest tests -q
+python benchmark/scripts/validate_mcp_protocol.py revision/v8/offline_run
+```
 
-This fixed software attachment accompanies the manuscript. It is prepared locally and has not been uploaded to a repository or given a DOI. The canonical interface is a 24-tool stdio Model Context Protocol server; optional host planning and the legacy browser adapter are separate.
+Current local validation: 329 regression tests; 15 synthetic stdio calls with 9 checks; 128 computed reporting cases with 7 invariants. These are software checks, not live-agent or biological validation. Frozen numerical comparisons, simulations and molecular results retain their recorded earlier versions; statistical estimation, harmonization, instrument selection and colocalization functions are unchanged by this release. See [the reproduction guide](revision/v5/REPRODUCING.md).
 
-## Install and run
+## Browser subset
 
-Use a dedicated Python environment and install with `python -m pip install -e ".[dev,benchmark]"`. Launch the server with `python -m mr_analysis_mcp.server` from an MCP client. Stdout is reserved for protocol traffic. The measured environment used Python 3.13.5, MCP SDK 1.27.2 and protocol 2025-11-25; later lifecycles and independent third-party hosts were not certified.
+[Hosted interface](https://mr.deeptools.top). For local development, run the HTTP bridge on localhost:8765 and `npm ci && npm run dev` in `web`. The browser now retains session/selection IDs and explicit instrument SNPs, requests outcome associations for those SNPs, and retrieves the saved backend report. Downloads verify the complete artifact SHA-256. JSON exports are snapshots; R/Python exports are scaffolds requiring completion.
 
-Run `python -m pytest tests -q`. The current full suite passes 318 tests. For a complete offline synthetic client workflow, run `python benchmark/scripts/validate_mcp_protocol.py revision/v5/offline_run`. It creates local synthetic exposure/outcome fixtures, launches the server, discovers 24 tools and performs 15 calls including expected failures. The expected summary is all_passed=true with 9 checks; it is not an LLM experiment.
+Unconnected advanced panels are unavailable. There are no client-generated bidirectional estimates, Phe-MR counts or drug-target scores. Explicit demo previews remain labeled and are not research results. Connection status is separate from dataset provenance; unknown input origin remains unknown. Known synthetic reports identify software checks and provide no biological evidence. The public HTTP adapter excludes local-file imports and research-only composite methods; trusted stdio exposes the documented inventory. This prototype has no production multiuser-isolation or clinical-use certification.
 
-## Locate the evidence
+Each user supplies their own OpenGWAS JWT under [OpenGWAS access conditions](https://api.opengwas.io/api/). JWTs last 14 days. No owner token is shared through the public service. Rate limits require waiting for the service reset; generating a token does not reset allowance.
 
-* Current tool schemas and synthetic execution: `revision/v5/qa/protocol/`.
-* All paired R values, native intervals and session versions: `revision/v4/qa/r_reference/`.
-* Complete 38-row simulation metrics: `revision/v5/evidence/complete_simulation_summary.csv`; fixed scenarios and all 37,661 estimates: `revision/v4/qa/simulations/`.
-* Molecular source fingerprints, exact regions, selected/used IDs, F/Q/I2, MR/coloc calls and prior definitions: `revision/v5/evidence/primary_molecular_context.json` and `primary_variant_ledger.csv`.
-* Current pruning/prior sensitivity: `revision/v5/qa/molecular/`; frozen R coloc: `revision/v4/qa/r_coloc/`; current reporting cases/checks: `revision/v5/qa/reporting/`; frozen GEO input/stopping checks: `revision/v4/qa/geo/`.
-* Figure 1 native objects: `manuscript/figures/Figure1_sourcev5_editable.pptx`. Figures 2-4 plotting script and exact data: `manuscript/figure_sources/statistical_figures/`. Corresponding PNG, vector PDF and editable-text SVG exports are in `manuscript/figures/`. File/source mapping: `revision/v5/figure_sources_manifest.json`.
+## Reproduce browser checks
 
-Version 0.1.12 fixes QTL frequency semantics: MAF is not EAF, AF/freq require an explicit column_map, undeclared conflicts are rejected and resolved columns/semantics are recorded. Canonical precedence is stable across Python hash seeds. Individual estimator function hashes match version 0.1.4; combined-analysis IVW-Q diagnostics have changed. Immutable selection IDs/input fingerprints, pre-parser duplicate-header checks and stable single-SNP tail probabilities are covered by 20 added tool/report tests. Ten further cases check coloc locus membership, metadata identity and rejection of withdrawn Steiger-derived selections. Bound coloc must cover every MR-used variant; MR/coloc fingerprints include scientific metadata snapshots. Frozen 23 November estimator/simulation outputs are retained; current tests, molecular workflows, sensitivity and reporting were rerun on 28 November. Primary MR and 12 pruning estimates are unchanged. Stable-ABF prior-grid posteriors change by at most 1.710e-12; all 90 settings match installed-R coloc under the stated 1e-10 tolerance (maximum observed 1.710e-12). Version 0.1.12 additionally fixes per-outcome SNP pairing, common-allele MVMR assembly, monotone BH adjustment and small-scale ABFs. Conditional strength is unavailable; the former correlation-derived statistic is withdrawn. Bidirectional MR requires forward/reverse selection IDs in one session and never labels P-value patterns as identified causality or calibrated strength. Pairwise build conflicts fail across composite routes. Every MR route requires explicit instrument sets or persisted references; sessions with recorded selections cannot override them with unlinked rows. Referenced empty selections stop, and mediation/MVMR expose their separate sets. Single-SNP consistency is unavailable rather than disagreement. Default combined-engine seed is 20260615. Cached/local GWAS preserve table and sidecar/manifest provenance, enforce synthetic permission, reject conflicts and label unknown origins without real-data certification. Twenty-three added regressions include formal dispatch and saved-context checks. No implicit outcome fetching/replacement occurs during estimation. The former Steiger approximation and its P value are withdrawn; requests return unavailable without filtering, and historical affected selections must be regenerated. PRESSO is unavailable with missing outlier counts for one/two SNPs. Thirty-two further regressions cover these boundaries. Finite regression cases check these behaviors; they are not full reference validation of every optional method. Python RAPS/PRESSO fallbacks are distinct from their R packages.
+With Node.js 24, from `mr_platform`, run `node --experimental-strip-types revision/v8/test_web_client.mjs` for the TypeScript request/selection and artifact checksum checks. The localhost-only `revision/v8/web_qa_server.py` supplies explicitly labeled synthetic fixtures and grants fixture-only demo permission in its audit. It is a test launcher and must not be deployed publicly. It exercises the actual browser against the same handlers; no live OpenGWAS or biological validation is implied.
 
-## Controlled inputs and limitations
+## Evidence, figures and access
 
-Follow `revision/v5/REPRODUCING.md` for runner order and exact input layout. Original controlled UKB-PPP association files, full real-input transcripts, individual-level LD working files, installed R libraries, credentials, manuscript drafts and peer-review correspondence are excluded. Full molecular replay requires authorized original associations. Public GEO and IGSR preparation helpers acquire their exact sources separately. The archived CHD outcome is a mixed-ancestry CAD meta-analysis; EUR reference LD is a proxy. Protein units are inverse-rank-normalized Olink NPX units, not concentration units. No live LLM, independent human rating, novel-target, prescribing or pharmacogenomic validation is supplied.
+[Current fixed release](https://github.com/rainlove1101/causal-mcp/releases/tag/v0.1.13). No DOI is assigned to this release. File manifests cover tracked release files and exclude the manifests themselves. Version 0.1.12-r1 remains a frozen scientific/release baseline; older snapshots remain in Git history.
 
-Project metadata declares the software license as MIT. Third-party dependencies and data retain their own terms; the software license does not relicense those inputs. The attachment contains per-file hashes for inspection, not a tamper-proof scientific certificate.
+The package includes source, tests, synthetic fixtures, frozen reference outputs, aggregate molecular context and reporting checks. Controlled original UKB-PPP associations, individual-level LD working files, credentials, full restricted-input transcripts, unpublished papers and private reviewer correspondence are excluded. Full molecular replay requires authorized original inputs. PCSK9 is a selected positive control, and primary IL6R is nonsignificant and pruning-sensitive. No new-target, prescribing, live-LLM or independent-human validation is claimed.
+
+All four figures retain matching editable sources. [Figure 1 native PowerPoint](manuscript/figures/Figure1_sourcev5_editable.pptx); [Figures 2–4 scripts and exact data](manuscript/figure_sources/statistical_figures/). AI-assisted drafting and initial figure development were used. See CITATION.cff and LICENSE. The MIT software license does not relicense external data or dependencies.

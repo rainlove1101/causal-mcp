@@ -1,41 +1,36 @@
-# Causal-MCP 0.1.12
+# Causal-MCP 0.1.13
 
-Causal-MCP exposes 24 Mendelian-randomization and QTL analysis tools through the Model Context Protocol (MCP) over stdio. The optional browser interface uses a separate HTTP adapter; it is not an MCP HTTP transport.
+Causal-MCP exposes 24 MR/QTL tools through the Model Context Protocol over stdio. The optional browser interface exposes a smaller subset through a separate HTTP adapter.
 
-## Install and run
+## Install and check
 
 ```sh
 cd mr_platform
 python -m venv .venv
 # Activate the environment for your operating system.
-python -m pip install -e ".[dev]"
-python -m pytest -q
-python -m mr_analysis_mcp.server --help
-python benchmark/scripts/validate_mcp_protocol.py revision/v5/offline_run
+python -m pip install -e ".[dev,benchmark]"
+python -m pytest tests -q
+python benchmark/scripts/validate_mcp_protocol.py revision/v8/offline_run
 ```
 
-See [the software README](mr_platform/README.md) and [reproduction instructions](mr_platform/revision/v5/REPRODUCING.md) for the frozen inputs, runner order, external data access, numerical comparisons and stated limitations. The synthetic protocol workflow discovers all 24 tools and makes 15 calls with 9 checks; it is not a live-LLM experiment.
+Current local validation: 329 regression tests; 15 synthetic stdio calls with 9 checks; 128 computed reporting cases with 7 invariants. These are software checks, not live-agent or biological validation. Frozen numerical comparisons, simulations and molecular results retain their recorded earlier versions; statistical estimation, harmonization, instrument selection and colocalization functions are unchanged by this release. See [the reproduction guide](mr_platform/revision/v5/REPRODUCING.md).
 
-## Browser interface
+## Browser subset
 
-[The hosted interface](https://mr.deeptools.top) is optional. For local use:
+[Hosted interface](https://mr.deeptools.top). For local development, run the HTTP bridge on localhost:8765 and `npm ci && npm run dev` in `mr_platform/web`. The browser now retains session/selection IDs and explicit instrument SNPs, requests outcome associations for those SNPs, and retrieves the saved backend report. Downloads verify the complete artifact SHA-256. JSON exports are snapshots; R/Python exports are scaffolds requiring completion.
 
-```sh
-cd mr_platform/web
-npm ci
-npm run build
-```
+Unconnected advanced panels are unavailable. There are no client-generated bidirectional estimates, Phe-MR counts or drug-target scores. Explicit demo previews remain labeled and are not research results. Connection status is separate from dataset provenance; unknown input origin remains unknown. Known synthetic reports identify software checks and provide no biological evidence. The public HTTP adapter excludes local-file imports and research-only composite methods; trusted stdio exposes the documented inventory. This prototype has no production multiuser-isolation or clinical-use certification.
 
-From `mr_platform`, `docker compose up --build -d` starts the HTTP adapter and browser client on 127.0.0.1:18080. An optional local GWAS collection may be mounted separately; no undocumented data are bundled. Each user supplies their own OpenGWAS JWT when required. Server-owner credentials are not shared with public users. OpenGWAS account access and quotas are governed by [OpenGWAS](https://api.opengwas.io/api/); a JWT is valid for 14 days and must be renewed through the official account page.
+Each user supplies their own OpenGWAS JWT under [OpenGWAS access conditions](https://api.opengwas.io/api/). JWTs last 14 days. No owner token is shared through the public service. Rate limits require waiting for the service reset; generating a token does not reset allowance.
 
-## Version and evidence
+## Reproduce browser checks
 
-The reviewed analysis backend is version 0.1.12. Its source and tests are byte-identical to the fixed Supplementary Software 1 attachment (SHA-256 `4714312c719758538d5c61ecbbeb2735df80b685dc813a3401c8feb7ec8acba3`); this repository additionally includes the optional browser client and container packaging. The original attachment retains its preparation-time metadata. `mr_platform/publication_manifest.json` records current hashes and the mapping to that attachment.
+With Node.js 24, from `mr_platform`, run `node --experimental-strip-types revision/v8/test_web_client.mjs` for the TypeScript request/selection and artifact checksum checks. The localhost-only `revision/v8/web_qa_server.py` supplies explicitly labeled synthetic fixtures and grants fixture-only demo permission in its audit. It is a test launcher and must not be deployed publicly. It exercises the actual browser against the same handlers; no live OpenGWAS or biological validation is implied.
 
-Earlier manuscript drafts, plans and software are preserved in Git history and branch `archive/pre-0.1.12-20261128`; they do not describe the current analysis. Older repository tags use historical release numbering. This release uses the Python package version 0.1.12. Packaging revision `v0.1.12-r1` fixes the source manifest to include only tracked release files; the original `v0.1.12` tag is preserved. The analysis source and tests are unchanged. No DOI is assigned or claimed for this release.
+## Evidence, figures and access
 
-## Data and interpretation
+[Current fixed release](https://github.com/rainlove1101/causal-mcp/releases/tag/v0.1.13). No DOI is assigned to this release. File manifests cover tracked release files and exclude the manifests themselves. Version 0.1.12-r1 remains a frozen scientific/release baseline; older snapshots remain in Git history.
 
-Controlled UKB-PPP association files, individual-level LD files, credentials, full restricted-input transcripts, unpublished manuscript drafts and peer-review correspondence are excluded. Replaying controlled-input analyses requires authorized original inputs. Included summary results do not establish new target discovery, drug efficacy or prescribing validity. PCSK9 is a selected positive-control example; IL6R is nonsignificant in the primary reference-LD analysis and is sensitive to pruning. No live-agent, independent-human, broad-host or independent biological validation is claimed.
+The package includes source, tests, synthetic fixtures, frozen reference outputs, aggregate molecular context and reporting checks. Controlled original UKB-PPP associations, individual-level LD working files, credentials, full restricted-input transcripts, unpublished papers and private reviewer correspondence are excluded. Full molecular replay requires authorized original inputs. PCSK9 is a selected positive control, and primary IL6R is nonsignificant and pruning-sensitive. No new-target, prescribing, live-LLM or independent-human validation is claimed.
 
-All four figures retain matching editable sources: [Figure 1 native PowerPoint](mr_platform/manuscript/figures/Figure1_sourcev5_editable.pptx), and [scripts plus exact data for Figures 2–4](mr_platform/manuscript/figure_sources/statistical_figures/). AI-assisted drafting and figure development were used; final figures have reproducible or editable sources and require author review. See [CITATION.cff](CITATION.cff). The MIT software license does not relicense third-party data or dependencies.
+All four figures retain matching editable sources. [Figure 1 native PowerPoint](mr_platform/manuscript/figures/Figure1_sourcev5_editable.pptx); [Figures 2–4 scripts and exact data](mr_platform/manuscript/figure_sources/statistical_figures/). AI-assisted drafting and initial figure development were used. See CITATION.cff and LICENSE. The MIT software license does not relicense external data or dependencies.

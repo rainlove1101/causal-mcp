@@ -32,7 +32,7 @@ export default function HelpPanel() {
         <div className="grid md:grid-cols-3 gap-4">
           <InfoCard title="Study design" text="Search exposure and outcome GWAS datasets, then record an optional research hypothesis." />
           <InfoCard title="MR workflow" text="Review instrument strength, causal estimates, forest plots, and sensitivity checks in one session." />
-          <InfoCard title="Reproducibility" text="Generate an English report and export JSON, R, or Python files for your study record." />
+          <InfoCard title="Reproducibility" text="Retrieve the saved analysis report and download JSON snapshots or editable R/Python scaffolds." />
         </div>
       </section>
 
@@ -42,7 +42,7 @@ export default function HelpPanel() {
           <div className="flex items-start gap-3">
             <KeyRound size={20} className="text-emerald-700 mt-0.5 shrink-0" />
             <div>
-              <p className="font-medium text-emerald-900">Live OpenGWAS data is optional.</p>
+              <p className="font-medium text-emerald-900">Each OpenGWAS JWT is valid for 14 days.</p>
               <p className="text-sm text-emerald-800 mt-1">Create a personal token, paste it into the OpenGWAS token field on the Study design page, and use it only for your current session.</p>
               <a href="https://api.opengwas.io/profile" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 mt-3 text-sm font-medium text-emerald-800 hover:underline">OpenGWAS profile <ExternalLink size={14} /></a>
             </div>
@@ -85,7 +85,7 @@ export default function HelpPanel() {
             <thead><tr><th>Message or symptom</th><th>Likely cause</th><th>What to do</th></tr></thead>
             <tbody>
               <tr><td>No SNPs survived harmonisation</td><td>No usable aligned SNP overlap</td><td>Use a valid OpenGWAS token or choose another compatible dataset pair.</td></tr>
-              <tr><td>OpenGWAS request failed</td><td>Missing, expired, invalid, or rate-limited token</td><td>Create a new token and paste it into the current tab.</td></tr>
+              <tr><td>OpenGWAS request failed</td><td>Missing, expired, invalid, or rate-limited token</td><td>For an expired token, generate a new JWT on the official profile page. For rate limits, wait until the documented reset time.</td></tr>
               <tr><td>Very few instruments</td><td>The exposure has few strong variants</td><td>Treat results as unstable and avoid strong causal claims.</td></tr>
               <tr><td>Analysis service unavailable</td><td>Temporary connection problem</td><td>Refresh the page. Contact the site administrator if it persists.</td></tr>
             </tbody>

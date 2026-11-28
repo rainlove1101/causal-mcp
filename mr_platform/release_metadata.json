@@ -1,11 +1,13 @@
 {
   "software": "Causal-MCP",
-  "version": "0.1.12",
+  "version": "0.1.13",
   "date": "2026-11-28",
   "repository_url": "https://github.com/rainlove1101/causal-mcp",
   "archive_doi": null,
-  "fixed_attachment_sha256": "4714312c719758538d5c61ecbbeb2735df80b685dc813a3401c8feb7ec8acba3",
-  "backend_scope": "src and tests unchanged; browser/dependency-lock/container/CI packaging updated",
-  "packaging_revision": "v0.1.12-r1",
-  "manifest_correction": "Exclude untracked build/cache files; original tag preserved"
+  "tag": "v0.1.13",
+  "scientific_validation_baseline": "0.1.12 and explicitly frozen earlier results",
+  "current_validation": "329 regression tests; 15-call/9-check stdio workflow; 128 cases by 7 reporting invariants; browser bindings and saved artifacts",
+  "scope": "Browser contracts and source-aware reporting corrected; statistical estimation, LD selection, harmonization and coloc functions unchanged.",
+  "fixed_attachment_baseline_sha256": "4714312c719758538d5c61ecbbeb2735df80b685dc813a3401c8feb7ec8acba3",
+  "backend_scope": "HTTP allowlist/artifact boundary, source-aware reporting and one discovery description changed; statistical methods unchanged."
 }

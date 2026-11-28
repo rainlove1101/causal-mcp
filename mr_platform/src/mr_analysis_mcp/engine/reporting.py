@@ -26,6 +26,8 @@ def _zh(claim: dict) -> str:
     f = claim["evidence_fields"]
     key = claim["claim_id"]
     if key == "primary_effect":
+        if f.get("input_data_mode") == "synthetic-demo":
+            return f"合成数据软件检查（β={f.get('primary_beta')}，P={f.get('primary_pval')}）；这些模拟输入不提供生物学证据。"
         p = f.get("primary_pval")
         prefix = "主要关联在名义水平达到统计显著" if isinstance(p, (int, float)) and p < .05 else "主要关联未达到名义显著水平"
         return f"{prefix}（{f.get('primary_method')}，β={f.get('primary_beta')}，P={p}）。结果依赖工具变量假设，不能单独证明因果或用药获益。"
@@ -59,6 +61,12 @@ def render_report(session: dict, analysis_id: str, result: dict, *, language="en
              "| " + label("Metric | Value", "指标 | 数值") + " |", "|---|---|"]
     for key in ("primary_method", "primary_beta", "primary_se", "primary_pval", "primary_ci"):
         lines.append(f"| {key} | {result.get(key)} |")
+    source_records = result.get("analysis_evidence", {}).get("context", {}).get("data_provenance", {})
+    modes = [str(record.get("provenance", {}).get("data_mode", "unknown")) for record in source_records.values()]
+    if any("synthetic" in mode.lower() or "demo" in mode.lower() for mode in modes):
+        lines.insert(2, "**" + label("Synthetic/demo software check. These outputs provide no biological evidence.", "合成/演示数据软件检查。这些输出不提供生物学证据。") + "**\n")
+    elif not modes or any(mode == "unknown" for mode in modes):
+        lines.insert(2, "**" + label("Input origin is unknown; source identity has not been certified.", "输入来源未知；数据源身份尚未认证。") + "**\n")
     lines += ["", "## " + label("Evidence-linked interpretation", "依据结构化证据的解释"), ""]
     if zh:
         lines.extend("- " + _zh(c) for c in interpretation["claims"])

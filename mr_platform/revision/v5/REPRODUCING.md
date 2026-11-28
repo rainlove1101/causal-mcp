@@ -1,3 +1,7 @@
+# Current 0.1.13 release and frozen scientific baselines
+
+The sections below describe the frozen 0.1.12 numerical/molecular evidence. The current 0.1.13 release additionally corrects browser selection propagation, outcome-SNP acquisition, saved report/download handling, unavailable advanced panels, the Steiger discovery description and synthetic-report scope. No statistical estimator, harmonization, instrument-selection or coloc computation is changed. Run the current 329-test suite and `benchmark/scripts/validate_mcp_protocol.py`; new summaries and the localhost-only browser fixture harness are under `revision/v8`. R and Python exports remain scaffolds. Public HTTP is a smaller subset, not an MCP transport. Do not deploy the QA fixture launcher.
+
 # Reproducing Causal MCP 0.1.12
 
 Install `.[dev,benchmark]` in a dedicated Python environment. The measured runtime is Python 3.13.5/MCP SDK 1.27.2 with protocol 2025-11-25. Run `python -m pytest tests -q`; 318 tests pass. Run `python benchmark/scripts/validate_mcp_protocol.py revision/v5/offline_run` for the offline synthetic 15-call/9-check workflow.

@@ -1,0 +1,1535 @@
+[
+  {
+    "name": "search_gwas",
+    "title": null,
+    "description": "Search for GWAS datasets by trait keyword, population, sample size",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "trait_keyword": {
+          "type": "string",
+          "description": "Search keyword for the trait/phenotype"
+        },
+        "source_filter": {
+          "type": "string",
+          "enum": [
+            "ieu",
+            "finn",
+            "ukb",
+            "all"
+          ],
+          "default": "all"
+        },
+        "population": {
+          "type": "string",
+          "enum": [
+            "EUR",
+            "EAS",
+            "AFR",
+            "SAS",
+            "AMR",
+            "all"
+          ],
+          "default": "all"
+        },
+        "min_sample_size": {
+          "type": "integer",
+          "default": 0
+        },
+        "max_results": {
+          "type": "integer",
+          "default": 20
+        },
+        "session_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "trait_keyword"
+      ]
+    },
+    "outputSchema": null,
+    "icons": null,
+    "annotations": null,
+    "meta": null,
+    "execution": null
+  },
+  {
+    "name": "fetch_gwas",
+    "title": null,
+    "description": "Fetch GWAS summary statistics by ID. Returns data with columns: rsid, chr, pos, ea, oa, eaf, beta, se, pval",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "gwas_id": {
+          "type": "string",
+          "description": "GWAS dataset ID from search_gwas"
+        },
+        "snp_list": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Optional: filter to specific RSIDs"
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "allow_demo": {
+          "type": "boolean",
+          "default": false
+        },
+        "use_api": {
+          "type": "boolean",
+          "default": false
+        },
+        "p_threshold": {
+          "type": "number",
+          "default": 5e-08
+        },
+        "population": {
+          "type": "string",
+          "default": "EUR"
+        }
+      },
+      "required": [
+        "gwas_id"
+      ]
+    },
+    "outputSchema": null,
+    "icons": null,
+    "annotations": null,
+    "meta": null,
+    "execution": null
+  },
+  {
+    "name": "harmonise_data",
+    "title": null,
+    "description": "Harmonise alleles between exposure and outcome GWAS datasets",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "exposure_gwas_id": {
+          "type": "string"
+        },
+        "outcome_gwas_id": {
+          "type": "string"
+        },
+        "snp_list": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "proxy_lookup": {
+          "type": "boolean",
+          "default": true
+        },
+        "session_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "exposure_gwas_id",
+        "outcome_gwas_id"
+      ]
+    },
+    "outputSchema": null,
+    "icons": null,
+    "annotations": null,
+    "meta": null,
+    "execution": null
+  },
+  {
+    "name": "select_instruments",
+    "title": null,
+    "description": "Select genetic instruments with LD clumping and F-statistics. Steiger screening is unavailable pending trait-scale and matched-reference validation.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "exposure_gwas_id": {
+          "type": "string"
+        },
+        "outcome_gwas_id": {
+          "type": "string"
+        },
+        "p_threshold": {
+          "type": "number",
+          "default": 5e-08
+        },
+        "ld_clump_kb": {
+          "type": "integer",
+          "default": 10000
+        },
+        "ld_r2_threshold": {
+          "type": "number",
+          "default": 0.001
+        },
+        "f_stat_threshold": {
+          "type": "number",
+          "default": 10.0
+        },
+        "steiger_filter": {
+          "type": "boolean",
+          "default": false,
+          "description": "Reserved request; current release reports Steiger unavailable and does not filter by it"
+        },
+        "clumping": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "opengwas",
+            "local_reference",
+            "distance"
+          ],
+          "default": "auto",
+          "description": "Explicit reference modes fail without their backend; auto may fall back to distance pruning, reported in diagnostics"
+        },
+        "ld_reference_path": {
+          "type": "string",
+          "description": "Local NPZ r2 reference with variant identities and JSON provenance; required for local_reference mode"
+        },
+        "population": {
+          "type": "string",
+          "enum": [
+            "EUR",
+            "EAS",
+            "AFR",
+            "SAS",
+            "AMR"
+          ],
+          "default": "EUR"
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "sample_size_exposure": {
+          "type": "integer",
+          "minimum": 3
+        },
+        "sample_size_outcome": {
+          "type": "integer",
+          "minimum": 3
+        }
+      },
+      "required": [
+        "exposure_gwas_id"
+      ]
+    },
+    "outputSchema": null,
+    "icons": null,
+    "annotations": null,
+    "meta": null,
+    "execution": null
+  },
+  {
+    "name": "run_mr",
+    "title": null,
+    "description": "Execute multiple MR methods (IVW, MR-Egger, Weighted Median, Weighted Mode). Returns causal estimates with diagnostics.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "exposure_gwas_id": {
+          "type": "string"
+        },
+        "outcome_gwas_id": {
+          "type": "string"
+        },
+        "methods": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "wald_ratio",
+              "wald",
+              "ivw",
+              "ivw_fe",
+              "ivw_fixed_effects",
+              "ivw_mre",
+              "ivw_random_effects",
+              "mr_egger",
+              "weighted_median",
+              "simple_median",
+              "median",
+              "weighted_mode",
+              "maximum_likelihood",
+              "ml",
+              "mr_raps",
+              "raps"
+            ]
+          }
+        },
+        "n_bootstrap": {
+          "type": "integer",
+          "minimum": 2,
+          "default": 1000
+        },
+        "outcome_is_binary": {
+          "type": "boolean",
+          "default": false
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "instrument_snps": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Explicit preselected variant IDs; dense rows are never inferred as instruments. When this session has a saved selection, selection_id is required."
+        },
+        "selection_id": {
+          "type": "string",
+          "description": "Persisted selection reference in session_id; an empty selection cannot be estimated"
+        },
+        "seed": {
+          "type": "integer",
+          "default": 20260615
+        }
+      },
+      "required": [
+        "exposure_gwas_id",
+        "outcome_gwas_id"
+      ],
+      "anyOf": [
+        {
+          "required": [
+            "instrument_snps"
+          ]
+        },
+        {
+          "required": [
+            "selection_id"
+          ]
+        }
+      ]
+    },
+    "outputSchema": null,
+    "icons": null,
+    "annotations": null,
+    "meta": null,
+    "execution": null
+  },
+  {
+    "name": "sensitivity_analysis",
+    "title": null,
+    "description": "Complete sensitivity analysis: heterogeneity, pleiotropy, leave-one-out, single-SNP, MR-PRESSO",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "exposure_gwas_id": {
+          "type": "string"
+        },
+        "outcome_gwas_id": {
+          "type": "string"
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "run_presso": {
+          "type": "boolean",
+          "default": true,
+          "description": "Run MR-PRESSO global test and outlier detection (default true)"
+        },
+        "presso_n_sim": {
+          "type": "integer",
+          "default": 1000,
+          "description": "Number of Monte Carlo simulations for MR-PRESSO"
+        },
+        "seed": {
+          "type": "integer",
+          "default": 20260615
+        },
+        "instrument_snps": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Explicit preselected variant IDs; dense rows are never inferred as instruments. When this session has a saved selection, selection_id is required."
+        },
+        "selection_id": {
+          "type": "string",
+          "description": "Persisted selection reference in session_id; an empty selection cannot be estimated"
+        }
+      },
+      "required": [
+        "exposure_gwas_id",
+        "outcome_gwas_id"
+      ],
+      "anyOf": [
+        {
+          "required": [
+            "instrument_snps"
+          ]
+        },
+        {
+          "required": [
+            "selection_id"
+          ]
+        }
+      ]
+    },
+    "outputSchema": null,
+    "icons": null,
+    "annotations": null,
+    "meta": null,
+    "execution": null
+  },
+  {
+    "name": "create_session",
+    "title": null,
+    "description": "Create a new analysis session to track all steps",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "study_title": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "hypothesis": {
+          "type": "string"
+        },
+        "session_id": {
+          "type": "string"
+        }
+      }
+    },
+    "outputSchema": null,
+    "icons": null,
+    "annotations": null,
+    "meta": null,
+    "execution": null
+  },
+  {
+    "name": "get_session_summary",
+    "title": null,
+    "description": "Get complete analysis chain for a session",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "session_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "session_id"
+      ]
+    },
+    "outputSchema": null,
+    "icons": null,
+    "annotations": null,
+    "meta": null,
+    "execution": null
+  },
+  {
+    "name": "export_session",
+    "title": null,
+    "description": "Export the exact session JSON or an editable R/Python script scaffold requiring data and parameter completion",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "session_id": {
+          "type": "string"
+        },
+        "format": {
+          "type": "string",
+          "enum": [
+            "json",
+            "r_script",
+            "python_script"
+          ],
+          "default": "json"
+        }
+      },
+      "required": [
+        "session_id"
+      ]
+    },
+    "outputSchema": null,
+    "icons": null,
+    "annotations": null,
+    "meta": null,
+    "execution": null
+  },
+  {
+    "name": "generate_report",
+    "title": null,
+    "description": "Generate an evidence-linked MR report for an explicit analysis or the latest stored analysis. Missing diagnostics remain unavailable; six text checks do not establish full STROBE-MR compliance.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "session_id": {
+          "type": "string"
+        },
+        "format": {
+          "type": "string",
+          "enum": [
+            "md",
+            "html"
+          ],
+          "default": "md"
+        },
+        "template": {
+          "type": "string",
+          "enum": [
+            "standard"
+          ],
+          "default": "standard"
+        },
+        "language": {
+          "type": "string",
+          "enum": [
+            "en",
+            "zh"
+          ],
+          "default": "en"
+        },
+        "analysis_id": {
+          "type": "string",
+          "description": "Stored analysis key such as mr_10; omit to select the latest analysis"
+        },
+        "coloc_result_id": {
+          "type": "string",
+          "description": "Persisted coloc record bound to this analysis"
+        }
+      },
+      "required": [
+        "session_id"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": null,
+    "icons": null,
+    "annotations": null,
+    "meta": null,
+    "execution": null
+  },
+  {
+    "name": "interpret_results",
+    "title": null,
+    "description": "Generate natural-language interpretation of MR results for a target audience",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "session_id": {
+          "type": "string"
+        },
+        "audience": {
+          "type": "string",
+          "enum": [
+            "researcher",
+            "clinician",
+            "lay"
+          ],
+          "default": "researcher"
+        },
+        "context": {
+          "type": "string"
+        },
+        "analysis_id": {
+          "type": "string",
+          "description": "Stored analysis key such as mr_10; omit to select the latest analysis"
+        },
+        "coloc_result_id": {
+          "type": "string",
+          "description": "Persisted coloc record bound to this analysis"
+        }
+      },
+      "required": [
+        "session_id"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": null,
+    "icons": null,
+    "annotations": null,
+    "meta": null,
+    "execution": null
+  },
+  {
+    "name": "recommend_methods",
+    "title": null,
+    "description": "Recommend appropriate MR methods based on data characteristics",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "exposure_type": {
+          "type": "string",
+          "enum": [
+            "continuous",
+            "binary",
+            "ordinal"
+          ],
+          "default": "continuous"
+        },
+        "expected_n_instruments": {
+          "type": "integer",
+          "default": 10
+        },
+        "expected_heritability": {
+          "type": "number",
+          "default": 0.1
+        },
+        "known_pleiotropy_risk": {
+          "type": "string",
+          "enum": [
+            "low",
+            "moderate",
+            "high"
+          ],
+          "default": "moderate"
+        },
+        "outcome_type": {
+          "type": "string",
+          "enum": [
+            "continuous",
+            "binary"
+          ],
+          "default": "binary"
+        },
+        "outcome_sample_size": {
+          "type": "integer",
+          "default": 50000
+        },
+        "session_id": {
+          "type": "string"
+        }
+      }
+    },
+    "outputSchema": null,
+    "icons": null,
+    "annotations": null,
+    "meta": null,
+    "execution": null
+  },
+  {
+    "name": "multivariable_mr",
+    "title": null,
+    "description": "Multivariable MR: estimate independent causal effects of multiple exposures on one outcome",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "exposure_gwas_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "List of exposure GWAS IDs"
+        },
+        "outcome_gwas_id": {
+          "type": "string",
+          "description": "Outcome GWAS ID"
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "instrument_snps": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Explicit common instrument union available in every exposure association table"
+        },
+        "selection_ids": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          },
+          "description": "Nonempty persisted selections defining the union; required if this session has recorded exposure selections"
+        }
+      },
+      "required": [
+        "exposure_gwas_ids",
+        "outcome_gwas_id",
+        "instrument_snps"
+      ]
+    },
+    "outputSchema": null,
+    "icons": null,
+    "annotations": null,
+    "meta": null,
+    "execution": null
+  },
+  {
+    "name": "bidirectional_mr",
+    "title": null,
+    "description": "Compare nominal MR associations in both directions using separate persisted selections. Steiger screening is unavailable; these patterns do not identify causal direction.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "trait_a_gwas_id": {
+          "type": "string"
+        },
+        "trait_b_gwas_id": {
+          "type": "string"
+        },
+        "methods": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "wald_ratio",
+              "wald",
+              "ivw",
+              "ivw_fe",
+              "ivw_fixed_effects",
+              "ivw_mre",
+              "ivw_random_effects",
+              "mr_egger",
+              "weighted_median",
+              "simple_median",
+              "median",
+              "weighted_mode",
+              "maximum_likelihood",
+              "ml",
+              "mr_raps",
+              "raps"
+            ]
+          }
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "forward_selection_id": {
+          "type": "string",
+          "description": "Persisted selection with trait A as exposure"
+        },
+        "reverse_selection_id": {
+          "type": "string",
+          "description": "Persisted independent selection with trait B as exposure"
+        }
+      },
+      "required": [
+        "trait_a_gwas_id",
+        "trait_b_gwas_id",
+        "session_id",
+        "forward_selection_id",
+        "reverse_selection_id"
+      ]
+    },
+    "outputSchema": null,
+    "icons": null,
+    "annotations": null,
+    "meta": null,
+    "execution": null
+  },
+  {
+    "name": "phenome_wide_mr",
+    "title": null,
+    "description": "Phenome-wide MR scan: single exposure against all loaded outcomes with FDR correction",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "exposure_gwas_id": {
+          "type": "string"
+        },
+        "methods": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "wald_ratio",
+              "wald",
+              "ivw",
+              "ivw_fe",
+              "ivw_fixed_effects",
+              "ivw_mre",
+              "ivw_random_effects",
+              "mr_egger",
+              "weighted_median",
+              "simple_median",
+              "median",
+              "weighted_mode",
+              "maximum_likelihood",
+              "ml",
+              "mr_raps",
+              "raps"
+            ]
+          }
+        },
+        "fdr_method": {
+          "type": "string",
+          "enum": [
+            "bh",
+            "bonferroni"
+          ],
+          "default": "bh"
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "instrument_snps": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Explicit preselected variant IDs; dense rows are never inferred as instruments. When this session has a saved selection, selection_id is required."
+        },
+        "selection_id": {
+          "type": "string",
+          "description": "Persisted selection reference in session_id; an empty selection cannot be estimated"
+        },
+        "selection_ids_by_outcome": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "exposure_gwas_id"
+      ],
+      "anyOf": [
+        {
+          "required": [
+            "instrument_snps"
+          ]
+        },
+        {
+          "required": [
+            "selection_id"
+          ]
+        },
+        {
+          "required": [
+            "selection_ids_by_outcome"
+          ]
+        }
+      ]
+    },
+    "outputSchema": null,
+    "icons": null,
+    "annotations": null,
+    "meta": null,
+    "execution": null
+  },
+  {
+    "name": "drug_target_mr",
+    "title": null,
+    "description": "Drug target MR: cis-MR + druggability check + target prioritization score",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "protein_qtl_gwas_id": {
+          "type": "string",
+          "description": "pQTL/eQTL GWAS ID for the protein target"
+        },
+        "disease_gwas_id": {
+          "type": "string",
+          "description": "Disease outcome GWAS ID"
+        },
+        "gene_name": {
+          "type": "string",
+          "description": "Gene symbol (e.g., PCSK9, IL6R)"
+        },
+        "methods": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "wald_ratio",
+              "wald",
+              "ivw",
+              "ivw_fe",
+              "ivw_fixed_effects",
+              "ivw_mre",
+              "ivw_random_effects",
+              "mr_egger",
+              "weighted_median",
+              "simple_median",
+              "median",
+              "weighted_mode",
+              "maximum_likelihood",
+              "ml",
+              "mr_raps",
+              "raps"
+            ]
+          }
+        },
+        "druggable_genome_filter": {
+          "type": "boolean",
+          "default": true
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "instrument_snps": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Explicit preselected variant IDs; dense rows are never inferred as instruments. When this session has a saved selection, selection_id is required."
+        },
+        "selection_id": {
+          "type": "string",
+          "description": "Persisted selection reference in session_id; an empty selection cannot be estimated"
+        }
+      },
+      "required": [
+        "protein_qtl_gwas_id",
+        "disease_gwas_id",
+        "gene_name"
+      ],
+      "anyOf": [
+        {
+          "required": [
+            "instrument_snps"
+          ]
+        },
+        {
+          "required": [
+            "selection_id"
+          ]
+        }
+      ]
+    },
+    "outputSchema": null,
+    "icons": null,
+    "annotations": null,
+    "meta": null,
+    "execution": null
+  },
+  {
+    "name": "run_colocalization",
+    "title": null,
+    "description": "Bayesian colocalisation (coloc.abf) between two traits over a locus. Returns PP.H0-H4; PP.H4 tests a shared causal variant.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "trait1_gwas_id": {
+          "type": "string",
+          "description": "First trait (e.g. cis-QTL/exposure) GWAS ID"
+        },
+        "trait2_gwas_id": {
+          "type": "string",
+          "description": "Second trait (e.g. disease outcome) GWAS ID"
+        },
+        "p1": {
+          "type": "number",
+          "default": 0.0001,
+          "exclusiveMinimum": 0,
+          "exclusiveMaximum": 1
+        },
+        "p2": {
+          "type": "number",
+          "default": 0.0001,
+          "exclusiveMinimum": 0,
+          "exclusiveMaximum": 1
+        },
+        "p12": {
+          "type": "number",
+          "default": 1e-05,
+          "exclusiveMinimum": 0,
+          "exclusiveMaximum": 1
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "analysis_id": {
+          "type": "string"
+        },
+        "region": {
+          "type": "object",
+          "required": [
+            "chromosome",
+            "start",
+            "end"
+          ],
+          "properties": {
+            "chromosome": {
+              "type": [
+                "string",
+                "integer"
+              ]
+            },
+            "start": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "end": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "sd_prior1": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 0.15
+        },
+        "sd_prior2": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 0.15
+        }
+      },
+      "required": [
+        "trait1_gwas_id",
+        "trait2_gwas_id"
+      ]
+    },
+    "outputSchema": null,
+    "icons": null,
+    "annotations": null,
+    "meta": null,
+    "execution": null
+  },
+  {
+    "name": "search_qtl",
+    "title": null,
+    "description": "List molecular QTL features (pQTL/eQTL/mQTL) available in a local source directory (deCODE/UKB-PPP/GTEx/eQTLGen/GoDMC)",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "qtl_dir": {
+          "type": "string",
+          "description": "Directory of downloaded QTL files"
+        },
+        "keyword": {
+          "type": "string",
+          "description": "Optional gene/feature substring filter"
+        },
+        "session_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "qtl_dir"
+      ]
+    },
+    "outputSchema": null,
+    "icons": null,
+    "annotations": null,
+    "meta": null,
+    "execution": null
+  },
+  {
+    "name": "fetch_qtl",
+    "title": null,
+    "description": "Load a QTL feature (pQTL/eQTL/mQTL) from a local source directory into the unified schema",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "qtl_dir": {
+          "type": "string"
+        },
+        "feature_id": {
+          "type": "string",
+          "description": "Gene symbol / protein / CpG id"
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "deCODE",
+            "UKB-PPP",
+            "GTEx",
+            "eQTLGen",
+            "GoDMC"
+          ],
+          "default": "deCODE"
+        },
+        "qtl_type": {
+          "type": "string",
+          "enum": [
+            "pqtl",
+            "eqtl",
+            "mqtl",
+            "sqtl"
+          ]
+        },
+        "tissue": {
+          "type": "string"
+        },
+        "cis_window_kb": {
+          "type": "integer",
+          "description": "Keep only variants within this window of the TSS"
+        },
+        "tss": {
+          "type": "integer",
+          "description": "Transcription start site position for cis filtering"
+        },
+        "column_map": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Canonical QTL field to source column. AF/freq require an explicit effect-allele-frequency declaration; MAF must first be converted using known allele identity."
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "sample_size": {
+          "type": "integer",
+          "minimum": 3
+        },
+        "genome_build": {
+          "type": "string",
+          "enum": [
+            "GRCh37",
+            "GRCh38"
+          ]
+        },
+        "effect_scale": {
+          "type": "string",
+          "enum": [
+            "linear",
+            "log_odds",
+            "log_rate"
+          ],
+          "default": "linear"
+        }
+      },
+      "required": [
+        "qtl_dir",
+        "feature_id"
+      ]
+    },
+    "outputSchema": null,
+    "icons": null,
+    "annotations": null,
+    "meta": null,
+    "execution": null
+  },
+  {
+    "name": "run_qtl_mr",
+    "title": null,
+    "description": "QTL -> outcome MR (cis-MR for a molecular feature loaded via fetch_qtl)",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "feature_id": {
+          "type": "string"
+        },
+        "outcome_gwas_id": {
+          "type": "string"
+        },
+        "methods": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "wald_ratio",
+              "wald",
+              "ivw",
+              "ivw_fe",
+              "ivw_fixed_effects",
+              "ivw_mre",
+              "ivw_random_effects",
+              "mr_egger",
+              "weighted_median",
+              "simple_median",
+              "median",
+              "weighted_mode",
+              "maximum_likelihood",
+              "ml",
+              "mr_raps",
+              "raps"
+            ]
+          }
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "selection_id": {
+          "type": "string",
+          "description": "Immutable select_instruments result ID in this session. Explicitly links selection parameters and fingerprints; omitted IDs are recorded as unlinked preselected input."
+        },
+        "instrument_snps": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "seed": {
+          "type": "integer",
+          "default": 20260615
+        },
+        "n_bootstrap": {
+          "type": "integer",
+          "minimum": 2,
+          "default": 1000
+        },
+        "outcome_is_binary": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "required": [
+        "feature_id",
+        "outcome_gwas_id",
+        "instrument_snps"
+      ]
+    },
+    "outputSchema": null,
+    "icons": null,
+    "annotations": null,
+    "meta": null,
+    "execution": null
+  },
+  {
+    "name": "mediation_mr",
+    "title": null,
+    "description": "Two-step mediation MR (exposure -> mediator -> outcome) with delta-method indirect effect and proportion mediated",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "exposure_gwas_id": {
+          "type": "string"
+        },
+        "mediator_gwas_id": {
+          "type": "string"
+        },
+        "outcome_gwas_id": {
+          "type": "string"
+        },
+        "methods": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "wald_ratio",
+              "wald",
+              "ivw",
+              "ivw_fe",
+              "ivw_fixed_effects",
+              "ivw_mre",
+              "ivw_random_effects",
+              "mr_egger",
+              "weighted_median",
+              "simple_median",
+              "median",
+              "weighted_mode",
+              "maximum_likelihood",
+              "ml",
+              "mr_raps",
+              "raps"
+            ]
+          }
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "instrument_sets": {
+          "type": "object",
+          "properties": {
+            "exposure_outcome": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "exposure_mediator": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "mediator_outcome": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [
+            "exposure_outcome",
+            "exposure_mediator",
+            "mediator_outcome"
+          ],
+          "additionalProperties": false
+        },
+        "selection_ids": {
+          "type": "object",
+          "properties": {
+            "exposure_outcome": {
+              "type": "string"
+            },
+            "exposure_mediator": {
+              "type": "string"
+            },
+            "mediator_outcome": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "exposure_outcome",
+            "exposure_mediator",
+            "mediator_outcome"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "exposure_gwas_id",
+        "mediator_gwas_id",
+        "outcome_gwas_id"
+      ],
+      "anyOf": [
+        {
+          "required": [
+            "instrument_sets"
+          ]
+        },
+        {
+          "required": [
+            "selection_ids"
+          ]
+        }
+      ]
+    },
+    "outputSchema": null,
+    "icons": null,
+    "annotations": null,
+    "meta": null,
+    "execution": null
+  },
+  {
+    "name": "multi_exposure_mr",
+    "title": null,
+    "description": "Multiple exposures -> one outcome (multivariable MR), e.g. LDL+HDL+TG -> CHD",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "exposure_gwas_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "outcome_gwas_id": {
+          "type": "string"
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "instrument_snps": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Explicit common instrument union available in every exposure association table"
+        },
+        "selection_ids": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          },
+          "description": "Nonempty persisted selections defining the union; required if this session has recorded exposure selections"
+        }
+      },
+      "required": [
+        "exposure_gwas_ids",
+        "outcome_gwas_id",
+        "instrument_snps"
+      ]
+    },
+    "outputSchema": null,
+    "icons": null,
+    "annotations": null,
+    "meta": null,
+    "execution": null
+  },
+  {
+    "name": "multi_outcome_mr",
+    "title": null,
+    "description": "One exposure -> multiple outcomes with BH-FDR correction",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "exposure_gwas_id": {
+          "type": "string"
+        },
+        "outcome_gwas_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "methods": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "wald_ratio",
+              "wald",
+              "ivw",
+              "ivw_fe",
+              "ivw_fixed_effects",
+              "ivw_mre",
+              "ivw_random_effects",
+              "mr_egger",
+              "weighted_median",
+              "simple_median",
+              "median",
+              "weighted_mode",
+              "maximum_likelihood",
+              "ml",
+              "mr_raps",
+              "raps"
+            ]
+          }
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "instrument_snps": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Explicit preselected variant IDs; dense rows are never inferred as instruments. When this session has a saved selection, selection_id is required."
+        },
+        "selection_id": {
+          "type": "string",
+          "description": "Persisted selection reference in session_id; an empty selection cannot be estimated"
+        },
+        "selection_ids_by_outcome": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "exposure_gwas_id",
+        "outcome_gwas_ids"
+      ],
+      "anyOf": [
+        {
+          "required": [
+            "instrument_snps"
+          ]
+        },
+        {
+          "required": [
+            "selection_id"
+          ]
+        },
+        {
+          "required": [
+            "selection_ids_by_outcome"
+          ]
+        }
+      ]
+    },
+    "outputSchema": null,
+    "icons": null,
+    "annotations": null,
+    "meta": null,
+    "execution": null
+  },
+  {
+    "name": "import_summary_statistics",
+    "title": null,
+    "description": "Import a server-local CSV/TSV SNP association file with accession and checksum provenance. Accepts processed GEO-derived QTL/GWAS associations, not raw expression or genotype matrices. Beta must already be on the declared scale.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "dataset_id": {
+          "type": "string"
+        },
+        "accession": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_url": {
+          "type": "string",
+          "minLength": 1
+        },
+        "genome_build": {
+          "type": "string",
+          "enum": [
+            "GRCh37",
+            "GRCh38"
+          ]
+        },
+        "effect_scale": {
+          "type": "string",
+          "enum": [
+            "linear",
+            "log_odds",
+            "log_rate"
+          ]
+        },
+        "column_map": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "session_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "dataset_id",
+        "accession",
+        "source_url",
+        "genome_build",
+        "effect_scale"
+      ]
+    },
+    "outputSchema": null,
+    "icons": null,
+    "annotations": null,
+    "meta": null,
+    "execution": null
+  }
+]

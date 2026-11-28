@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Search, ChevronRight, Database, Users, FileText, KeyRound } from 'lucide-react';
 import { useStore } from '../store';
-import { searchGwas, createSession, recommendMethods, setOpenGwasJwt } from '../mcp';
+import { searchGwas, createSession, recommendMethods, setOpenGwasJwt, getOpenGwasJwt } from '../mcp';
 import type { GWASResult, MethodRecommendation } from '../types';
 
 export default function StudyDesign() {
@@ -17,7 +17,7 @@ export default function StudyDesign() {
   } = useStore();
 
   const [hypothesis, setHypothesis] = useState('');
-  const [openGwasToken, setOpenGwasToken] = useState('');
+  const [openGwasToken, setOpenGwasToken] = useState(getOpenGwasJwt());
   const [methodsRec, setMethodsRec] = useState<MethodRecommendation | null>(null);
 
   const handleSearchExposure = async () => {
@@ -113,6 +113,7 @@ export default function StudyDesign() {
           </a>
         </div>
 
+        <p className="text-xs text-slate-600">Instrument selection uses OpenGWAS LD clumping when a token is supplied; failures stop the analysis. Without a token it uses explicitly labeled distance pruning. Outcome associations are requested for the selected exposure SNPs.</p>
         {/* Hypothesis */}
         <div className="mb-6">
           <label className="block text-sm font-medium text-slate-700 mb-1">

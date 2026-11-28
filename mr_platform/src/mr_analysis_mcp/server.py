@@ -1675,7 +1675,7 @@ async def list_tools() -> List[Tool]:
                 "outcome_gwas_id": {"type": "string", "description": "Outcome GWAS ID"},
             }, "required": ["exposure_gwas_ids", "outcome_gwas_id"]
         }),
-        Tool(name="bidirectional_mr", description="Bidirectional MR: estimate causal effects in both directions with Steiger testing", inputSchema={
+        Tool(name="bidirectional_mr", description="Compare nominal MR associations in both directions using separate persisted selections. Steiger screening is unavailable; these patterns do not identify causal direction.", inputSchema={
             "type": "object", "properties": {
                 "trait_a_gwas_id": {"type": "string"},
                 "trait_b_gwas_id": {"type": "string"},

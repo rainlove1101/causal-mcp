@@ -10,10 +10,39 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import hashlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from typing import Any
 
-from mr_analysis_mcp.server import call_tool, opengwas_jwt_context
+from mr_analysis_mcp.server import call_tool, opengwas_jwt_context, SESSION_DIR
+
+WEB_TOOLS = frozenset({'search_gwas', 'fetch_gwas', 'select_instruments', 'run_mr',
+    'sensitivity_analysis', 'recommend_methods', 'create_session',
+    'get_session_summary', 'generate_report', 'export_session'})
+
+
+def _download_artifact(name: str, arguments: dict, content: list) -> dict | None:
+    """Carry a saved artifact in an HTTP-only envelope without changing the MCP result."""
+    if name not in {'generate_report', 'export_session'} or not content:
+        return None
+    result = json.loads(content[0].text)
+    if 'error' in result:
+        return None
+    key = 'report_path' if name == 'generate_report' else 'export_path'
+    path = Path(result[key]).resolve(strict=True)
+    root = Path(SESSION_DIR).resolve(strict=True)
+    session_id = str(arguments.get('session_id', ''))
+    artifact_id = str(result.get('artifact_id', ''))
+    if (not path.is_relative_to(root) or not path.is_file() or not session_id or
+            not artifact_id or not path.name.startswith(session_id + '_') or artifact_id not in path.name):
+        raise ValueError('Artifact is outside this saved session')
+    raw = path.read_bytes()
+    expected = result.get('report_sha256') if name == 'generate_report' else result.get('sha256')
+    checksum = hashlib.sha256(raw).hexdigest()
+    if expected != checksum:
+        raise ValueError('Saved artifact checksum mismatch')
+    return {'filename': path.name, 'content_utf8': raw.decode('utf-8'), 'sha256': checksum}
 
 
 def _response(status: int, payload: dict[str, Any]) -> tuple[int, bytes]:
@@ -40,9 +69,12 @@ async def _call_tool_json(payload: dict[str, Any]) -> tuple[int, bytes]:
     opengwas_jwt = str(arguments.pop("opengwas_jwt", ""))
     if not name:
         return _response(400, {"isError": True, "content": [{"type": "text", "text": "Missing tool name"}]})
+    if name not in WEB_TOOLS:
+        return _response(403, {"isError": True, "content": [{"type": "text", "text": "Tool unavailable in the browser adapter; use the documented trusted stdio workflow"}]})
 
     with opengwas_jwt_context(opengwas_jwt):
         content = await call_tool(name, arguments)
+    artifact = _download_artifact(name, arguments, content)
     return _response(
         200,
         {
@@ -50,6 +82,7 @@ async def _call_tool_json(payload: dict[str, Any]) -> tuple[int, bytes]:
             "id": payload.get("id"),
             "content": [item.model_dump() if hasattr(item, "model_dump") else item.__dict__ for item in content],
             "isError": any(_is_tool_error(item) for item in content),
+            **({"artifact": artifact} if artifact is not None else {}),
         },
     )
 

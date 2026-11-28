@@ -1,3 +1,3 @@
 """MR Analysis MCP Server - Automated Mendelian Randomization Platform."""
 
-__version__ = "0.1.12"
+__version__ = "0.1.13"

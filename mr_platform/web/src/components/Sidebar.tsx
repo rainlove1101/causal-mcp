@@ -25,7 +25,7 @@ export default function Sidebar() {
           <Activity size={20} className="text-primary-400" />
           Causal-MCP
         </h1>
-        <p className="text-xs text-slate-500 mt-1">Agent-ready causal MR</p>
+        <p className="text-xs text-slate-500 mt-1">MR research tools</p>
       </div>
 
       {/* Session info */}

@@ -40,6 +40,7 @@ export interface PleiotropyResult {
 }
 
 export interface MRAnalysisOutput {
+  analysis_id?: string;
   primary_method: string;
   primary_beta: number | null;
   primary_se: number | null;
@@ -124,6 +125,7 @@ export interface SensitivityResult {
 }
 
 export interface IVSelectionResult {
+  selection_id?: string;
   n_instruments: number;
   instruments: Array<{
     rsid: string;

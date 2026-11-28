@@ -1,0 +1,8 @@
+{
+  "version": "0.1.18",
+  "mr_methods_sha256": "20d8c4a9fb8c42fd5c0b326de0fafa414553dc837695ebfe0aa5b68ebbcff221",
+  "mr_methods_identical_to_validated_0.1.17": true,
+  "changes": "QTL source metadata and permission boundary; general-only molecular association; withdrawn target scores/cis labels; recommendation wording",
+  "selected_frozen_scientific_results_changed": false,
+  "reference_checks_retained": "Actual 0.1.17 R rerun, not relabeled as a new 0.1.18 R run"
+}

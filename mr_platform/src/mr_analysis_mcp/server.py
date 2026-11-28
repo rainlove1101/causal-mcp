@@ -1413,15 +1413,15 @@ async def handle_recommend_methods(arguments: Dict) -> List[TextContent]:
     if n_iv_expected >= 10 and pleio_risk in ("moderate", "high"):
         recs.append({
             "method": "Weighted Median",
-            "why": "Robust to up to 50% invalid instruments; good choice when pleiotropy is suspected",
-            "limitations": "Requires at least 10 instruments for reliable bootstrap SE",
+            "why": "Consistency requires more than 50% of the total weight to come from valid instruments",
+            "limitations": "Bootstrap precision depends on instrument strength, weight concentration and instrument count; no SNP-count threshold guarantees reliability",
         })
 
     if n_iv_expected >= 5 and pleio_risk in ("moderate", "high"):
         recs.append({
             "method": "MR-Egger",
             "why": "Allows all instruments to be pleiotropic under the InSIDE assumption",
-            "limitations": "Low power when I²_GX is small (< 0.9); requires ≥ 3 instruments",
+            "limitations": "Low power when I²_GX is small (< 90% on the engine percent scale); requires ≥ 3 instruments",
         })
 
     if n_iv_expected >= 5:
@@ -1450,7 +1450,7 @@ async def handle_recommend_methods(arguments: Dict) -> List[TextContent]:
 
     add_checks = []
     if n_iv_expected < 10:
-        add_checks.append("Check F-statistics carefully — weak instrument bias more likely with < 10 IVs")
+        add_checks.append("Inspect F-statistics and weight concentration; a small instrument count alone does not establish weak instruments")
     if out_type == "binary":
         add_checks.append("Report OR with 95% CI alongside beta; consider non-linear MR methods")
     if heritability < 0.05:
@@ -1496,6 +1496,9 @@ async def handle_fetch_qtl(arguments: Dict) -> List[TextContent]:
             cis_window_kb=arguments.get("cis_window_kb"),
             tss=arguments.get("tss"),
             gene_chromosome=arguments.get("gene_chromosome"),
+            data_mode=arguments.get("data_mode"),
+            provenance=arguments.get("provenance"),
+            allow_demo=arguments.get("allow_demo", False),
             sample_size=arguments.get("sample_size"),
             column_map=arguments.get("column_map"),
         )
@@ -1503,16 +1506,20 @@ async def handle_fetch_qtl(arguments: Dict) -> List[TextContent]:
         return [TextContent(type="text", text=json.dumps(
             {"error": str(e), "status": "skipped_external"}))]
 
-    loaded_qtl[feature] = qtl
     # Also expose as a GWAS-like frame so downstream MR/coloc tools can use it
     qtl_frame = qtl.to_dataframe()
     from mr_analysis_mcp.data.qtl_sources import _find_feature_file
     source_path = _find_feature_file(Path(directory), feature)
     qtl_frame.attrs["sample_size"] = qtl.sample_size
-    qtl_frame.attrs["provenance"] = {"source":source,"feature_id":feature,"path":str(source_path),
-        "sha256":hashlib.sha256(source_path.read_bytes()).hexdigest(),"data_mode":"local-qtl-association-file",
-        "genome_build":arguments.get("genome_build"),"effect_scale":arguments.get("effect_scale","linear")}
-    qtl_frame.attrs["provenance"].update(qtl.metadata)
+    from mr_analysis_mcp.data.source_metadata import with_source_metadata
+    qtl_frame.attrs["provenance"] = deepcopy(qtl.metadata.get("provenance", {}))
+    scientific = {k:arguments[k] for k in ["genome_build", "effect_scale"] if arguments.get(k) is not None}
+    qtl_frame = with_source_metadata(qtl_frame, scientific)
+    qtl_frame.attrs["provenance"].update({"source":source,"feature_id":feature,"path":str(source_path),
+        "sha256":hashlib.sha256(source_path.read_bytes()).hexdigest()})
+    qtl_frame.attrs["provenance"].update({k:v for k,v in qtl.metadata.items() if k!="provenance"})
+    qtl_frame.attrs["retrieval"] = {"kind":"local-qtl-association-file","identity_certified":False}
+    loaded_qtl[feature] = qtl
     loaded_gwas[f"qtl:{feature}"] = qtl_frame
     return [TextContent(type="text", text=json.dumps({
         "feature_id": feature, "qtl_type": qtl.qtl_type, "source": qtl.source,
@@ -1523,6 +1530,9 @@ async def handle_fetch_qtl(arguments: Dict) -> List[TextContent]:
         "frequency_semantics": qtl.metadata.get("frequency_semantics"),
         "explicit_column_map": qtl.metadata.get("explicit_column_map", {}),
         "cis_filter": qtl.metadata.get("cis_filter"),
+        "data_mode": qtl_frame.attrs["provenance"]["data_mode"],
+        "provenance": qtl_frame.attrs["provenance"],
+        "retrieval_kind": "local-qtl-association-file",
     }, indent=2, default=str))]
 
 
@@ -1749,7 +1759,7 @@ async def list_tools() -> List[Tool]:
                 "fdr_method": {"type": "string", "enum": ["bh", "bonferroni"], "default": "bh"},
             }, "required": ["exposure_gwas_id"]
         }),
-        Tool(name="drug_target_mr", description="Drug target MR: cis-MR + druggability check + target prioritization score", inputSchema={
+        Tool(name="drug_target_mr", description="General molecular-association MR with a caller-supplied gene label. Gene/cis identity is unverified; target scoring and druggability conclusions are unavailable", inputSchema={
             "type": "object", "properties": {
                 "protein_qtl_gwas_id": {"type": "string", "description": "pQTL/eQTL GWAS ID for the protein target"},
                 "disease_gwas_id": {"type": "string", "description": "Disease outcome GWAS ID"},
@@ -1783,6 +1793,11 @@ async def list_tools() -> List[Tool]:
                 "cis_window_kb": {"type": "integer", "minimum":0, "description": "Keep only variants on gene_chromosome within this TSS window; requires chromosome/position columns, tss and gene_chromosome"},
                 "tss": {"type": "integer", "minimum":1, "description": "Transcription start site position for cis filtering"},
                 "gene_chromosome": {"type":["string","integer"], "description":"Explicit target chromosome for a requested cis window, e.g. 1 or chr1"},
+                "data_mode": {"type":"string", "description":"Declared input origin; unknown if absent. Synthetic/demo/simulation requires allow_demo=true."},
+                "provenance": {"type":"object", "description":"Source declarations including accession, source_url, data_mode, genome_build and effect_scale; conflicts with sidecars or explicit arguments fail."},
+                "allow_demo": {"type":"boolean", "default":False},
+                "genome_build": {"type":"string", "enum":["GRCh37","GRCh38"]},
+                "effect_scale": {"type":"string", "enum":["linear","log_odds","log_rate"]},
                 "column_map": {"type":"object", "additionalProperties":{"type":"string"}, "description":"Canonical QTL field to source column. AF/freq require an explicit effect-allele-frequency declaration; MAF must first be converted using known allele identity."},
             }, "required": ["qtl_dir", "feature_id"]
         }),

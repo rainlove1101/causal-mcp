@@ -36,101 +36,13 @@ def strong_pqtl_input() -> MRInput:
     )
 
 
-class TestDrugTargetMRScoring:
-    """Tests for the 100-point C2 scoring system."""
-
-    def test_high_pp_h4_yields_high_priority(self, strong_pqtl_input):
-        coloc = _make_coloc_result(0.9)
-        result = drug_target_mr_analysis(
-            protein_qtl_data=strong_pqtl_input,
-            disease_gwas_data=strong_pqtl_input,
-            gene_name="PCSK9",
-            coloc_result=coloc,
-        )
-        assert result["prioritization_priority"] == "high"
-        assert result["score_breakdown"]["colocalization"] == 20
-        assert result["coloc_pp_h4"] == pytest.approx(0.9)
-
-    def test_low_pp_h4_lowers_score_and_priority(self, strong_pqtl_input):
-        coloc_high = _make_coloc_result(0.9)
-        coloc_low = _make_coloc_result(0.1)
-        r_high = drug_target_mr_analysis(
-            protein_qtl_data=strong_pqtl_input,
-            disease_gwas_data=strong_pqtl_input,
-            gene_name="PCSK9",
-            coloc_result=coloc_high,
-        )
-        r_low = drug_target_mr_analysis(
-            protein_qtl_data=strong_pqtl_input,
-            disease_gwas_data=strong_pqtl_input,
-            gene_name="PCSK9",
-            coloc_result=coloc_low,
-        )
-        assert r_low["prioritization_score"] < r_high["prioritization_score"]
-        assert r_low["prioritization_priority"] in ("medium", "low")
-        assert r_high["prioritization_priority"] == "high"
-        assert r_low["score_breakdown"]["colocalization"] == 0
-
-    def test_no_coloc_scores_zero_for_colocalization(self, strong_pqtl_input):
-        result = drug_target_mr_analysis(
-            protein_qtl_data=strong_pqtl_input,
-            disease_gwas_data=strong_pqtl_input,
-            gene_name="PCSK9",
-            coloc_result=None,
-        )
-        assert result["score_breakdown"]["colocalization"] == 0
-        assert "coloc_pp_h4" not in result
-
-    def test_score_breakdown_sums_to_total(self, strong_pqtl_input):
-        coloc = _make_coloc_result(0.85)
-        result = drug_target_mr_analysis(
-            protein_qtl_data=strong_pqtl_input,
-            disease_gwas_data=strong_pqtl_input,
-            gene_name="PCSK9",
-            coloc_result=coloc,
-        )
-        assert sum(result["score_breakdown"].values()) == result["prioritization_score"]
-
-    def test_phe_mr_safety_adds_points(self, strong_pqtl_input):
-        r_safe = drug_target_mr_analysis(
-            protein_qtl_data=strong_pqtl_input,
-            disease_gwas_data=strong_pqtl_input,
-            gene_name="PCSK9",
-            phe_mr_safety={"safe": True},
-        )
-        r_none = drug_target_mr_analysis(
-            protein_qtl_data=strong_pqtl_input,
-            disease_gwas_data=strong_pqtl_input,
-            gene_name="PCSK9",
-        )
-        assert r_safe["score_breakdown"]["phe_mr_safety"] == 10
-        assert r_none["score_breakdown"]["phe_mr_safety"] == 0
-        assert r_safe["prioritization_score"] == r_none["prioritization_score"] + 10
-
-    def test_cross_ancestry_adds_points(self, strong_pqtl_input):
-        r_yes = drug_target_mr_analysis(
-            protein_qtl_data=strong_pqtl_input,
-            disease_gwas_data=strong_pqtl_input,
-            gene_name="PCSK9",
-            cross_ancestry_consistent=True,
-        )
-        r_no = drug_target_mr_analysis(
-            protein_qtl_data=strong_pqtl_input,
-            disease_gwas_data=strong_pqtl_input,
-            gene_name="PCSK9",
-            cross_ancestry_consistent=None,
-        )
-        assert r_yes["score_breakdown"]["cross_ancestry"] == 10
-        assert r_no["score_breakdown"]["cross_ancestry"] == 0
-
-    def test_score_total_max_100(self, strong_pqtl_input):
-        coloc = _make_coloc_result(0.95)
-        result = drug_target_mr_analysis(
-            protein_qtl_data=strong_pqtl_input,
-            disease_gwas_data=strong_pqtl_input,
-            gene_name="PCSK9",
-            coloc_result=coloc,
-            phe_mr_safety={"safe": True},
-            cross_ancestry_consistent=True,
-        )
-        assert result["prioritization_score"] <= 100
+class TestMolecularAssociationScope:
+    """Unverified gene labels and supplied flags cannot produce target scores."""
+    @pytest.mark.parametrize('options', [dict(coloc_result=_make_coloc_result(.9)),dict(coloc_result=_make_coloc_result(.1)),dict(coloc_result=None),dict(phe_mr_safety={'safe':True}),dict(cross_ancestry_consistent=True),dict(druggable_genome_filter=False),dict(coloc_result=_make_coloc_result(.95),phe_mr_safety={'safe':True},cross_ancestry_consistent=True)])
+    def test_unverified_gene_has_no_cis_label_or_score(self, strong_pqtl_input, options):
+        result=drug_target_mr_analysis(strong_pqtl_input,strong_pqtl_input,'PCSK9',**options)
+        assert result['cis_status']=='unverified'
+        assert result['gene_identity_status']=='caller_supplied_unverified'
+        assert result['prioritization_score'] is None and result['prioritization_priority'] is None
+        assert 'cis_mr_result' not in result and 'score_breakdown' not in result
+        assert result['association_mr_result']['primary_beta'] is not None

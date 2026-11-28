@@ -40,7 +40,7 @@ def test_equal_weight_median_and_permutation_invariance():
 def test_single_method_diagnostic_and_score_do_not_claim_agreement():
     inp=MRInput(np.array([.2]),np.array([.01]),np.array([.1]),np.array([.01]),['rs1'])
     assert run_mr_analysis(inp,methods=['ivw']).diagnostics['consistent_across_methods'] is None
-    assert drug_target_mr_analysis(inp,inp,'PCSK9',methods=['ivw'])['score_breakdown']['method_consistency']==0
+    assert drug_target_mr_analysis(inp,inp,'PCSK9',methods=['ivw'])['prioritization_score'] is None
 
 @pytest.mark.parametrize('methods',[[],['not_an_estimator']])
 def test_empty_or_unknown_method_is_error(methods):

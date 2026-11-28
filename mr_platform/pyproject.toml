@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mr-analysis-mcp"
-version = "0.1.17"
+version = "0.1.18"
 description = "MCP Server for automated Mendelian Randomization analysis"
 readme = "README.md"
 requires-python = ">=3.10"

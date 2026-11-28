@@ -6,22 +6,22 @@
     },
     "isError": false,
     "result": {
-      "session_id": "mr_b2c0436171",
-      "created_at": "2026-11-29T01:04:14.616421",
-      "expires_at": "2026-12-29T01:04:14.616429",
+      "session_id": "mr_fbfbe16251",
+      "created_at": "2026-11-29T01:44:31.066718",
+      "expires_at": "2026-12-29T01:44:31.066725",
       "_audit": {
-        "call_id": "f3d1c9f3849e4fb385bd9552a73ada9e",
-        "result_sha256": "18ff259e88f5929042d278da8eb52eb1869d8725a712c2b99815a65d8c154198",
-        "record_path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev9\\revision\\v9\\qa\\protocol_0.1.17\\audit\\tool_calls.jsonl",
+        "call_id": "b4c976c60d514a0db712c716e710c640",
+        "result_sha256": "534b95b01af07c18a9125a2c89d807f178db0ec57e49aa1269dd103259438136",
+        "record_path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev9\\revision\\v9\\qa\\protocol_0.1.18\\audit\\tool_calls.jsonl",
         "analysis_id": null
       }
     },
-    "elapsed_seconds": 0.006366700050421059
+    "elapsed_seconds": 0.005694499996025115
   },
   {
     "tool": "search_gwas",
     "arguments": {
-      "session_id": "mr_b2c0436171",
+      "session_id": "mr_fbfbe16251",
       "trait_keyword": "body mass index"
     },
     "isError": false,
@@ -63,19 +63,19 @@
       "n_results": 2,
       "source": "Built-in catalog (instant). Set OPENGWAS_JWT + use_api=true for live OpenGWAS search.",
       "_audit": {
-        "call_id": "03834a0664b6494c93c9f646186f560a",
+        "call_id": "5b9df6f3aa9e48d99a9f537c24e4b5ec",
         "result_sha256": "1e8c7cfb0f19c88472d1e526aa83b6959ade69c5a097c4559144d5bfa91c4c2d",
-        "record_path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev9\\revision\\v9\\qa\\protocol_0.1.17\\audit\\tool_calls.jsonl",
+        "record_path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev9\\revision\\v9\\qa\\protocol_0.1.18\\audit\\tool_calls.jsonl",
         "analysis_id": null
       }
     },
-    "elapsed_seconds": 0.005038700008299202
+    "elapsed_seconds": 0.004500800045207143
   },
   {
     "tool": "import_summary_statistics",
     "arguments": {
-      "session_id": "mr_b2c0436171",
-      "path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev9\\revision\\v9\\qa\\protocol_0.1.17\\fixtures\\exposure.csv",
+      "session_id": "mr_fbfbe16251",
+      "path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev9\\revision\\v9\\qa\\protocol_0.1.18\\fixtures\\exposure.csv",
       "dataset_id": "exposure",
       "accession": "SYNTHETIC-PROTOCOL-FIXTURE",
       "source_url": "urn:causal-mcp:synthetic-fixture",
@@ -92,26 +92,26 @@
       "genome_build": "GRCh37",
       "effect_scale": "linear",
       "data_mode": "synthetic-demo",
-      "path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev9\\revision\\v9\\qa\\protocol_0.1.17\\fixtures\\exposure.csv",
+      "path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev9\\revision\\v9\\qa\\protocol_0.1.18\\fixtures\\exposure.csv",
       "sha256": "0f45a870a925b3b5eba6e09cb381a7941dda7eca445b2ca9035f7679e1048418",
       "retrieval_kind": "local-association-file",
       "n_variants": 20,
       "column_map": {},
       "frequency_semantics": "not_supplied",
       "_audit": {
-        "call_id": "cbc09245b2db46d48ca8d10df5f899d0",
-        "result_sha256": "b4343c5358408c7211147060541b4d5c7e8ed794083eaa979eb8870e4b1038ad",
-        "record_path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev9\\revision\\v9\\qa\\protocol_0.1.17\\audit\\tool_calls.jsonl",
+        "call_id": "964044a49aa340bd8beae8e75e67c6ae",
+        "result_sha256": "f81e9e7d5ea3f1373932cd31415290d0b3f6cd9f47f00d931727b44d6712717c",
+        "record_path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev9\\revision\\v9\\qa\\protocol_0.1.18\\audit\\tool_calls.jsonl",
         "analysis_id": null
       }
     },
-    "elapsed_seconds": 0.01138320000609383
+    "elapsed_seconds": 0.011540899984538555
   },
   {
     "tool": "import_summary_statistics",
     "arguments": {
-      "session_id": "mr_b2c0436171",
-      "path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev9\\revision\\v9\\qa\\protocol_0.1.17\\fixtures\\outcome.csv",
+      "session_id": "mr_fbfbe16251",
+      "path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev9\\revision\\v9\\qa\\protocol_0.1.18\\fixtures\\outcome.csv",
       "dataset_id": "outcome",
       "accession": "SYNTHETIC-PROTOCOL-FIXTURE",
       "source_url": "urn:causal-mcp:synthetic-fixture",
@@ -128,25 +128,25 @@
       "genome_build": "GRCh37",
       "effect_scale": "linear",
       "data_mode": "synthetic-demo",
-      "path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev9\\revision\\v9\\qa\\protocol_0.1.17\\fixtures\\outcome.csv",
+      "path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev9\\revision\\v9\\qa\\protocol_0.1.18\\fixtures\\outcome.csv",
       "sha256": "e192ea8e59cad34dcd3ad1a73d2b8a9234d06e3f2d0831e60a59688539f9149d",
       "retrieval_kind": "local-association-file",
       "n_variants": 20,
       "column_map": {},
       "frequency_semantics": "not_supplied",
       "_audit": {
-        "call_id": "35aa61bb07934f4496b485c0cab1db8b",
-        "result_sha256": "3bbc3240f35f457cec03e3376bdaa4af4a66676b76b7258cb3d2795ddf48bbaf",
-        "record_path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev9\\revision\\v9\\qa\\protocol_0.1.17\\audit\\tool_calls.jsonl",
+        "call_id": "6a1917be2a5a407f8e55b4053a31c8db",
+        "result_sha256": "ebe2989409a9cab81f52ff29adbefe9800e52c15472ac70afeb7c2309142d220",
+        "record_path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev9\\revision\\v9\\qa\\protocol_0.1.18\\audit\\tool_calls.jsonl",
         "analysis_id": null
       }
     },
-    "elapsed_seconds": 0.009811900032218546
+    "elapsed_seconds": 0.011689500010106713
   },
   {
     "tool": "select_instruments",
     "arguments": {
-      "session_id": "mr_b2c0436171",
+      "session_id": "mr_fbfbe16251",
       "exposure_gwas_id": "exposure",
       "clumping": "distance",
       "ld_clump_kb": 500,
@@ -418,21 +418,21 @@
         "clumping_method": "distance",
         "ld_reference_note": "Distance-based clumping (no LD reference). Configure an LD clumper for publication-grade results."
       },
-      "selection_id": "selection_051521bc24404473955a1794ba072976",
+      "selection_id": "selection_97e7676e4b134937a10a5200af346aaf",
       "selection_persisted": true,
       "_audit": {
-        "call_id": "fafbe8302ad24116aed2315c88ca63c5",
-        "result_sha256": "648969d2124b931e9655515c27abdc0dae62da292071c0f446550ce3ca10a8ce",
-        "record_path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev9\\revision\\v9\\qa\\protocol_0.1.17\\audit\\tool_calls.jsonl",
+        "call_id": "fbd28f65778f432f8b75126a2b82016a",
+        "result_sha256": "151a5f2e96cbe61cc057bcb1b1a6e97079edad7b064fccdb2ae75adedc20db3e",
+        "record_path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev9\\revision\\v9\\qa\\protocol_0.1.18\\audit\\tool_calls.jsonl",
         "analysis_id": null
       }
     },
-    "elapsed_seconds": 0.011746700038202107
+    "elapsed_seconds": 0.017006799986120313
   },
   {
     "tool": "run_mr",
     "arguments": {
-      "session_id": "mr_b2c0436171",
+      "session_id": "mr_fbfbe16251",
       "exposure_gwas_id": "exposure",
       "outcome_gwas_id": "outcome",
       "instrument_snps": [
@@ -457,7 +457,7 @@
         "rs18",
         "rs19"
       ],
-      "selection_id": "selection_051521bc24404473955a1794ba072976",
+      "selection_id": "selection_97e7676e4b134937a10a5200af346aaf",
       "methods": [
         "ivw"
       ],
@@ -512,18 +512,18 @@
         "model_selection": "IVW fixed switches to MRE if I2 > 50%; actual method returned"
       },
       "_audit": {
-        "call_id": "f7b7c7d214db448aadd28c9b30173cf5",
+        "call_id": "c3b14e9f89f740ec9bde25c9526e8c6e",
         "result_sha256": "32fc618ef2d73aba66b2e81601b80444981faeaec45b4c3f9265d9165b2a3372",
-        "record_path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev9\\revision\\v9\\qa\\protocol_0.1.17\\audit\\tool_calls.jsonl",
+        "record_path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev9\\revision\\v9\\qa\\protocol_0.1.18\\audit\\tool_calls.jsonl",
         "analysis_id": "mr_0"
       }
     },
-    "elapsed_seconds": 0.0162576999864541
+    "elapsed_seconds": 0.017517700034659356
   },
   {
     "tool": "run_mr",
     "arguments": {
-      "session_id": "mr_b2c0436171",
+      "session_id": "mr_fbfbe16251",
       "exposure_gwas_id": "exposure",
       "outcome_gwas_id": "outcome",
       "instrument_snps": [
@@ -548,7 +548,7 @@
         "rs18",
         "rs19"
       ],
-      "selection_id": "selection_051521bc24404473955a1794ba072976",
+      "selection_id": "selection_97e7676e4b134937a10a5200af346aaf",
       "methods": [
         "ivw"
       ],
@@ -603,18 +603,18 @@
         "model_selection": "IVW fixed switches to MRE if I2 > 50%; actual method returned"
       },
       "_audit": {
-        "call_id": "5991990585de418298c85a93957e0594",
+        "call_id": "de85eeffbb5e4aaf94842c66a244683f",
         "result_sha256": "32fc618ef2d73aba66b2e81601b80444981faeaec45b4c3f9265d9165b2a3372",
-        "record_path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev9\\revision\\v9\\qa\\protocol_0.1.17\\audit\\tool_calls.jsonl",
+        "record_path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev9\\revision\\v9\\qa\\protocol_0.1.18\\audit\\tool_calls.jsonl",
         "analysis_id": "mr_1"
       }
     },
-    "elapsed_seconds": 0.017614200012758374
+    "elapsed_seconds": 0.013855199969839305
   },
   {
     "tool": "run_mr",
     "arguments": {
-      "session_id": "mr_b2c0436171",
+      "session_id": "mr_fbfbe16251",
       "exposure_gwas_id": "exposure",
       "outcome_gwas_id": "outcome",
       "instrument_snps": [
@@ -624,7 +624,7 @@
         "rs3",
         "rs4"
       ],
-      "selection_id": "selection_051521bc24404473955a1794ba072976",
+      "selection_id": "selection_97e7676e4b134937a10a5200af346aaf",
       "methods": [
         "ivw"
       ],
@@ -679,24 +679,24 @@
         "model_selection": "IVW fixed switches to MRE if I2 > 50%; actual method returned"
       },
       "_audit": {
-        "call_id": "11ce0645d6054eaf96dbcd6fdcf0de69",
+        "call_id": "f155a23142884269a264b1a46c112a00",
         "result_sha256": "324580df79c0479e95a67f012b5e351f69d45bb8ec1ebdd9ce62e3d675408357",
-        "record_path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev9\\revision\\v9\\qa\\protocol_0.1.17\\audit\\tool_calls.jsonl",
+        "record_path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev9\\revision\\v9\\qa\\protocol_0.1.18\\audit\\tool_calls.jsonl",
         "analysis_id": "mr_2"
       }
     },
-    "elapsed_seconds": 0.018263400008436292
+    "elapsed_seconds": 0.019802400027401745
   },
   {
     "tool": "generate_report",
     "arguments": {
-      "session_id": "mr_b2c0436171",
+      "session_id": "mr_fbfbe16251",
       "format": "md"
     },
     "isError": false,
     "result": {
       "analysis_id": "mr_2",
-      "artifact_id": "5c130dc4114d44188774aded6645b111",
+      "artifact_id": "711654fddd1b49dcbca9f1d116284f60",
       "evidence": {
         "analysis_id": "mr_2",
         "context": {
@@ -710,7 +710,7 @@
             "rs4"
           ],
           "arguments": {
-            "session_id": "mr_b2c0436171",
+            "session_id": "mr_fbfbe16251",
             "exposure_gwas_id": "exposure",
             "outcome_gwas_id": "outcome",
             "instrument_snps": [
@@ -720,7 +720,7 @@
               "rs3",
               "rs4"
             ],
-            "selection_id": "selection_051521bc24404473955a1794ba072976",
+            "selection_id": "selection_97e7676e4b134937a10a5200af346aaf",
             "methods": [
               "ivw"
             ],
@@ -734,8 +734,8 @@
             "rs4"
           ],
           "data_fingerprints": {
-            "exposure": "95401a1a5d48004887a8af26440127c467c4de320ed9a40c6f5d1a94eeddaddc",
-            "outcome": "50298528fade516725ff11e899f956432f1ecf36b20d88764f184edc532ecbd3"
+            "exposure": "3b7ff9cc5623ec82c24b26da8705227e02287a76bc44a16180574e0e3e8f0c49",
+            "outcome": "03cf31b7e4dd679c7dcfa391bf4e7827d0912bef594756f932daf68f57844a78"
           },
           "data_provenance": {
             "exposure": {
@@ -746,7 +746,7 @@
                 "genome_build": "GRCh37",
                 "effect_scale": "linear",
                 "data_mode": "synthetic-demo",
-                "path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev9\\revision\\v9\\qa\\protocol_0.1.17\\fixtures\\exposure.csv",
+                "path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev9\\revision\\v9\\qa\\protocol_0.1.18\\fixtures\\exposure.csv",
                 "sha256": "0f45a870a925b3b5eba6e09cb381a7941dda7eca445b2ca9035f7679e1048418",
                 "retrieval_kind": "local-association-file",
                 "n_variants": 20,
@@ -762,7 +762,7 @@
                 "genome_build": "GRCh37",
                 "effect_scale": "linear",
                 "data_mode": "synthetic-demo",
-                "path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev9\\revision\\v9\\qa\\protocol_0.1.17\\fixtures\\outcome.csv",
+                "path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev9\\revision\\v9\\qa\\protocol_0.1.18\\fixtures\\outcome.csv",
                 "sha256": "e192ea8e59cad34dcd3ad1a73d2b8a9234d06e3f2d0831e60a59688539f9149d",
                 "retrieval_kind": "local-association-file",
                 "n_variants": 20,
@@ -799,16 +799,16 @@
             }
           ],
           "selection": {
-            "selection_id": "selection_051521bc24404473955a1794ba072976",
+            "selection_id": "selection_97e7676e4b134937a10a5200af346aaf",
             "arguments": {
-              "session_id": "mr_b2c0436171",
+              "session_id": "mr_fbfbe16251",
               "exposure_gwas_id": "exposure",
               "clumping": "distance",
               "ld_clump_kb": 500,
               "steiger_filter": false
             },
             "data_fingerprints": {
-              "exposure": "95401a1a5d48004887a8af26440127c467c4de320ed9a40c6f5d1a94eeddaddc"
+              "exposure": "3b7ff9cc5623ec82c24b26da8705227e02287a76bc44a16180574e0e3e8f0c49"
             },
             "selected_snps": [
               "rs0",
@@ -853,7 +853,7 @@
               "clumping_method": "distance",
               "ld_reference_note": "Distance-based clumping (no LD reference). Configure an LD clumper for publication-grade results."
             },
-            "call_id": "fafbe8302ad24116aed2315c88ca63c5"
+            "call_id": "fbd28f65778f432f8b75126a2b82016a"
           },
           "selection_status": "linked_by_id_and_fingerprint",
           "harmonisation": {
@@ -865,16 +865,16 @@
             "removal_reasons": []
           },
           "coloc_result_ids": [],
-          "mr_call_id": "11ce0645d6054eaf96dbcd6fdcf0de69"
+          "mr_call_id": "f155a23142884269a264b1a46c112a00"
         },
         "colocalization": null,
         "colocalization_status": "not_performed"
       },
-      "report_path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev9\\revision\\v9\\qa\\protocol_0.1.17\\sessions\\mr_b2c0436171_mr_2_en_5c130dc4114d44188774aded6645b111_report.md",
+      "report_path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev9\\revision\\v9\\qa\\protocol_0.1.18\\sessions\\mr_fbfbe16251_mr_2_en_711654fddd1b49dcbca9f1d116284f60_report.md",
       "format": "md",
       "language": "en",
-      "report_preview": "# Mendelian randomization analysis report\n\n**Synthetic/demo software check. These outputs provide no biological evidence.**\n\n- Study: Synthetic protocol validation\n- Session: mr_b2c0436171\n- Analysis: mr_2\n- Exposure / outcome: exposure / outcome\n\n## Primary result\n\n| Metric | Value |\n|---|---|\n| primary_method | IVW (fixed effects) |\n| primary_beta | 0.2726919268274484 |\n| primary_se | 0.09061241697328329 |\n| primary_pval | 0.002617364754394169 |\n| primary_ci | [0.09509485300768727, 0.45028900064720956] |\n\n## Evidence-linked interpretation\n\nSummary for researchers:\n\n- Nominally significant synthetic fixture estimate (IVW (fixed effects): beta=0.2726919268274484, p=0.002617364754394169). These simulated inputs provide no biological evidence.\n- The analysis used 5 genetic instruments (mean F-statistic 97.43490304709131).\n- The MR-Egger intercept test is unavailable; missing evidence is not a negative pleiotropy test.\n- No significant heterogeneity across instruments (IVW Cochran's Q p=0.9394219154710096).\n- Fewer than two method estimates are available; agreement across methods cannot be assessed.\n\nLimitations:\n- MR estimates effects under instrumental-variable assumptions rather than establishing clinical causation directly.\n- Declared synthetic/demo inputs are software checks only.\n- Directional pleiotropy cannot be assessed by an unavailable MR-Egger intercept test.\n- Method-direction agreement is unavailable with fewer than two estimates.\n\n## Analysis evidence\n\n```json\n{\n ",
-      "report_sha256": "561f01c821b71ea20745ae39b7f72ac3dc9cc4518681a381f759b9ce9f477236",
+      "report_preview": "# Mendelian randomization analysis report\n\n**Synthetic/demo software check. These outputs provide no biological evidence.**\n\n- Study: Synthetic protocol validation\n- Session: mr_fbfbe16251\n- Analysis: mr_2\n- Exposure / outcome: exposure / outcome\n\n## Primary result\n\n| Metric | Value |\n|---|---|\n| primary_method | IVW (fixed effects) |\n| primary_beta | 0.2726919268274484 |\n| primary_se | 0.09061241697328329 |\n| primary_pval | 0.002617364754394169 |\n| primary_ci | [0.09509485300768727, 0.45028900064720956] |\n\n## Evidence-linked interpretation\n\nSummary for researchers:\n\n- Nominally significant synthetic fixture estimate (IVW (fixed effects): beta=0.2726919268274484, p=0.002617364754394169). These simulated inputs provide no biological evidence.\n- The analysis used 5 genetic instruments (mean F-statistic 97.43490304709131).\n- The MR-Egger intercept test is unavailable; missing evidence is not a negative pleiotropy test.\n- No significant heterogeneity across instruments (IVW Cochran's Q p=0.9394219154710096).\n- Fewer than two method estimates are available; agreement across methods cannot be assessed.\n\nLimitations:\n- MR estimates effects under instrumental-variable assumptions rather than establishing clinical causation directly.\n- Declared synthetic/demo inputs are software checks only.\n- Directional pleiotropy cannot be assessed by an unavailable MR-Egger intercept test.\n- Method-direction agreement is unavailable with fewer than two estimates.\n\n## Analysis evidence\n\n```json\n{\n ",
+      "report_sha256": "f5415ba20945df109fa3276d0ed373b6942543e4abd48545c961bdec357e32eb",
       "interpretation": {
         "claims": [
           {
@@ -985,35 +985,35 @@
       },
       "reporting_checks_scope": "six text checks; not complete STROBE-MR adherence",
       "_audit": {
-        "call_id": "e54001db712a4401afdb5e9791464fa6",
-        "result_sha256": "2bb01ba8dcf04a17bd2c4008a4d4deaf3af27d98c3da3fd9ed6153c54362bf90",
-        "record_path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev9\\revision\\v9\\qa\\protocol_0.1.17\\audit\\tool_calls.jsonl",
+        "call_id": "3be12bc610e240aeb747793670742e98",
+        "result_sha256": "aaa55a6a88e8f12b19bfcdb01c6f8920b727bb0efa68577a1828a455c8c24c64",
+        "record_path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev9\\revision\\v9\\qa\\protocol_0.1.18\\audit\\tool_calls.jsonl",
         "analysis_id": "mr_2"
       }
     },
-    "elapsed_seconds": 0.01747860002797097
+    "elapsed_seconds": 0.017111400025896728
   },
   {
     "tool": "export_session",
     "arguments": {
-      "session_id": "mr_b2c0436171",
+      "session_id": "mr_fbfbe16251",
       "format": "json"
     },
     "isError": false,
     "result": {
-      "export_path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev9\\revision\\v9\\qa\\protocol_0.1.17\\sessions\\mr_b2c0436171_f29495c341f34b539c24388d7e47506e_export.json",
+      "export_path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev9\\revision\\v9\\qa\\protocol_0.1.18\\sessions\\mr_fbfbe16251_7bed5487c98e4fcb9ed100ebb0ceb71c_export.json",
       "format": "json",
-      "artifact_id": "f29495c341f34b539c24388d7e47506e",
-      "sha256": "5dbd8997842aa74bd5e1bb421bd8e963ae5fa4a03e7e4147a69dd13d43056bd0",
+      "artifact_id": "7bed5487c98e4fcb9ed100ebb0ceb71c",
+      "sha256": "b836ebe3c9a7cd6d322b8f905af8fedebab8df666901b120d8706545fc53b08c",
       "script_preview": null,
       "_audit": {
-        "call_id": "151c7f5145444dbc96852fc0441f9758",
-        "result_sha256": "387965699af8467a80c55f9f03b8b0399a85e7817a9c1ee32181695220af3510",
-        "record_path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev9\\revision\\v9\\qa\\protocol_0.1.17\\audit\\tool_calls.jsonl",
+        "call_id": "1733a463b6b444138be4a7107f36b24b",
+        "result_sha256": "c9c2f4b67d7597bad5250515da73e222333594786eeabca15cfe94dd260a2f2d",
+        "record_path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev9\\revision\\v9\\qa\\protocol_0.1.18\\audit\\tool_calls.jsonl",
         "analysis_id": null
       }
     },
-    "elapsed_seconds": 0.01709940005093813
+    "elapsed_seconds": 0.007737600011751056
   },
   {
     "tool": "not_a_tool",
@@ -1023,13 +1023,13 @@
     "result": {
       "error": "Unknown tool: not_a_tool",
       "_audit": {
-        "call_id": "cf826b21455641bb87a6be7a63f2d9f9",
+        "call_id": "c7aebb9990a34e079e52df7076b9ca64",
         "result_sha256": "fe18e7a12425a1833387c4db74267566b6e32a93febd9cc7d295c9b017feac14",
-        "record_path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev9\\revision\\v9\\qa\\protocol_0.1.17\\audit\\tool_calls.jsonl",
+        "record_path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev9\\revision\\v9\\qa\\protocol_0.1.18\\audit\\tool_calls.jsonl",
         "analysis_id": null
       }
     },
-    "elapsed_seconds": 0.005386400036513805
+    "elapsed_seconds": 0.0026095000212080777
   },
   {
     "tool": "run_mr",
@@ -1038,18 +1038,18 @@
     "result": {
       "error": "Invalid arguments: 'exposure_gwas_id' is a required property",
       "_audit": {
-        "call_id": "3456e84e072e4ffa9706e7d93c6e6b4c",
+        "call_id": "0eb009b67f134e20bca1cdde9b1302e7",
         "result_sha256": "46470b6f47c9d2281fe0f711d67a77929d080c7a02f3874a0090de099e0a275f",
-        "record_path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev9\\revision\\v9\\qa\\protocol_0.1.17\\audit\\tool_calls.jsonl",
+        "record_path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev9\\revision\\v9\\qa\\protocol_0.1.18\\audit\\tool_calls.jsonl",
         "analysis_id": null
       }
     },
-    "elapsed_seconds": 0.006336499995086342
+    "elapsed_seconds": 0.0053604000131599605
   },
   {
     "tool": "run_mr",
     "arguments": {
-      "session_id": "mr_b2c0436171",
+      "session_id": "mr_fbfbe16251",
       "exposure_gwas_id": "not-loaded",
       "outcome_gwas_id": "outcome",
       "instrument_snps": [
@@ -1074,7 +1074,7 @@
         "rs18",
         "rs19"
       ],
-      "selection_id": "selection_051521bc24404473955a1794ba072976",
+      "selection_id": "selection_97e7676e4b134937a10a5200af346aaf",
       "methods": [
         "ivw"
       ],
@@ -1084,13 +1084,13 @@
     "result": {
       "error": "GWAS data not loaded",
       "_audit": {
-        "call_id": "e17c86491b0a4fe48e10fc580eb76bf8",
+        "call_id": "2816fc690a2d40c49f22b890367aa646",
         "result_sha256": "7e2c0e6894b843aa6b510eebcb0102139952af726b3fff6dfd169c9f9e04ea96",
-        "record_path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev9\\revision\\v9\\qa\\protocol_0.1.17\\audit\\tool_calls.jsonl",
+        "record_path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev9\\revision\\v9\\qa\\protocol_0.1.18\\audit\\tool_calls.jsonl",
         "analysis_id": null
       }
     },
-    "elapsed_seconds": 0.008176600036676973
+    "elapsed_seconds": 0.009560199978295714
   },
   {
     "tool": "fetch_gwas",
@@ -1101,18 +1101,18 @@
     "result": {
       "error": "Real summary statistics unavailable. Import a local association file or configure OpenGWAS. Synthetic data require allow_demo=true.",
       "_audit": {
-        "call_id": "bcd7dcc8408c458fbdcf57b8cd18cc75",
+        "call_id": "e478d0068ef44f9b81fd4adccccccd2c",
         "result_sha256": "7ecc5bed84fd71aa994aba9d5ccea9730e2096481d916ad73307cd609de623ea",
-        "record_path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev9\\revision\\v9\\qa\\protocol_0.1.17\\audit\\tool_calls.jsonl",
+        "record_path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev9\\revision\\v9\\qa\\protocol_0.1.18\\audit\\tool_calls.jsonl",
         "analysis_id": null
       }
     },
-    "elapsed_seconds": 0.006435299990698695
+    "elapsed_seconds": 0.004632700001820922
   },
   {
     "tool": "import_summary_statistics",
     "arguments": {
-      "path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev9\\revision\\v9\\qa\\protocol_0.1.17\\fixtures\\expression.csv",
+      "path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev9\\revision\\v9\\qa\\protocol_0.1.18\\fixtures\\expression.csv",
       "dataset_id": "raw",
       "accession": "SYNTHETIC",
       "source_url": "urn:fixture",
@@ -1123,12 +1123,12 @@
     "result": {
       "error": "Summary association columns missing: beta, ea, oa, pval, rsid, se. Raw GEO expression/count matrices require upstream QTL mapping.",
       "_audit": {
-        "call_id": "dd5676125ada43d48f091a7c257d4a01",
+        "call_id": "6cc53672771e402daf20b6b0715f9de6",
         "result_sha256": "73f0d7485c49673abe7c5836fa3b5f62356df981f3feb1262b99f648e5ef2abf",
-        "record_path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev9\\revision\\v9\\qa\\protocol_0.1.17\\audit\\tool_calls.jsonl",
+        "record_path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev9\\revision\\v9\\qa\\protocol_0.1.18\\audit\\tool_calls.jsonl",
         "analysis_id": null
       }
     },
-    "elapsed_seconds": 0.008198199968319386
+    "elapsed_seconds": 0.00603599997702986
   }
 ]

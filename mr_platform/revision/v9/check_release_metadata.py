@@ -12,7 +12,7 @@ for rel in ['web/package.json','web/package-lock.json']:
 fixed=json.loads((root/'fixed_attachment_metadata.json').read_text())
 assert fixed['version']==version and fixed['tag']=='v'+version
 assert fixed['repository_url']=='https://github.com/rainlove1101/causal-mcp'
-assert fixed['status']=='public repository release; fixed attachment built from this tag'
+assert fixed['status'] in {'public repository release; fixed attachment built from this tag','immutable tagged software attachment; public status recorded separately'}
 publication=json.loads((root/'publication_manifest.json').read_text())
 assert publication['version']==version and publication['tag']=='v'+version
 print(json.dumps({'all_passed':True,'version':version,'tag':'v'+version,'validation_tests':metadata['validation_tests']}))

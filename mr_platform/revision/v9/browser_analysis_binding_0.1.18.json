@@ -1,0 +1,21 @@
+{
+  "software_version": "0.1.18",
+  "session_id": "mr_f0ed7ddc98",
+  "all_passed": true,
+  "response_a": {
+    "analysis_id": "mr_0",
+    "beta": 0.3090798308022116,
+    "n_snps": 4
+  },
+  "response_b": {
+    "analysis_id": "mr_1",
+    "beta": 0.29052528278372747,
+    "n_snps": 20
+  },
+  "report_analysis_id": "mr_0",
+  "request_analysis_id": "mr_0",
+  "artifact_sha256": "ed22e6defa40ecad9adeb63b6befd2532ac2b91fa46572cdce293717cccada02",
+  "explicit_target_preserved_after_later_analysis": true,
+  "missing_target_rejected_before_http": true,
+  "scope": "Actual backend responses + actual TypeScript client and HTTP handler; synthetic fixture, no live OpenGWAS or biological validation"
+}

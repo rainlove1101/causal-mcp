@@ -17,11 +17,14 @@ from __future__ import annotations
 
 from pathlib import Path
 from typing import Optional
+from copy import deepcopy
+import json
 
 import pandas as pd
 
 from mr_analysis_mcp.data.qtl_schema import QTLAssociation, qtl_from_dataframe
 from mr_analysis_mcp.data.table_io import read_association_table
+from mr_analysis_mcp.data.source_metadata import with_source_metadata, declared_data_mode, is_synthetic_mode
 
 _SOURCE_QTL_TYPE = {
     "decode": "pqtl",
@@ -48,7 +51,7 @@ def _find_feature_file(directory: Path, feature_id: str) -> Optional[Path]:
     """Locate a feature's file by stem (case-insensitive), any extension."""
     target = feature_id.lower()
     for path in directory.iterdir():
-        if path.is_file() and path.stem.lower().split(".")[0] == target:
+        if path.is_file() and path.suffix.lower() in ('.csv', '.tsv', '.txt', '.gz') and path.stem.lower().split(".")[0] == target:
             return path
     return None
 
@@ -64,6 +67,9 @@ def load_qtl(
     tss: Optional[int] = None,
     column_map: Optional[dict[str, str]] = None,
     gene_chromosome: Optional[str | int] = None,
+    data_mode: Optional[str] = None,
+    provenance: Optional[dict] = None,
+    allow_demo: bool = False,
 ) -> QTLAssociation:
     """Load one feature's QTL summary stats from a local source directory.
 
@@ -87,11 +93,24 @@ def load_qtl(
         )
 
     df = _read_table(path)
+    # Origin declarations must survive this entry point just as they do the
+    # general importer. File location/source-adapter names are not origins.
+    for sidecar in dict.fromkeys([path.with_name(path.name + '.metadata.json'), path.with_suffix('.metadata.json')]):
+        if sidecar.is_file():
+            df = with_source_metadata(df, json.loads(sidecar.read_text(encoding='utf8')))
+    df = with_source_metadata(df, provenance)
+    if data_mode is not None:
+        df = with_source_metadata(df, {'data_mode': data_mode})
+    mode = declared_data_mode(df)
+    if is_synthetic_mode(mode) and not allow_demo:
+        raise ValueError('Declared synthetic/demo/simulation QTL inputs require allow_demo=true')
+    df.attrs['provenance']['data_mode'] = mode
     qtl = qtl_from_dataframe(
         df, feature_id=feature_id, qtl_type=qtl_type, source=source,
         sample_size=sample_size or _SAMPLE_SIZES.get(src_key),
         tissue=tissue, column_map=column_map,
     )
+    qtl.metadata['provenance'] = deepcopy(df.attrs['provenance'])
     if cis_window_kb is not None:
         qtl = qtl.cis_only(window_kb=cis_window_kb, tss=tss, gene_chromosome=gene_chromosome)
     else:

@@ -115,3 +115,10 @@ def test_formal_tools_report_and_failed_state(tmp_path, monkeypatch):
     response,result = asyncio.run(call('run_mr', dict(exposure_gwas_id='I2X',outcome_gwas_id='I2Y',instrument_snps=x.snp_ids[:3],methods=['mr_egger'],session_id=sid)))
     assert not response.isError
     assert result['pleiotropy']['i2_gx'] == pytest.approx(0.)
+
+
+def test_positive_i2gx_is_reported_in_percent():
+    x = MRInput(np.array([.1,.2,.3]), np.full(3,.01), np.array([.031,.059,.092]), np.full(3,.02), list('abc'))
+    result = mr_egger(x)
+    assert result.per_snp_stats['i2_gx'] == pytest.approx(99.)
+    assert result.per_snp_stats['i2_gx_unit'] == 'percent'

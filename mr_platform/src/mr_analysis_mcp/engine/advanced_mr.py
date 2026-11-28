@@ -438,157 +438,29 @@ def drug_target_mr_analysis(
     phe_mr_safety: Optional[Dict[str, Any]] = None,
     cross_ancestry_consistent: Optional[bool] = None,
 ) -> Dict[str, Any]:
-    """Drug target MR analysis pipeline.
+    """General association MR only; gene/cis identity has not been validated.
 
-    1. Cis-MR: protein → disease
-    2. Check druggable genome status
-    3. Known drug lookup
-    4. Target prioritization score (C2 100-point scheme)
-
-    The prioritization score is a weighted composite (plan_v3 §C2):
-      MR evidence          0–25
-      Multi-method consist 0–15
-      Colocalization PP.H4 0–20
-      IV strength (F-stat) 0–10
-      Cross-ancestry       0–10
-      Phe-MR safety        0–10
-      Druggability         0–10
-                     Total 100
+    The old composite score and cis label are withdrawn. A gene name, a
+    same-chromosome table, a supplied PP.H4 or Boolean safety/ancestry flags
+    cannot establish gene-specific cis identity or target prioritization.
     """
-    if methods is None:
-        methods = ["ivw", "mr_egger", "weighted_median"]
-
-    gene_upper = gene_name.upper()
-
-    # Step 1: Check druggable status
-    druggable_info = DRUGGABLE_GENES.get(gene_upper)
-    if druggable_genome_filter and druggable_info is None:
-        return {
-            "gene": gene_name,
-            "druggable": False,
-            "message": (f"{gene_name} is not in the known druggable genome. "
-                        "Results are provided but should be interpreted with caution."),
-        }
-
-    # Step 2: Cis-MR
     analysis = run_mr_analysis(protein_qtl_data, methods=methods)
-    primary = analysis.primary_result
-
-    score = 0
-    score_breakdown: Dict[str, int] = {}
-
-    # --- MR evidence (0–25) ---
-    if primary and not np.isnan(primary.pval):
-        pval = primary.pval
-        if pval < 1e-10:
-            pts = 25
-        elif pval < 1e-6:
-            pts = 20
-        elif pval < 1e-4:
-            pts = 15
-        elif pval < 0.01:
-            pts = 10
-        elif pval < 0.05:
-            pts = 5
-        else:
-            pts = 0
-    else:
-        pval = None
-        pts = 0
-    score += pts
-    score_breakdown["mr_evidence"] = pts
-
-    # --- Multi-method consistency (0–15) ---
-    valid = [r for r in analysis.results if not np.isnan(r.pval)]
-    n_sig = sum(1 for r in valid if r.pval < 0.05)
-    consistent = analysis.diagnostics.get("consistent_across_methods", False)
-    if consistent and n_sig >= 3:
-        pts = 15
-    elif consistent:
-        pts = 8
-    else:
-        pts = 0
-    score += pts
-    score_breakdown["method_consistency"] = pts
-
-    # --- Colocalization PP.H4 (0–20) ---
-    coloc_pp_h4 = None
-    if coloc_result is not None:
-        coloc_pp_h4 = coloc_result.pp_h4
-        if coloc_pp_h4 >= 0.8:
-            pts = 20
-        elif coloc_pp_h4 >= 0.5:
-            pts = 10
-        elif coloc_pp_h4 >= 0.2:
-            pts = 5
-        else:
-            pts = 0
-    else:
-        pts = 0
-    score += pts
-    score_breakdown["colocalization"] = pts
-
-    # --- IV strength (0–10) ---
-    f_stats = calculate_f_statistics(
-        protein_qtl_data.beta_exposure,
-        protein_qtl_data.se_exposure,
-        protein_qtl_data.sample_size_exposure or 1,
-    )
-    mean_f = float(np.mean(f_stats))
-    if mean_f > 100:
-        pts = 10
-    elif mean_f > 50:
-        pts = 7
-    elif mean_f > 10:
-        pts = 4
-    else:
-        pts = 0
-    score += pts
-    score_breakdown["instrument_strength"] = pts
-
-    # --- Cross-ancestry consistency (0–10) ---
-    if cross_ancestry_consistent is True:
-        pts = 10
-    else:
-        pts = 0
-    score += pts
-    score_breakdown["cross_ancestry"] = pts
-
-    # --- Phe-MR safety (0–10) ---
-    if phe_mr_safety is not None and phe_mr_safety.get("safe") is True:
-        pts = 10
-    else:
-        pts = 0
-    score += pts
-    score_breakdown["phe_mr_safety"] = pts
-
-    # --- Druggability (0–10) ---
-    if druggable_info:
-        mech = druggable_info.get("mechanism", "").lower()
-        if "inhibitor" in mech or "antagonist" in mech:
-            pts = 10
-        else:
-            pts = 6
-    else:
-        pts = 2
-    score += pts
-    score_breakdown["druggability"] = pts
-
-    priority = "high" if score >= 60 else ("medium" if score >= 35 else "low")
-
-    result: Dict[str, Any] = {
-        "gene": gene_name,
-        "druggable": druggable_info is not None,
-        "druggable_info": druggable_info,
-        "cis_mr_result": _serialize_analysis(analysis),
-        "prioritization_score": score,
-        "prioritization_priority": priority,
-        "score_breakdown": score_breakdown,
+    result = {
+        "gene_label": gene_name,
+        "gene_identity_status": "caller_supplied_unverified",
+        "cis_status": "unverified",
+        "association_mr_result": _serialize_analysis(analysis),
+        "prioritization_score": None,
+        "prioritization_priority": None,
+        "target_scoring_status": "unavailable_pending_gene_identity_and_scoring_validation",
+        "druggability_status": "not_assessed",
         "n_instruments": len(protein_qtl_data.beta_exposure),
-        "mean_f_statistic": mean_f,
+        "limitations": ["General molecular association only; no verified cis or target-specific inference.",
+                        "The legacy target score is withdrawn, including caller-supplied safety/ancestry point bonuses."],
     }
-    if coloc_pp_h4 is not None:
-        result["coloc_pp_h4"] = coloc_pp_h4
+    if coloc_result is not None:
+        result["coloc_pp_h4"] = coloc_result.pp_h4
+        result["coloc_scope"] = "Regional sharing evidence; not gene identity, mediation or treatment validation"
     return result
 
 

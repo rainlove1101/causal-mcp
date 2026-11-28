@@ -1,16 +1,16 @@
 {
   "software": "Causal-MCP",
-  "version": "0.1.14",
+  "version": "0.1.15",
   "date": "2026-11-28",
   "repository_url": "https://github.com/rainlove1101/causal-mcp",
   "archive_doi": null,
   "tag": "v0.1.14",
   "scientific_validation_baseline": "0.1.12 and explicitly frozen earlier results",
   "current_validation": "353 regression tests; 15-call/9-check stdio workflow; 128 cases by 7 reporting invariants; endpoint/cache/origin/final-strength boundaries",
-  "scope": "Correct browser contracts, requested outcome acquisition, complete query cache identity, synthetic import/report provenance and final F summaries; frozen numerical results retained.",
+  "scope": "Formal acquisition failure and full query-cache identity corrections; frozen scientific calculations retained.",
   "fixed_attachment_baseline_sha256": "4714312c719758538d5c61ecbbeb2735df80b685dc813a3401c8feb7ec8acba3",
   "backend_scope": "HTTP/browser, requested-association acquisition and query caches, synthetic provenance, final F summaries and discovery wording corrected; estimator calculations unchanged.",
-  "packaging_revision": "v0.1.14-r2",
-  "guide_correction": "Current reproduction-guide heading, test count and correction scope synchronized; scientific code unchanged from v0.1.14.",
-  "dependency_lock_correction": "Restore ts-interface-checker 0.1.13 with its existing integrity and use official npm tarball URLs. Runtime application, tests, frontend source and scientific outputs are unchanged from v0.1.14-r1."
+  "packaging_revision": "v0.1.15",
+  "validation_tests": 382,
+  "formal_query_boundary_regressions": 29
 }

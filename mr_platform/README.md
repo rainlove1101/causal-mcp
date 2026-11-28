@@ -1,4 +1,4 @@
-# Causal-MCP 0.1.14
+# Causal-MCP 0.1.15
 
 Causal-MCP exposes 24 MR/QTL tools through the Model Context Protocol over stdio. The optional browser interface exposes a smaller subset through a separate HTTP adapter.
 
@@ -9,12 +9,12 @@ python -m venv .venv
 # Activate the environment for your operating system.
 python -m pip install -e ".[dev,benchmark]"
 python -m pytest tests -q
-python benchmark/scripts/validate_mcp_protocol.py revision/v8/offline_run
+python benchmark/scripts/validate_mcp_protocol.py revision/v9/offline_run
 ```
 
-Current local validation: 353 regression tests; 15 synthetic stdio calls with 9 checks; 128 computed reporting cases with 7 invariants. These are software checks, not live-agent or biological validation. Frozen numerical comparisons, simulations and molecular results retain their recorded earlier versions; estimator, harmonization and colocalization functions are unchanged. Final retained-instrument F summaries are corrected; this does not change the retained variant sets in the frozen runs. See [the reproduction guide](revision/v5/REPRODUCING.md).
+Current local validation: 382 regression tests; 15 synthetic stdio calls with 9 checks; 128 computed reporting cases with 7 invariants. These are software checks, not live-agent or biological validation. Frozen numerical comparisons, simulations and molecular results retain their recorded earlier versions; estimator, harmonization and colocalization functions are unchanged. Final retained-instrument F summaries are corrected; this does not change the retained variant sets in the frozen runs. See [the reproduction guide](revision/v5/REPRODUCING.md).
 
-Explicit SNP association requests preserve nonsignificant outcome associations and never substitute top hits after a failed association request. Cache identity covers complete variant sets, proxy/population options and discovery thresholds, with a new namespace that avoids reusing earlier query collisions. Twelve offline endpoint/cache/tool regressions cover these corrections. No live-service performance or availability benchmark is implied.
+Explicit live acquisition now fails on endpoint errors or empty returns instead of falling through to an archived local table or dataset-only cache. Formal API-result caches use full request identity in a separate namespace. Explicit SNP requests reject old dataset-only API responses, require declared unfiltered coverage for local database inputs, return only requested variants without outcome-P filtering, and record per-SNP availability. Failed requests preserve previously loaded data. Twenty-nine additional formal/HTTP regressions cover these paths. Local coverage declarations do not certify upstream data authenticity.
 
 Synthetic-source classification is shared across retrieval, local import and reporting, including simulation declarations and explicit synthetic accessions/URNs. Synthetic imports require explicit permission. File location is recorded separately from input origin; unknown origin stays unknown. Final F summaries describe retained instruments, with separate pre-filter fields.
 
@@ -28,11 +28,11 @@ Each user supplies their own OpenGWAS JWT under [OpenGWAS access conditions](htt
 
 ## Reproduce browser checks
 
-With Node.js 24, from `mr_platform`, run `node --experimental-strip-types revision/v8/test_web_client.mjs` for the TypeScript request/selection and artifact checksum checks. The localhost-only `revision/v8/web_qa_server.py` supplies explicitly labeled synthetic fixtures and grants fixture-only demo permission in its audit. It is a test launcher and must not be deployed publicly. It exercises the actual browser against the same handlers; no live OpenGWAS or biological validation is implied.
+With Node.js 24, from `mr_platform`, run `node --experimental-strip-types revision/v9/test_web_client.mjs` for the TypeScript request/selection and artifact checksum checks. The localhost-only `revision/v9/web_qa_server.py` supplies explicitly labeled synthetic fixtures and grants fixture-only demo permission in its audit. It is a test launcher and must not be deployed publicly. It exercises the actual browser against the same handlers; no live OpenGWAS or biological validation is implied.
 
 ## Evidence, figures and access
 
-[Current fixed release](https://github.com/rainlove1101/causal-mcp/releases/tag/v0.1.14-r2). No DOI is assigned to this release. File manifests cover tracked release files and exclude the manifests themselves. Version 0.1.12-r1 remains a frozen scientific/release baseline; older snapshots remain in Git history.
+[Current fixed release](https://github.com/rainlove1101/causal-mcp/releases/tag/v0.1.15). No DOI is assigned to this release. File manifests cover tracked release files and exclude the manifests themselves. Version 0.1.12-r1 remains a frozen scientific/release baseline; older snapshots remain in Git history.
 
 The package includes source, tests, synthetic fixtures, frozen reference outputs, aggregate molecular context and reporting checks. Controlled original UKB-PPP associations, individual-level LD working files, credentials, full restricted-input transcripts, unpublished papers and private reviewer correspondence are excluded. Full molecular replay requires authorized original inputs. PCSK9 is a selected positive control, and primary IL6R is nonsignificant and pruning-sensitive. No new-target, prescribing, live-LLM or independent-human validation is claimed.
 

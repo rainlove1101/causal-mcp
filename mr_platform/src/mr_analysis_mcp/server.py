@@ -280,12 +280,27 @@ async def handle_search_gwas(arguments: Dict) -> List[TextContent]:
 async def handle_fetch_gwas(arguments: Dict) -> List[TextContent]:
     """Fetch GWAS summary statistics by ID.
 
-    Uses IEU OpenGWAS API if OPENGWAS_JWT is configured.
-    Falls back to demo data if no JWT is available.
+    Explicit live requests fail rather than substituting an archived table.
+    Offline tables and query caches remain separate sources.
     """
     gwas_id = arguments["gwas_id"]
     snp_list = arguments.get("snp_list")
     population = arguments.get("population", "EUR")
+    if snp_list is not None:
+        if not snp_list:
+            raise ValueError('An explicit SNP list must not be empty')
+        snp_list = list(dict.fromkeys(snp_list))
+    requested_query = {
+        'kind': 'requested-associations' if snp_list is not None else 'top-hits',
+        'dataset_id': gwas_id, 'population': population, 'proxies': False,
+    }
+    if snp_list is not None:
+        requested_query['requested_snps'] = sorted(snp_list)
+    else:
+        requested_query['p_threshold'] = arguments.get('p_threshold', 5e-8)
+    # The legacy dataset-only cache is not a query cache. New API results are
+    # isolated by the complete request, including discovery parameters.
+    query_cache_id = 'fetch-query-v3:' + json.dumps(requested_query, sort_keys=True)
 
     data = None
     source_note = ""
@@ -295,7 +310,10 @@ async def handle_fetch_gwas(arguments: Dict) -> List[TextContent]:
     # A user-supplied token explicitly asks for live data. Otherwise the
     # bundled database remains the fast, offline-first default.
     client = _get_opengwas_client()
-    prefer_api = bool(client and client.jwt and (arguments.get("use_api") or _request_opengwas_jwt.get()))
+    live_requested = bool(arguments.get('use_api') or _request_opengwas_jwt.get())
+    prefer_api = bool(client and client.jwt and live_requested)
+    if live_requested and not prefer_api:
+        raise ValueError('Live OpenGWAS data requested but no credential is available; no local/cache substitution was made.')
 
     if prefer_api:
         try:
@@ -308,29 +326,39 @@ async def handle_fetch_gwas(arguments: Dict) -> List[TextContent]:
                 source_note = f"Fetched from IEU OpenGWAS API ({len(data)} SNPs)"
                 retrieval_kind = 'opengwas-client'
             else:
-                data = None
+                raise ValueError('No requested OpenGWAS associations returned')
         except Exception as exc:
-            logger.warning("OpenGWAS fetch failed for %s: %s", gwas_id, exc)
+            raise ValueError('Requested OpenGWAS acquisition failed; no local/cache substitution was made.') from exc
 
-    # 1. Try project-bundled local GWAS database FIRST when live data was not
-    # requested or the API was unavailable.
-    local_db = _get_local_gwas_db()
+    # 1. Explicit offline tables can be used only when live data was not requested.
     if data is None:
-        data = local_db.load(gwas_id)
+        data = _get_local_gwas_db().load(gwas_id)
     if data is not None and not source_note:
         source_note = f"Loaded from local GWAS database ({len(data)} SNPs)"
         retrieval_kind = 'local-database'
         logger.info(f"Loaded {gwas_id} from local GWAS DB: {len(data)} SNPs")
 
-    # 2. Try local user cache (~/.mr_analysis/gwas_cache)
+    # 2. API query caches must match the whole request. A legacy, dataset-only
+    # table is retained solely as an offline unqueried input; it cannot answer
+    # an explicit SNP/threshold/population request or impersonate an API result.
     if data is None:
         try:
-            data = gwas_cache.load_gwas_data(gwas_id)
+            data = gwas_cache.load_gwas_data(query_cache_id)
+            if data.attrs.get('fetch_request') != requested_query:
+                raise ValueError('Cached request identity does not match the complete query')
             source_note = f"Loaded from local cache ({len(data)} SNPs)"
             retrieval_kind = 'local-cache'
-            logger.info(f"Loaded {gwas_id} from cache: {len(data)} SNPs")
         except FileNotFoundError:
             pass
+        if data is None and snp_list is None and not any(k in arguments for k in ('p_threshold', 'population')):
+            try:
+                legacy = gwas_cache.load_gwas_data(gwas_id)
+                if not legacy.attrs.get('retrieval_query') and legacy.attrs.get('retrieval', {}).get('kind') != 'opengwas-client':
+                    data = legacy
+                    source_note = f"Loaded archived local table ({len(data)} SNPs); query coverage is unverified"
+                    retrieval_kind = 'local-cache'
+            except FileNotFoundError:
+                pass
 
     # 3. Try OpenGWAS API (slow; requires JWT + network)
     if data is None:
@@ -347,8 +375,10 @@ async def handle_fetch_gwas(arguments: Dict) -> List[TextContent]:
                     logger.info(f"Fetched {gwas_id}: {len(data)} SNPs from OpenGWAS")
                 else:
                     data = None
-            except Exception as e:
-                logger.warning(f"OpenGWAS fetch failed for {gwas_id}: {e}")
+            except Exception as exc:
+                if snp_list is not None:
+                    raise ValueError('Requested OpenGWAS associations unavailable; no local/cache substitution was made.') from exc
+                logger.warning("OpenGWAS fetch failed for %s: %s", gwas_id, exc)
 
     # Last resort: check WELL_KNOWN_GWAS for metadata and generate demo data
     if data is None and not arguments.get("allow_demo", False):
@@ -369,6 +399,32 @@ async def handle_fetch_gwas(arguments: Dict) -> List[TextContent]:
             )]
 
     data = with_source_metadata(_normalise_gwas_columns(data))
+    if snp_list is not None:
+        if retrieval_kind == 'local-database':
+            previous_query = data.attrs.get('retrieval_query', {})
+            previous_kind = str(previous_query.get('kind', previous_query.get('query_mode', ''))).replace('_', '-').lower()
+            scope = data.attrs['provenance'].get('association_scope')
+            if scope != 'unfiltered-associations' or previous_kind in {'top-hits', 'tophits'}:
+                raise ValueError('Requested SNPs require a declared unfiltered local association table; top-hit or unknown-coverage tables cannot substitute for the request.')
+        if 'rsid' not in data:
+            raise ValueError('Requested association table has no variant identifiers')
+        data = data[data['rsid'].isin(snp_list)].drop_duplicates('rsid').copy()
+        if data.empty:
+            raise ValueError('No requested SNPs are present in the chosen association source')
+        returned = set(data['rsid'].astype(str))
+        data.attrs['retrieval_query'] = dict(requested_query,
+            requested_snps=snp_list,
+            snp_status={s: 'retrieved' if s in returned else 'not_returned' for s in snp_list},
+            outcome_pvalue_filter_applied=False)
+    elif retrieval_kind == 'opengwas-client':
+        data.attrs['retrieval_query'] = deepcopy(requested_query)
+    elif 'p_threshold' in arguments:
+        if 'pval' not in data:
+            raise ValueError('An explicit discovery P threshold requires association P values')
+        data = data[data['pval'] < arguments['p_threshold']].copy()
+        if data.empty:
+            raise ValueError('No associations pass the explicit discovery threshold')
+        data.attrs['retrieval_query'] = deepcopy(requested_query)
     provenance = data.attrs['provenance']
     if retrieval_kind == 'generated-demo':
         provenance['data_mode'] = 'synthetic-demo'
@@ -385,7 +441,8 @@ async def handle_fetch_gwas(arguments: Dict) -> List[TextContent]:
                                'query': deepcopy(data.attrs.get('retrieval_query', {})),
                                'identity_certified': False}
     if retrieval_kind == 'opengwas-client':
-        gwas_cache.save_gwas_data(gwas_id, data, {})
+        data.attrs['fetch_request'] = deepcopy(requested_query)
+        gwas_cache.save_gwas_data(query_cache_id, data, {})
     loaded_gwas[gwas_id] = data
 
     return [TextContent(

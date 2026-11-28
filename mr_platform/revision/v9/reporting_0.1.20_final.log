@@ -1,0 +1,41 @@
+Error running mr_egger: Method inference unavailable: finite beta, positive SE, P and ordered interval required
+Error running mr_egger: Method inference unavailable: finite beta, positive SE, P and ordered interval required
+Error running mr_egger: Method inference unavailable: finite beta, positive SE, P and ordered interval required
+Error running mr_egger: Method inference unavailable: finite beta, positive SE, P and ordered interval required
+Error running mr_egger: Method inference unavailable: finite beta, positive SE, P and ordered interval required
+Error running mr_egger: Method inference unavailable: finite beta, positive SE, P and ordered interval required
+Error running mr_egger: Method inference unavailable: finite beta, positive SE, P and ordered interval required
+Error running mr_egger: Method inference unavailable: finite beta, positive SE, P and ordered interval required
+Error running mr_egger: Method inference unavailable: finite beta, positive SE, P and ordered interval required
+Error running mr_egger: Method inference unavailable: finite beta, positive SE, P and ordered interval required
+Error running mr_egger: Method inference unavailable: finite beta, positive SE, P and ordered interval required
+Error running mr_egger: Method inference unavailable: finite beta, positive SE, P and ordered interval required
+Error running mr_egger: Method inference unavailable: finite beta, positive SE, P and ordered interval required
+Error running mr_egger: Method inference unavailable: finite beta, positive SE, P and ordered interval required
+Error running mr_egger: Method inference unavailable: finite beta, positive SE, P and ordered interval required
+Error running mr_egger: Method inference unavailable: finite beta, positive SE, P and ordered interval required
+Error running mr_egger: Method inference unavailable: finite beta, positive SE, P and ordered interval required
+Error running mr_egger: Method inference unavailable: finite beta, positive SE, P and ordered interval required
+Error running mr_egger: Method inference unavailable: finite beta, positive SE, P and ordered interval required
+Error running mr_egger: Method inference unavailable: finite beta, positive SE, P and ordered interval required
+Error running mr_egger: Method inference unavailable: finite beta, positive SE, P and ordered interval required
+Error running mr_egger: Method inference unavailable: finite beta, positive SE, P and ordered interval required
+Error running mr_egger: Method inference unavailable: finite beta, positive SE, P and ordered interval required
+Error running mr_egger: Method inference unavailable: finite beta, positive SE, P and ordered interval required
+Error running mr_egger: Method inference unavailable: finite beta, positive SE, P and ordered interval required
+Error running mr_egger: Method inference unavailable: finite beta, positive SE, P and ordered interval required
+Error running mr_egger: Method inference unavailable: finite beta, positive SE, P and ordered interval required
+Error running mr_egger: Method inference unavailable: finite beta, positive SE, P and ordered interval required
+Error running mr_egger: Method inference unavailable: finite beta, positive SE, P and ordered interval required
+Error running mr_egger: Method inference unavailable: finite beta, positive SE, P and ordered interval required
+Error running mr_egger: Method inference unavailable: finite beta, positive SE, P and ordered interval required
+Error running mr_egger: Method inference unavailable: finite beta, positive SE, P and ordered interval required
+{
+  "cases": 128,
+  "invariants_per_case": 7,
+  "all_passed": true,
+  "seed": 20261124,
+  "kind": "New independent random-stream, internally generated computed fixtures; automatic software checks only",
+  "expert_ratings": "Not performed; bundle prepared without fabricated scores",
+  "limits": "No independent biological sampling, human judgment, comparative reporting superiority or full STROBE-MR certification"
+}

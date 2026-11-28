@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 title: "Causal-MCP exposes composable and auditable Mendelian randomization tools through the Model Context Protocol"
-version: "0.1.19"
+version: "0.1.20"
 license: MIT
-message: "Prepared local source snapshot v0.1.19-r1, application 0.1.19; not a public-release assertion. Public release verified at packaging: v0.1.16. Cite the associated manuscript and relevant data sources."
+message: "Prepared local source snapshot v0.1.20, application 0.1.20; not a public-release assertion. Public release verified at packaging: v0.1.16. Cite the associated manuscript and relevant data sources."
 type: software
 repository-code: https://github.com/rainlove1101/causal-mcp
 url: https://github.com/rainlove1101/causal-mcp

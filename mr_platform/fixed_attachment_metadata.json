@@ -1,7 +1,7 @@
 {
   "software": "Causal-MCP",
-  "version": "0.1.19",
-  "tag": "v0.1.19-r1",
+  "version": "0.1.20",
+  "tag": "v0.1.20",
   "prepared": "2026-11-29",
   "status": "immutable tagged software attachment; public status recorded separately",
   "repository_url": "https://github.com/rainlove1101/causal-mcp",

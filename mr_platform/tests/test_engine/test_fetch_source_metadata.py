@@ -48,6 +48,21 @@ def fetch(**args):
     return json.loads(result[0].text)
 
 
+@pytest.mark.parametrize('route',['cache','local'])
+@pytest.mark.parametrize('mode,allow,error',[('unknown',False,True),('unknown',True,False),('real',True,True)])
+def test_both_accession_declarations_participate_in_formal_gwas_origin_guard(stores,route,mode,allow,error):
+    metadata={'data_mode':mode,'accession':'syn51468818','source_accession':'SYNTHETIC-QTL'}
+    store(stores,route,table(),metadata)
+    before=table();server.loaded_gwas['fixture']=before
+    result=asyncio.run(server.protocol_call_tool('fetch_gwas',{'gwas_id':'fixture','allow_demo':allow}))
+    payload=json.loads(result.content[0].text)
+    assert bool(result.isError)==error
+    if error:assert server.loaded_gwas['fixture'] is before
+    else:
+        assert payload['data_mode']=='synthetic-declared'
+        assert server.loaded_gwas['fixture'].attrs['provenance']['source_accession']=='SYNTHETIC-QTL'
+
+
 @pytest.mark.parametrize('route', ['cache', 'local'])
 @pytest.mark.parametrize('mode', ['synthetic-demo', 'simulation'])
 @pytest.mark.parametrize('allow', [False, True])

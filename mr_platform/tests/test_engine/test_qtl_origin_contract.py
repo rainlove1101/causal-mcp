@@ -117,3 +117,95 @@ def test_recommendation_conditions_and_units_are_explicit(setup):
     assert '50% of the total weight' in by['Weighted Median']['why']
     assert '90%' in by['MR-Egger']['limitations']
     assert 'no SNP-count threshold guarantees' in by['Weighted Median']['limitations']
+
+
+def dual_accessions(field, marker):
+    return {field:marker, 'source_accession' if field=='accession' else 'accession':'syn51468818'}
+
+
+@pytest.mark.parametrize('field',['accession','source_accession'])
+@pytest.mark.parametrize('marker',['SYNTHETIC-QTL','SIMULATION-FIXTURE','DEMO-QTL'])
+def test_either_accession_marker_requires_permission_before_state_change(setup,field,marker):
+    (setup/'X.metadata.json').write_text(json.dumps({'provenance':dual_accessions(field,marker)}))
+    q=object();g=frame();server.loaded_qtl['X']=q;server.loaded_gwas['qtl:X']=g
+    r,p=load(setup)
+    assert r.isError and 'allow_demo' in p['error']
+    assert server.loaded_qtl['X'] is q and server.loaded_gwas['qtl:X'] is g
+
+
+@pytest.mark.parametrize('field',['accession','source_accession'])
+@pytest.mark.parametrize('marker',['SYNTHETIC-QTL','SIMULATION-FIXTURE','DEMO-QTL'])
+def test_normal_accession_cannot_mask_a_synthetic_real_mode_conflict(setup,field,marker):
+    declaration=dict(dual_accessions(field,marker),data_mode='real')
+    (setup/'X.metadata.json').write_text(json.dumps({'provenance':declaration}))
+    q=object();g=frame();server.loaded_qtl['X']=q;server.loaded_gwas['qtl:X']=g
+    r,p=load(setup,allow_demo=True)
+    assert r.isError and 'Conflicting' in p['error']
+    assert server.loaded_qtl['X'] is q and server.loaded_gwas['qtl:X'] is g
+
+
+@pytest.mark.parametrize('field',['accession','source_accession'])
+@pytest.mark.parametrize('marker',['SYNTHETIC-QTL','SIMULATION-FIXTURE','DEMO-QTL'])
+def test_dual_accession_synthetic_origin_survives_formal_mr_and_reports(setup,field,marker):
+    declaration=dual_accessions(field,marker)
+    for feature in ['X','Y']:
+        (setup/(feature+'.metadata.json')).write_text(json.dumps({'provenance':declaration}))
+        r,p=load(setup,feature,allow_demo=True)
+        assert not r.isError and p['data_mode']=='synthetic-declared'
+    _,session=call('create_session',{'study_title':'Dual accession origin fixture'})
+    sid=session['session_id']
+    r,result=call('run_qtl_mr',dict(feature_id='X',outcome_gwas_id='qtl:Y',instrument_snps=frame().rsid.tolist(),session_id=sid,methods=['ivw']))
+    assert not r.isError
+    for route in ['generate_report','interpret_results']:
+        for language in ['en','zh']:
+            args=dict(session_id=sid,analysis_id=result['_audit']['analysis_id'])
+            if route=='generate_report':args.update(language=language,format='md')
+            r,p=call(route,args)
+            assert not r.isError
+            text=json.dumps(p,ensure_ascii=False).lower()
+            assert 'synthetic' in text or '合成' in text
+            assert 'genetic evidence is consistent with a causal effect' not in text
+            if route=='generate_report':
+                for origin in p['evidence']['context']['data_provenance'].values():
+                    assert origin['provenance']['data_mode']=='synthetic-declared'
+                    assert origin['provenance'][field]==marker
+
+
+@pytest.mark.parametrize('key,value',[('accession',[]),('source_accession',{}),('source_url',{}),
+                                     ('accession',123),('source_accession',False),('source_url',['urn:test:synthetic'])])
+def test_nonstring_source_identifiers_cannot_hide_origin_markers(setup,key,value):
+    r,p=load(setup,provenance={key:value},allow_demo=True)
+    assert r.isError and 'must be a string' in p['error']
+
+
+def test_two_normal_accessions_are_preserved_without_implied_synthetic_origin(setup):
+    declared={'accession':'syn51468818','source_accession':'FILE-FEATURE-1'}
+    r,p=load(setup,provenance=declared)
+    assert not r.isError and p['data_mode']=='unknown'
+    assert all(p['provenance'][k]==v for k,v in declared.items())
+
+
+@pytest.mark.parametrize('field',['accession','source_accession'])
+def test_either_marked_alias_alone_requires_permission(setup,field):
+    r,p=load(setup,provenance={field:'SYNTHETIC-QTL'})
+    assert r.isError and 'allow_demo' in p['error']
+
+
+@pytest.mark.parametrize('field',['accession','source_accession'])
+@pytest.mark.parametrize('empty',[None,''])
+@pytest.mark.parametrize('placement',['sidecar','split','explicit'])
+def test_empty_alias_does_not_mask_marker_across_declaration_sources(setup,field,empty,placement):
+    other='source_accession' if field=='accession' else 'accession'
+    marked={field:'SYNTHETIC-QTL'};neutral={other:empty}
+    options={}
+    if placement=='sidecar':
+        (setup/'X.metadata.json').write_text(json.dumps({'provenance':dict(marked,**neutral)}))
+    elif placement=='split':
+        (setup/'X.metadata.json').write_text(json.dumps({'provenance':marked}));options['provenance']=neutral
+    else:options['provenance']=dict(marked,**neutral)
+    q=object();g=frame();server.loaded_qtl['X']=q;server.loaded_gwas['qtl:X']=g
+    r,p=load(setup,**options)
+    assert r.isError and 'allow_demo' in p['error']
+    assert server.loaded_qtl['X'] is q and server.loaded_gwas['qtl:X'] is g
+    r,p=load(setup,allow_demo=True,**options)
+    assert not r.isError and p['data_mode']=='synthetic-declared'

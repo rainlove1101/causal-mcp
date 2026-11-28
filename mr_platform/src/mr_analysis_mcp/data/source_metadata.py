@@ -55,10 +55,17 @@ def declared_provenance_mode(provenance):
     mode = str(mode).strip() if mode is not None and str(mode).strip() else 'unknown'
     # These are explicit source declarations, not an inference from file
     # location or a classifier that purports to authenticate arbitrary inputs.
-    accession = str(provenance.get('accession', provenance.get('source_accession', '')))
-    url = str(provenance.get('source_url', ''))
-    marked = bool(re.match(r'^(?:synthetic|simulation|demo)(?:$|[-:_])',accession,re.I)
-                  or re.search(r'\burn:[^\s]*(?::|-)(?:synthetic|simulation|demo)(?::|-|$)',url,re.I))
+    # Every explicit declaration participates. A normal primary accession
+    # cannot mask a synthetic marker in its source_accession alias.
+    declarations = {}
+    for key in ['accession', 'source_accession', 'source_url']:
+        value = provenance.get(key)
+        if value is not None and not isinstance(value, str):
+            raise ValueError(f'Declared {key} must be a string')
+        declarations[key] = (value or '').strip()
+    marked = any(re.match(r'^(?:synthetic|simulation|demo)(?:$|[-:_])',declarations[key],re.I)
+                 for key in ['accession','source_accession'])
+    marked = bool(marked or re.search(r'\burn:[^\s]*(?::|-)(?:synthetic|simulation|demo)(?::|-|$)',declarations['source_url'],re.I))
     if marked and not is_synthetic_mode(mode):
         if mode not in {'unknown','local-association-file','api-response-origin-unverified'}:
             raise ValueError('Conflicting source metadata field: data_mode and synthetic accession/URN')

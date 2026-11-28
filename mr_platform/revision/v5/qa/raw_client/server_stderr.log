@@ -1,0 +1,23 @@
+INFO:mcp.server.lowlevel.server:Processing request of type ListToolsRequest
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+ERROR:mr-analysis-mcp:Tool run_mr failed (ValidationError)
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+ERROR:mr-analysis-mcp:Tool no_such_tool failed (ValueError)
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+INFO:mr_analysis_mcp.engine.iv_selection:After p-value filter (p < 5e-08): 527/11545 SNPs
+INFO:mr_analysis_mcp.engine.iv_selection:After LD clumping (ld_reference): 3/527 SNPs
+INFO:mr_analysis_mcp.engine.iv_selection:After F-stat filter (F >= 10): 3/3 SNPs
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest

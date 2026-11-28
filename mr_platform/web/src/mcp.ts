@@ -6,11 +6,17 @@ import type {
   SensitivityResult,
 } from './types';
 
-// MCP Bridge — connects the React frontend to the MR analysis MCP server
-// In production, this communicates via stdio or HTTP to the Python MCP server.
-// For the MVP, we expose the same interface for both real MCP and mock fallback.
+// Legacy HTTP UI adapter — reuses tool handlers; this is not an MCP transport.
+// MCP clients use the canonical stdio service. The browser uses this HTTP adapter.
+// Demo responses are a separate UI preview mode and are never research results.
 
 const MCP_SERVER_URL = '/mcp';  // Proxied by Vite to localhost:8765
+let openGwasJwt = '';
+
+// Deliberately in-memory only. Reloading the page clears the credential.
+export function setOpenGwasJwt(jwt: string): void {
+  openGwasJwt = jwt.trim();
+}
 
 export type RuntimeMode = 'unknown' | 'real-mcp' | 'demo-fallback';
 
@@ -37,6 +43,22 @@ interface McpResponse {
   isError?: boolean;
 }
 
+class McpToolError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'McpToolError';
+  }
+}
+
+function getErrorMessage(err: unknown): string {
+  return err instanceof Error ? err.message : String(err);
+}
+
+function isNetworkFailure(err: unknown): boolean {
+  const message = getErrorMessage(err);
+  return err instanceof TypeError || /failed to fetch|network|load failed/i.test(message);
+}
+
 async function mcpCall(toolName: string, args: Record<string, unknown>): Promise<unknown> {
   runtimeState.lastTool = toolName;
   try {
@@ -46,30 +68,53 @@ async function mcpCall(toolName: string, args: Record<string, unknown>): Promise
       body: JSON.stringify({
         jsonrpc: '2.0',
         method: 'tools/call',
-        params: { name: toolName, arguments: args },
+        params: {
+          name: toolName,
+          arguments: openGwasJwt ? { ...args, opengwas_jwt: openGwasJwt } : args,
+        },
         id: Date.now(),
       }),
     });
 
     if (!resp.ok) {
-      throw new Error(`MCP error: ${resp.status} ${resp.statusText}`);
+      throw new McpToolError(`MCP error: ${resp.status} ${resp.statusText}`);
     }
 
     const data: McpResponse = await resp.json();
     if (data.isError) {
-      throw new Error(data.content[0]?.text || 'Unknown MCP error');
+      throw new McpToolError(data.content?.[0]?.text || 'Unknown MCP error');
     }
 
-    const text = data.content[0]?.text;
-    if (!text) throw new Error('Empty MCP response');
+    const text = data.content?.[0]?.text;
+    if (!text) throw new McpToolError('Empty MCP response');
+
+    const parsed = JSON.parse(text) as unknown;
+    if (
+      parsed &&
+      typeof parsed === 'object' &&
+      'error' in parsed &&
+      typeof (parsed as { error?: unknown }).error === 'string'
+    ) {
+      throw new McpToolError((parsed as { error: string }).error);
+    }
+
     runtimeState.mode = 'real-mcp';
     runtimeState.lastError = null;
-    return JSON.parse(text);
+    return parsed;
   } catch (err) {
-    // Fall back to mock if MCP server unavailable
-    console.warn(`MCP ${toolName} failed, using mock:`, err);
+    if (err instanceof McpToolError || !isNetworkFailure(err)) {
+      runtimeState.lastError = getErrorMessage(err);
+      throw err;
+    }
+
+    if (new URLSearchParams(window.location.search).get('demo') !== '1') {
+      runtimeState.lastError = getErrorMessage(err);
+      throw err;
+    }
+    // Explicit ?demo=1 enables a UI preview when the HTTP adapter is unreachable.
+    console.warn(`MCP ${toolName} unavailable, using mock:`, err);
     runtimeState.mode = 'demo-fallback';
-    runtimeState.lastError = err instanceof Error ? err.message : String(err);
+    runtimeState.lastError = getErrorMessage(err);
     return mockMcpCall(toolName, args);
   }
 }
@@ -93,12 +138,13 @@ export async function searchGwas(
     population: options.population || 'all',
     min_sample_size: options.minSampleSize || 0,
     max_results: options.maxResults || 20,
+    use_api: Boolean(openGwasJwt),
   }) as { results: GWASResult[]; n_results: number };
   return result.results;
 }
 
 export async function fetchGwas(gwasId: string): Promise<void> {
-  await mcpCall('fetch_gwas', { gwas_id: gwasId });
+  await mcpCall('fetch_gwas', { gwas_id: gwasId, use_api: Boolean(openGwasJwt) });
 }
 
 export async function harmoniseData(

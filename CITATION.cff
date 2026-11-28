@@ -1,23 +1,30 @@
 cff-version: 1.2.0
-title: "Causal-MCP: An Auditable MR/QTL Workflow for Molecular-Trait-to-Disease Evidence Integration"
-version: v1.0.1
+title: "Causal-MCP exposes composable and auditable Mendelian randomization tools through the Model Context Protocol"
+version: "0.1.12"
+date-released: 2026-11-28
 license: MIT
-message: "If you use Causal-MCP in your research, please cite it as below."
+message: "Please cite the software release and the relevant data sources."
 type: software
-authors:
-  - given-names: Yunqing
-    family-names: Liu
-    email: liuyq@lit.edu.cn
-    affiliation: "[To be added before submission]"
 repository-code: https://github.com/rainlove1101/causal-mcp
+url: https://github.com/rainlove1101/causal-mcp/releases/tag/v0.1.12
+authors:
+  - family-names: PANG
+    given-names: Yajun
+    affiliation: Luoyang Institute of Science and Technology
+  - family-names: Liu
+    given-names: Yunqing
+  - family-names: Wu
+    given-names: Zheng
+  - family-names: Zhang
+    given-names: Wenfei
+  - family-names: Feng
+    given-names: Wenqing
+  - family-names: Sun
+    given-names: Jinlei
+  - family-names: Shu
+    given-names: Chuanjun
 keywords:
   - Mendelian randomization
-  - colocalization
-  - QTL
-  - drug-target prioritization
   - Model Context Protocol
+  - colocalization
   - reproducibility
-doi: 10.5281/zenodo.21259851
-identifiers:
-  - type: doi
-    value: 10.5281/zenodo.21259851

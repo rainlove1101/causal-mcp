@@ -169,30 +169,30 @@ class TestFStatistics:
 
 
 class TestSteiger:
-    """Tests for Steiger directionality test."""
+    """The withdrawn approximation cannot report a causal direction."""
 
     def test_correct_direction(self):
-        result = steiger_directionality_test(
-            beta_exposure=np.array([0.1, 0.12, 0.08]) * 2,
-            se_exposure=np.array([0.01, 0.012, 0.009]),
-            beta_outcome=np.array([0.05, 0.06, 0.04]),
-            se_outcome=np.array([0.02, 0.022, 0.018]),
-            sample_size_exposure=100000,
-            sample_size_outcome=100000,
-        )
-        assert result["correct_direction"]
+        with pytest.raises(NotImplementedError, match='withdrawn'):
+            steiger_directionality_test(
+                beta_exposure=np.array([0.1, 0.12, 0.08]) * 2,
+                se_exposure=np.array([0.01, 0.012, 0.009]),
+                beta_outcome=np.array([0.05, 0.06, 0.04]),
+                se_outcome=np.array([0.02, 0.022, 0.018]),
+                sample_size_exposure=100000,
+                sample_size_outcome=100000,
+            )
 
     def test_wrong_direction(self):
         # Stronger effects on outcome than exposure = wrong direction
-        result = steiger_directionality_test(
-            beta_exposure=np.array([0.03, 0.04, 0.035]),
-            se_exposure=np.array([0.01, 0.01, 0.01]),
-            beta_outcome=np.array([0.5, 0.6, 0.55]),
-            se_outcome=np.array([0.02, 0.02, 0.02]),
-            sample_size_exposure=50000,
-            sample_size_outcome=50000,
-        )
-        assert not result["correct_direction"]
+        with pytest.raises(NotImplementedError, match='withdrawn'):
+            steiger_directionality_test(
+                beta_exposure=np.array([0.03, 0.04, 0.035]),
+                se_exposure=np.array([0.01, 0.01, 0.01]),
+                beta_outcome=np.array([0.5, 0.6, 0.55]),
+                se_outcome=np.array([0.02, 0.02, 0.02]),
+                sample_size_exposure=50000,
+                sample_size_outcome=50000,
+            )
 
 
 class TestWaldRatio:

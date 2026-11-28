@@ -1,0 +1,26 @@
+PP.H0.abf PP.H1.abf PP.H2.abf PP.H3.abf PP.H4.abf 
+   0.0000    0.0108    0.0000    0.6710    0.3180 
+[1] "PP abf for shared variant: 31.8%"
+PP.H0.abf PP.H1.abf PP.H2.abf PP.H3.abf PP.H4.abf 
+  0.00000   0.00281   0.00000   0.17400   0.82300 
+[1] "PP abf for shared variant: 82.3%"
+PP.H0.abf PP.H1.abf PP.H2.abf PP.H3.abf PP.H4.abf 
+ 0.000000  0.000334  0.000000  0.020700  0.979000 
+[1] "PP abf for shared variant: 97.9%"
+PP.H0.abf PP.H1.abf PP.H2.abf PP.H3.abf PP.H4.abf 
+ 0.000000  0.000435  0.000000  0.864000  0.136000 
+[1] "PP abf for shared variant: 13.6%"
+PP.H0.abf PP.H1.abf PP.H2.abf PP.H3.abf PP.H4.abf 
+ 0.000000  0.000196  0.000000  0.389000  0.611000 
+[1] "PP abf for shared variant: 61.1%"
+PP.H0.abf PP.H1.abf PP.H2.abf PP.H3.abf PP.H4.abf 
+ 0.00e+00  3.02e-05  0.00e+00  5.99e-02  9.40e-01 
+[1] "PP abf for shared variant: 94%"
+Completed full R coloc.abf: 5.2.3 
+During startup - Warning messages:
+1: Setting LC_COLLATE=C.UTF-8 failed 
+2: Setting LC_CTYPE=C.UTF-8 failed 
+3: Setting LC_MONETARY=C.UTF-8 failed 
+4: Setting LC_TIME=C.UTF-8 failed 
+Warning message:
+package 'coloc' was built under R version 4.6.2 

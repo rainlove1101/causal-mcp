@@ -1,0 +1,178 @@
+{
+  "software_version": "0.1.12",
+  "tests": 318,
+  "molecular_primary_same_as_frozen_v014": true,
+  "sensitivity_grids": {
+    "ld_grid.csv": {
+      "rows": 12,
+      "max_numeric_difference": 0.0
+    },
+    "prior_grid.csv": {
+      "rows": 90,
+      "max_numeric_difference": 1.7099655025276661e-12
+    }
+  },
+  "whole_numerical_engine_unchanged": false,
+  "estimator_function_identity": {
+    "method": "SHA256 of ast.dump without source locations",
+    "functions": {
+      "wald_ratio": {
+        "old": "f4e0d63a2ed9b9dafb8c7f08390712106879b80b665d3fa8d78a8a4470f08b8b",
+        "current": "f4e0d63a2ed9b9dafb8c7f08390712106879b80b665d3fa8d78a8a4470f08b8b",
+        "unchanged": true
+      },
+      "ivw_fixed_effect": {
+        "old": "c558bfe10038187c3e8f39b71804eae5a279e544870398dbea6e88b265acec64",
+        "current": "c558bfe10038187c3e8f39b71804eae5a279e544870398dbea6e88b265acec64",
+        "unchanged": true
+      },
+      "ivw_multiplicative_random_effects": {
+        "old": "d8b51caba4e5668df53ee5c9cb651e288a41fc6c87786a367b4b6ef9a902a7e6",
+        "current": "d8b51caba4e5668df53ee5c9cb651e288a41fc6c87786a367b4b6ef9a902a7e6",
+        "unchanged": true
+      },
+      "mr_egger": {
+        "old": "8a2f89bf3078b6ad5bb1195c0bc59427d723159e53bcff9da83343abc3d9cd6e",
+        "current": "8a2f89bf3078b6ad5bb1195c0bc59427d723159e53bcff9da83343abc3d9cd6e",
+        "unchanged": true
+      },
+      "weighted_median": {
+        "old": "a3e25065ee7f02c05ccc8d7629f3adf0faadc03ac142c74afe7023af2c81cd5f",
+        "current": "a3e25065ee7f02c05ccc8d7629f3adf0faadc03ac142c74afe7023af2c81cd5f",
+        "unchanged": true
+      },
+      "simple_median": {
+        "old": "0263646525bb4cc7cf3c5e8e61aacdfaa8af06e4e4856d4faf7e282f0420f77e",
+        "current": "0263646525bb4cc7cf3c5e8e61aacdfaa8af06e4e4856d4faf7e282f0420f77e",
+        "unchanged": true
+      },
+      "weighted_mode": {
+        "old": "a50af6ccfaeebc094a66fb6a413d325b3c2e58e717abae34ecc55126a56266fe",
+        "current": "a50af6ccfaeebc094a66fb6a413d325b3c2e58e717abae34ecc55126a56266fe",
+        "unchanged": true
+      },
+      "maximum_likelihood": {
+        "old": "9216214fe75ab32217f1fae9280db826051f4a45fa828818bc188e26bb599cd2",
+        "current": "9216214fe75ab32217f1fae9280db826051f4a45fa828818bc188e26bb599cd2",
+        "unchanged": true
+      }
+    },
+    "whole_engine_file_unchanged": false,
+    "changed_functions": [
+      "heterogeneity_test",
+      "run_mr_analysis",
+      "steiger_directionality_test"
+    ],
+    "steiger_status": "former approximation withdrawn; unavailable"
+  },
+  "reference_ld": "Frozen EUR503 matrices reused; no new genotype acquisition is claimed",
+  "protocol": {
+    "kind": "scripted MCP client integration; no LLM",
+    "checks": {
+      "initialization": true,
+      "discovery_24_tools": true,
+      "numerical_parity_direct_engine": true,
+      "repeat_result_hash_equal": true,
+      "explicit_instrument_subset": true,
+      "four_tool_errors_one_protocol_error": true,
+      "all_calls_durably_recorded": true,
+      "import_checksum_recorded": true,
+      "schema_contracts_present": true
+    },
+    "all_passed": true,
+    "tool_count": 24,
+    "call_count": 15,
+    "mcp_sdk": "1.27.2",
+    "protocol_version": "2025-11-25",
+    "python": "3.13.5 | packaged by Anaconda, Inc. | (main, Jun 12 2025, 16:37:03) [MSC v.1929 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26100-SP0"
+  },
+  "raw_client": {
+    "kind": "Second client implementation using raw Node.js JSON-RPC; no SDK, LLM or third-party host",
+    "requests": 19,
+    "checks": {
+      "initialization": true,
+      "discovery": true,
+      "numeric_MR": true,
+      "five_selected_snps": true,
+      "report_analysis": true,
+      "invalid_method_error": true,
+      "unknown_tool_protocol_error": true,
+      "molecular_MR_parity": true,
+      "molecular_coloc_parity": true,
+      "molecular_shared_claims": true,
+      "molecular_used_subset": true
+    },
+    "all_passed": true,
+    "molecular_case": "PCSK9 archival real-origin replay, same prepared files and settings as SDK client",
+    "molecular_analysis_id": "mr_0",
+    "molecular_session_id": "mr_f55d107753"
+  },
+  "reporting": {
+    "cases": 128,
+    "invariants_per_case": 7,
+    "all_passed": true,
+    "seed": 20261124,
+    "kind": "New independent random-stream, internally generated computed fixtures; automatic software checks only",
+    "expert_ratings": "Not performed; bundle prepared without fabricated scores",
+    "limits": "No independent biological sampling, human judgment, comparative reporting superiority or full STROBE-MR certification"
+  },
+  "r_estimators": {
+    "kind": "Frozen-input estimator validation; not biological replication",
+    "pairs": 16,
+    "comparisons": 64,
+    "bootstrap_iterations": 10000,
+    "max_exact_beta_diff": 3.1086244689504383e-15,
+    "max_exact_se_diff": 5.551115123125783e-16,
+    "max_exact_p_diff": 1.7763568394002505e-15,
+    "max_exact_native_ci_diff": 1.3727491365855826e-12,
+    "weighted_median_max_beta_diff": 1.9984014443252818e-15,
+    "weighted_median_independent_rng_se_ratio_range": [
+      0.9818489595751516,
+      1.0165535260484146
+    ],
+    "common_draws": 2000,
+    "common_draw_max_beta_diff": 4.6074255521944e-15,
+    "common_draw_se_diff": 9.020562075079397e-17,
+    "equal_weight_counterexample": 0.0,
+    "rng_note": "R Mersenne-Twister and NumPy default_rng streams differ; independent bootstrap SEs are not expected to match bitwise."
+  },
+  "r_coloc": {
+    "reference": "R coloc 5.2.3 coloc.abf, full installed package",
+    "cases": 6,
+    "genes": [
+      "PCSK9",
+      "IL6R"
+    ],
+    "p12": [
+      1e-06,
+      1e-05,
+      0.0001
+    ],
+    "p1": 0.0001,
+    "p2": 0.0001,
+    "quantitative_sdY": 1,
+    "effect_prior_sd": [
+      0.15,
+      0.2
+    ],
+    "max_posterior_absolute_difference": 3.6137759451548845e-14,
+    "limits": "Same dense harmonized inputs; quantitative sdY=1 and fixed supplied effect priors; this verifies computations, not biological causality or multi-signal adequacy",
+    "all_passed": true
+  },
+  "r_coloc_grid": {
+    "software_version": "0.1.12",
+    "reference": "Full installed R coloc 5.2.3 coloc.abf",
+    "settings": 90,
+    "posterior_vectors_compared": 90,
+    "components_per_vector": 5,
+    "max_posterior_absolute_difference": 1.7098544802252036e-12,
+    "effect_prior_method": "Equivalent unit rescaling of beta and SE together: .15/sd_prior1 for quant(sdY=1), .20/sd_prior2 for cc; z scores unchanged. No upstream package function modified.",
+    "includes_six_default_effect_prior_cases": true,
+    "independent_biological_replicates": false,
+    "tolerance": 1e-10,
+    "all_passed": true,
+    "input_grid_sha256": "064ec09448d98f344c05302d1f1324037c99eecfafee5285c3c551f611fa0b5a",
+    "reference_script_sha256": "d286b4b887c1297cb2e51d7d2e8cf1b42eea45a460b4c26dc286822f5b915ebe"
+  }
+}

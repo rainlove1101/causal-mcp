@@ -2,8 +2,8 @@
 
 Replaces the previous hard-coded narrative template with an auditable structure
 in which **every natural-language claim is bound to the structured statistical
-fields that justify it**, carries a calibrated confidence score, and is checked
-for over-claiming and STROBE-MR compliance.
+fields that justify it**, carries a heuristic confidence score, and is checked
+for over-claiming and six selected reporting items.
 
 Design goals (proposal v2 / plan v3, Phase A3 + C1):
   1. An LLM (or the deterministic fallback) may only assert what the numbers
@@ -20,6 +20,7 @@ plugged in later without changing the grounding/audit logic.
 from __future__ import annotations
 
 from dataclasses import dataclass, field, asdict
+import math
 from typing import Any, Dict, List, Optional, Protocol
 
 
@@ -149,26 +150,38 @@ def build_claims(mr_result: Dict[str, Any]) -> List[Claim]:
     i2 = _get(het, "I2", None)
     conf = compute_confidence(mr_result)
 
-    sig = isinstance(pval, (int, float)) and pval < 0.05
+    valid_p = isinstance(pval, (int, float)) and math.isfinite(pval) and 0 <= pval <= 1
+    sig = valid_p and pval < 0.05
     claims: List[Claim] = []
+    valid_effects = list({r.get("method"):r["beta"] for r in mr_result.get("results", [])
+                     if isinstance(r.get("beta"), (int, float)) and math.isfinite(r["beta"])}.values())
+    consistency = (all(x > 0 for x in valid_effects) or all(x < 0 for x in valid_effects)) if len(valid_effects) >= 2 else None
 
     # 1. Primary effect claim (causal language gated by confidence + significance)
-    if sig and conf >= 0.6:
-        text = (f"Genetic evidence is consistent with a causal effect of the "
+    complete_diagnostics = (isinstance(egger_p, (int, float)) and math.isfinite(egger_p)
+                            and isinstance(q_p, (int, float)) and math.isfinite(q_p)
+                            and n_snp >= 3 and diag.get("consistent_across_methods") is True
+                            and consistency is True)
+    if sig and conf >= 0.6 and complete_diagnostics:
+        text = (f"Under the instrumental-variable assumptions, genetic evidence is consistent with a causal effect of the "
                 f"exposure on the outcome ({method}: beta={beta}, p={pval}).")
-        support = "Primary IVW estimate significant (p<0.05) with adequate confidence."
+        support = "Primary estimate significant (p<0.05), with available diagnostics and adequate heuristic score."
         cat = "result"
     elif sig:
         text = (f"There is a statistically significant association ({method}: "
                 f"beta={beta}, p={pval}), but confidence is limited by the "
                 f"caveats below; a causal interpretation is not warranted.")
-        support = "Significant primary estimate but confidence < 0.6 due to caveats."
+        support = "Significant primary estimate with incomplete diagnostics or a heuristic score below 0.6."
         cat = "caution"
-    else:
+    elif valid_p:
         text = (f"No statistically significant effect was detected ({method}: "
                 f"beta={beta}, p={pval}).")
         support = "Primary estimate not significant at p<0.05."
         cat = "result"
+    else:
+        text = "The primary association cannot be assessed because its P value is unavailable or invalid."
+        support = "No usable primary P value was supplied."
+        cat = "caution"
     claims.append(Claim(
         claim_id="primary_effect",
         claim_text=text,
@@ -195,7 +208,7 @@ def build_claims(mr_result: Dict[str, Any]) -> List[Claim]:
     ))
 
     # 3. Pleiotropy claim (only if data present)
-    if isinstance(egger_p, (int, float)):
+    if n_snp >= 3 and isinstance(egger_p, (int, float)) and math.isfinite(egger_p):
         pleio_detected = egger_p < 0.05
         claims.append(Claim(
             claim_id="pleiotropy",
@@ -207,39 +220,63 @@ def build_claims(mr_result: Dict[str, Any]) -> List[Claim]:
             statistical_support="MR-Egger intercept test.",
             confidence_score=0.8,
             category="sensitivity",
-            limitations=(["Pleiotropy may bias IVW; weighted median/MR-Egger preferred."]
-                         if pleio_detected else []),
+            limitations=(["Pleiotropy may bias MR; alternative estimators require their own assumptions."]
+                         if pleio_detected else ["A nonsignificant intercept test does not exclude pleiotropy or establish InSIDE."]),
+        ))
+    else:
+        claims.append(Claim(
+            claim_id="pleiotropy_unavailable", claim_text="The MR-Egger intercept test is unavailable; missing evidence is not a negative pleiotropy test.",
+            evidence_fields={"n_snp": n_snp, "egger_intercept_pval": None},
+            statistical_support="Availability of the multi-instrument diagnostic.", category="caution",
+            limitations=["Directional pleiotropy cannot be assessed by an unavailable MR-Egger intercept test."],
         ))
 
     # 4. Heterogeneity claim
-    if isinstance(q_p, (int, float)):
+    if n_snp > 1 and isinstance(q_p, (int, float)) and math.isfinite(q_p):
         claims.append(Claim(
             claim_id="heterogeneity",
             claim_text=(f"Significant heterogeneity across instruments was observed "
-                        f"(Cochran's Q p={q_p}" + (f", I2={i2}%)." if i2 is not None else ").")
+                        f"(IVW Cochran's Q p={q_p}" + (f", I2={i2}%)." if i2 is not None else ").")
                         if q_p < 0.05 else
-                        f"No significant heterogeneity across instruments (Q p={q_p})."),
-            evidence_fields={"Q_pval": q_p, "I2": i2},
-            statistical_support="Cochran's Q heterogeneity test.",
+                        f"No significant heterogeneity across instruments (IVW Cochran's Q p={q_p})."),
+            evidence_fields={"Q_pval": q_p, "I2": i2, "diagnostic_method":het.get("method", "IVW Cochran's Q"), "center_beta":het.get("center_beta")},
+            statistical_support="IVW Cochran's Q with a zero intercept and K-1 degrees of freedom.",
             confidence_score=0.8,
             category="sensitivity",
         ))
+    else:
+        claims.append(Claim(
+            claim_id="heterogeneity_unavailable", claim_text="The multi-instrument heterogeneity test is unavailable.",
+            evidence_fields={"n_snp": n_snp, "Q_pval": None},
+            statistical_support="Availability of a multi-instrument diagnostic.", category="caution",
+            limitations=["Heterogeneity cannot be assessed when this diagnostic is unavailable."],
+        ))
+
+    claims.append(Claim(
+        claim_id="method_consistency",
+        claim_text=("Available methods have consistent effect directions." if consistency is True else
+                    "Available methods have inconsistent effect directions." if consistency is False else
+                    "Fewer than two method estimates are available; agreement across methods cannot be assessed."),
+        evidence_fields={"n_methods": len(valid_effects), "direction_consistent": consistency},
+        statistical_support="Directions of the available finite method estimates.", category="sensitivity",
+        limitations=(["Method-direction agreement is unavailable with fewer than two estimates."] if consistency is None else []),
+    ))
 
     # 5. Colocalisation claim (only if provided)
     coloc_h4 = mr_result.get("coloc_pp_h4")
     if isinstance(coloc_h4, (int, float)):
         claims.append(Claim(
             claim_id="colocalisation",
-            claim_text=(f"The exposure and outcome signals colocalise (PP.H4={coloc_h4}), "
-                        "supporting a shared causal variant."
+            claim_text=(f"The single-signal ABF model supports a shared variant (PP.H4={coloc_h4}) "
+                        "conditional on the supplied region and priors."
                         if coloc_h4 >= 0.7 else
                         f"Colocalisation support is weak (PP.H4={coloc_h4}); the MR signal "
                         "may be confounded by LD."),
-            evidence_fields={"coloc_pp_h4": coloc_h4},
+            evidence_fields={"coloc_pp_h4": coloc_h4, **mr_result.get("coloc_evidence", {})},
             statistical_support="coloc.abf posterior PP.H4.",
             confidence_score=0.85,
             category="sensitivity",
-            limitations=([] if coloc_h4 >= 0.7 else
+            limitations=["Colocalization assumes at most one causal variant per trait and depends on region and priors; it does not establish mediation or treatment benefit."] + ([] if coloc_h4 >= 0.7 else
                          ["Low PP.H4: cannot exclude distinct causal variants in LD."]),
         ))
 

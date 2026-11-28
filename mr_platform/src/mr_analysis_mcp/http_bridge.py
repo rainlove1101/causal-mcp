@@ -13,11 +13,19 @@ import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
 
-from mr_analysis_mcp.server import call_tool
+from mr_analysis_mcp.server import call_tool, opengwas_jwt_context
 
 
 def _response(status: int, payload: dict[str, Any]) -> tuple[int, bytes]:
     return status, json.dumps(payload, default=str).encode("utf-8")
+
+
+def _is_tool_error(item: Any) -> bool:
+    try:
+        payload = json.loads(item.text)
+        return isinstance(payload, dict) and "error" in payload
+    except (ValueError, AttributeError):
+        return False
 
 
 async def _call_tool_json(payload: dict[str, Any]) -> tuple[int, bytes]:
@@ -26,18 +34,22 @@ async def _call_tool_json(payload: dict[str, Any]) -> tuple[int, bytes]:
 
     params = payload.get("params") or {}
     name = params.get("name")
-    arguments = params.get("arguments") or {}
+    arguments = dict(params.get("arguments") or {})
+    # This field is transport-only: never forward it to a tool, persist it, or
+    # include it in an error response.
+    opengwas_jwt = str(arguments.pop("opengwas_jwt", ""))
     if not name:
         return _response(400, {"isError": True, "content": [{"type": "text", "text": "Missing tool name"}]})
 
-    content = await call_tool(name, arguments)
+    with opengwas_jwt_context(opengwas_jwt):
+        content = await call_tool(name, arguments)
     return _response(
         200,
         {
             "jsonrpc": "2.0",
             "id": payload.get("id"),
             "content": [item.model_dump() if hasattr(item, "model_dump") else item.__dict__ for item in content],
-            "isError": False,
+            "isError": any(_is_tool_error(item) for item in content),
         },
     )
 

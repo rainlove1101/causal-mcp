@@ -116,6 +116,8 @@ class LocalGWASDB:
             return None
         try:
             df = pd.read_parquet(parquet_path)
+            from .source_metadata import with_source_metadata
+            df = with_source_metadata(df, self.manifest.get('datasets', {}).get(gwas_id))
             # Normalise columns to platform convention
             if "p" in df.columns and "pval" not in df.columns:
                 df = df.rename(columns={"p": "pval"})
@@ -125,6 +127,10 @@ class LocalGWASDB:
                 df = df.rename(columns={"b": "beta"})
             logger.info("Loaded %s from local GWAS DB (%d rows)", gwas_id, len(df))
             return df
+        except ValueError:
+            # Invalid or conflicting scientific declarations must not trigger
+            # a fallback to another dataset or synthetic rows.
+            raise
         except Exception as exc:
             logger.warning("Failed to load %s from local DB: %s", gwas_id, exc)
             return None

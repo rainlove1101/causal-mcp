@@ -1,0 +1,60 @@
+[
+  {
+    "gene": "PCSK9",
+    "processed_rows": 12685,
+    "raw_region_rows": 12685,
+    "missing_count": 0,
+    "mismatch_count": 0,
+    "missing_ids": [],
+    "mismatch_examples": [],
+    "raw_member": "PCSK9_Q8NBP7_OID20235_v1_Cardiometabolic/discovery_chr1_PCSK9:Q8NBP7:OID20235:v1:Cardiometabolic.gz",
+    "raw_header": [
+      "CHROM",
+      "GENPOS",
+      "ID",
+      "ALLELE0",
+      "ALLELE1",
+      "A1FREQ",
+      "INFO",
+      "N",
+      "TEST",
+      "BETA",
+      "SE",
+      "CHISQ",
+      "LOG10P",
+      "EXTRA"
+    ],
+    "all_processed_associations_match_raw": true,
+    "elapsed_seconds": 3.5265118000097573,
+    "limits": "Verifies local processed rows against the local archive, not an authenticated registry checksum or every upstream phenotype assumption"
+  },
+  {
+    "gene": "IL6R",
+    "processed_rows": 8871,
+    "raw_region_rows": 8871,
+    "missing_count": 0,
+    "mismatch_count": 0,
+    "missing_ids": [],
+    "mismatch_examples": [],
+    "raw_member": "IL6R_P08887_OID20385_v1_Cardiometabolic/discovery_chr1_IL6R:P08887:OID20385:v1:Cardiometabolic.gz",
+    "raw_header": [
+      "CHROM",
+      "GENPOS",
+      "ID",
+      "ALLELE0",
+      "ALLELE1",
+      "A1FREQ",
+      "INFO",
+      "N",
+      "TEST",
+      "BETA",
+      "SE",
+      "CHISQ",
+      "LOG10P",
+      "EXTRA"
+    ],
+    "all_processed_associations_match_raw": true,
+    "elapsed_seconds": 3.2049933000234887,
+    "limits": "Verifies local processed rows against the local archive, not an authenticated registry checksum or every upstream phenotype assumption"
+  }
+]

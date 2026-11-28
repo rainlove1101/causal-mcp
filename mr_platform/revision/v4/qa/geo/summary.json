@@ -1,0 +1,53 @@
+{
+  "kind": "New public GEO-derived association input coverage; not raw GEO QTL mapping or biological null proof",
+  "original_GEO_accession": "GSE196830",
+  "derived_archive": "Zenodo 14968281 v2",
+  "archive_doi": "10.5281/zenodo.14968281",
+  "primary_publication_doi": "10.1038/s41588-026-02830-5",
+  "total_donors": 982,
+  "genome_build": "GRCh37",
+  "effect_allele": "a0 per frozen archive README",
+  "effect_scale": "negative-binomial log transcription rate per ALT allele",
+  "README_sha256": "08fc7e9a8413c0e8076363fca27c9263a1ad53ad0b853f17eba9cae3e9aebe54",
+  "cases": [
+    {
+      "gene": "IL6R",
+      "feature": "ENSG00000160712",
+      "cell_type": "CD4_NC",
+      "raw_gene_rows": 1577,
+      "usable_rows": 1577,
+      "min_p": 0.002570022929428475,
+      "significant_count": 0,
+      "member_name": "zenodo_allsumstats/CD4_NC/chr1/chunk_33.nb.cis_qtl_pairs.1.wald.parquet",
+      "member_crc32": 1852876725,
+      "member_sha256": "30895777bd5753a7bd3dccd10824ae2352ebb360dd326546173f11d468fb32e4",
+      "prepared_sha256": "944c85b7d5a36d24c3c9ced5b6a1936ccd25b97e1cf2b9de09e21b046ad70ad5"
+    },
+    {
+      "gene": "ADAR",
+      "feature": "ENSG00000160710",
+      "cell_type": "CD4_NC",
+      "raw_gene_rows": 1609,
+      "usable_rows": 1609,
+      "min_p": 0.002071414812435692,
+      "significant_count": 0,
+      "member_name": "zenodo_allsumstats/CD4_NC/chr1/chunk_34.nb.cis_qtl_pairs.1.wald.parquet",
+      "member_crc32": 1600754334,
+      "member_sha256": "0738b9f98a00eed74d9514651d532acd59e87acee7df9f5f8da326007bff019c",
+      "prepared_sha256": "e0e8e6fff63aa915da1bb0641e4f36a4c2e92755a711af46000384f1a1512e54"
+    }
+  ],
+  "calls": 10,
+  "checks": {
+    "IL6R_no_instruments": true,
+    "IL6R_no_false_success": true,
+    "ADAR_no_instruments": true,
+    "ADAR_no_false_success": true
+  },
+  "all_passed": true,
+  "limits": [
+    "Convenience-selected chromosome 1 input-coverage cases, not unbiased target discovery",
+    "Zero selected instruments means MR is unavailable, not evidence that the gene has no biological effect",
+    "No outcome effect was estimated or forced by relaxing thresholds"
+  ]
+}

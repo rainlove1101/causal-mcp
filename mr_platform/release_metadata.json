@@ -1,0 +1,9 @@
+{
+  "software": "Causal-MCP",
+  "version": "0.1.12",
+  "date": "2026-11-28",
+  "repository_url": "https://github.com/rainlove1101/causal-mcp",
+  "archive_doi": null,
+  "fixed_attachment_sha256": "4714312c719758538d5c61ecbbeb2735df80b685dc813a3401c8feb7ec8acba3",
+  "backend_scope": "src and tests unchanged; browser/dependency-lock/container/CI packaging updated"
+}

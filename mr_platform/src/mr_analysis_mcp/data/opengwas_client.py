@@ -413,6 +413,9 @@ class OpenGWASClient:
         variants: List[str],
         population: str = "EUR",
         pval_threshold: Optional[float] = None,
+        pvals: Optional[List[float]] = None,
+        clump_kb: int = 10000,
+        clump_r2: float = 0.001,
     ) -> List[str]:
         """Perform LD clumping via 1000 Genomes reference.
 
@@ -420,16 +423,26 @@ class OpenGWASClient:
             variants: List of rsIDs
             population: Reference population
             pval_threshold: Only return variants with p < threshold
+            pvals: One association P value for each variant, in the same order
+            clump_kb: Requested LD clumping window, in kilobases
+            clump_r2: Requested reference-panel correlation threshold
 
         Returns:
             List of pruned rsIDs
         """
+        if pvals is None or len(pvals) != len(variants):
+            raise ValueError("LD clumping requires one association P value per variant")
+        if clump_kb <= 0 or not 0 < clump_r2 <= 1:
+            raise ValueError("Invalid LD clumping window or r2")
         payload = {
             "rsid": variants,
+            "pval": [float(p) for p in pvals],
+            "kb": clump_kb,
+            "r2": clump_r2,
             "pop": population,
         }
         if pval_threshold is not None:
-            payload["pval"] = pval_threshold
+            payload["pthresh"] = pval_threshold
 
         resp = self._http.post(
             f"{API_BASE}/ld/clump",

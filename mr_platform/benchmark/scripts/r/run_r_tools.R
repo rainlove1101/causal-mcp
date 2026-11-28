@@ -2,8 +2,8 @@
 # WP-7 — Run R MR tools on the SAME frozen harmonised inputs as Causal-MCP.
 #
 # Reads each benchmark/results/frozen_inputs/<pair>.csv and runs
-# MendelianRandomization::mr_ivw / mr_egger / mr_median, appending rows to
-# benchmark/results/method_consistency_raw.csv with tool="R_MendelianRandomization".
+# MendelianRandomization::mr_ivw / mr_egger / mr_median with explicit settings,
+# writing r_reference_explicit_settings.csv without replacing historical data.
 #
 # Usage:
 #   Rscript benchmark/scripts/r/run_r_tools.R benchmark/results/frozen_inputs
@@ -12,7 +12,8 @@
 
 args <- commandArgs(trailingOnly = TRUE)
 frozen_dir <- if (length(args) >= 1) args[1] else "benchmark/results/frozen_inputs"
-raw_csv <- file.path(dirname(frozen_dir), "method_consistency_raw.csv")
+# Preserve the historical comparison. An explicit output may be supplied.
+raw_csv <- if (length(args) >= 2) args[2] else file.path(dirname(frozen_dir), "r_reference_explicit_settings.csv")
 
 suppressMessages(library(MendelianRandomization))
 
@@ -35,15 +36,16 @@ for (fpath in files) {
   input <- mr_input(bx = d$beta_exp, bxse = d$se_exp,
                     by = d$beta_out, byse = d$se_out)
 
-  res_ivw <- tryCatch(mr_ivw(input), error = function(e) NULL)
+  res_ivw <- tryCatch(mr_ivw(input, model="fixed", distribution="normal", weights="simple"), error = function(e) NULL)
   if (!is.null(res_ivw))
     add_row(pair, "ivw", res_ivw@Estimate, res_ivw@StdError, res_ivw@Pvalue, res_ivw@SNPs)
 
-  res_egg <- tryCatch(mr_egger(input), error = function(e) NULL)
+  res_egg <- tryCatch(mr_egger(input, distribution="t-dist"), error = function(e) NULL)
   if (!is.null(res_egg))
     add_row(pair, "mr_egger", res_egg@Estimate, res_egg@StdError.Est, res_egg@Pvalue.Est, res_egg@SNPs)
 
-  res_med <- tryCatch(mr_median(input, weighting = "weighted"), error = function(e) NULL)
+  # Weighted-median definitions/bootstrap are not yet aligned with Python.
+  res_med <- tryCatch(mr_median(input, weighting = "weighted", iterations=1000, seed=20260615), error = function(e) NULL)
   if (!is.null(res_med))
     add_row(pair, "weighted_median", res_med@Estimate, res_med@StdError, res_med@Pvalue, res_med@SNPs)
 }

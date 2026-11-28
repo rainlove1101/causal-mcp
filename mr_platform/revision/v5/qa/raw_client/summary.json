@@ -1,0 +1,21 @@
+{
+  "kind": "Second client implementation using raw Node.js JSON-RPC; no SDK, LLM or third-party host",
+  "requests": 19,
+  "checks": {
+    "initialization": true,
+    "discovery": true,
+    "numeric_MR": true,
+    "five_selected_snps": true,
+    "report_analysis": true,
+    "invalid_method_error": true,
+    "unknown_tool_protocol_error": true,
+    "molecular_MR_parity": true,
+    "molecular_coloc_parity": true,
+    "molecular_shared_claims": true,
+    "molecular_used_subset": true
+  },
+  "all_passed": true,
+  "molecular_case": "PCSK9 archival real-origin replay, same prepared files and settings as SDK client",
+  "molecular_analysis_id": "mr_0",
+  "molecular_session_id": "mr_f55d107753"
+}

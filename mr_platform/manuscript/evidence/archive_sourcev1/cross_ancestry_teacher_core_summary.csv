@@ -1,0 +1,5 @@
+analysis_set,clean_pair,status,exp_eur,out_eur,exp_eas,out_eas,beta_eur,pval_eur,beta_eas,pval_eas,direction_concordant,expected_direction_eur,expected_direction_eas,n_iv_eur,n_iv_eas,harmonise_retention_eur,harmonise_retention_eas,iv_transferability,expected_sign,note
+teacher_core_4_chd_pairs,LDL-C_to_CHD,ok,ieu-a-300,ieu-a-7,ebi-a-GCST90018741,bbj-a-159,0.3978,0.0,0.6735,6.2562359737228235e-09,True,True,True,64,33,0.984,0.879,0.013,1.0,"Positive control, strong pharmacological evidence"
+teacher_core_4_chd_pairs,HDL-C_to_CHD,ok,ieu-a-299,ieu-a-7,ebi-a-GCST90018813,bbj-a-159,-0.1655,0.0028188582746793,-0.1411,0.0148405881888711,True,True,True,64,13,0.984,0.538,0.0,-1.0,Negative control / uncertain; Mendelian evidence weak
+teacher_core_4_chd_pairs,BMI_to_CHD,ok,ieu-a-2,ieu-a-7,bbj-a-1,bbj-a-159,0.4646,0.0,0.2767,0.0032019458819421,True,True,True,64,64,1.219,0.859,0.026,1.0,"Obesity → cardiovascular disease, robust across ancestries"
+teacher_core_4_chd_pairs,TG_to_CHD,ok,ieu-a-302,ieu-a-7,ieu-b-111,bbj-a-159,0.2424,1.0601675736632288e-05,0.1575,0.0002993756133382,True,True,True,56,64,0.964,0.703,0.125,1.0,TG → CHD via atherogenic remnant lipoproteins

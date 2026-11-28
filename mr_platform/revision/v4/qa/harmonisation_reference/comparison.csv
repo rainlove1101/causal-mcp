@@ -1,0 +1,13 @@
+case,kept_R,kept_python,beta_R,beta_python,passes
+forward,True,True,0.1,0.1,True
+reverse,True,True,-0.1,-0.1,True
+strand,True,True,0.1,0.1,True
+strand_reverse,True,True,-0.1,-0.1,True
+pal_same,True,True,0.1,0.1,True
+pal_opposite_freq,True,True,-0.1,-0.1,True
+pal_reverse,True,True,-0.1,-0.1,True
+pal_reverse_extra,True,True,0.1,0.1,True
+pal_missing,False,False,,,True
+pal_middle,False,False,,,True
+incompatible_pal,False,False,,,True
+incompatible_nonpal,False,False,,,True

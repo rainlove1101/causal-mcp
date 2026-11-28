@@ -1,0 +1,7 @@
+{
+  "reference_url": "https://raw.githubusercontent.com/MRCIEU/TwoSampleMR/master/R/harmonise.R",
+  "reference_sha256": "e41802426409783709e64a41ce853aa7432c066ea5dc7753bb1699d5e73dfb17",
+  "reference_scope": "Official source function harmonise_22 run under base R, tolerance=.08, action=2; full installed TwoSampleMR package not used",
+  "cases": 12,
+  "all_passed": true
+}

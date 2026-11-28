@@ -1,0 +1,25 @@
+{
+  "checked": "2026-11-27",
+  "protein": {
+    "doi": "10.1038/s41586-023-06592-6",
+    "pmid": 37794186,
+    "pmcid": "PMC10567551",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10567551/",
+    "section": "Methods, association testing",
+    "interpretation": "One coefficient unit is one unit of the source inverse-normal phenotype; not a mass concentration or raw NPX unit. Local raw-to-processed checks retain the source coefficients; individual-level normalization was not rerun.",
+    "source_summary": "The source used inverse-rank normal scoring of the NPX phenotype before genetic association testing."
+  },
+  "outcome": {
+    "doi": "10.1038/ng.3396",
+    "pmid": 26343387,
+    "pmcid": "PMC4589895",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4589895/",
+    "opengwas_url": "https://opengwas.io/datasets/ieu-a-7",
+    "cases": 60801,
+    "controls": 123504,
+    "population": "Mixed",
+    "trait_definition": "Inclusive coronary artery disease, labeled CHD in OpenGWAS",
+    "LD_limit": "EUR503 is an ancestry proxy for a mixed-ancestry meta-analysis; no fully ancestry-matched validation is asserted.",
+    "source_summary": "The source meta-analysis combined ancestries; its reported European share was 77%."
+  }
+}

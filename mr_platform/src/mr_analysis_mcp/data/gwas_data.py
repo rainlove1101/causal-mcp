@@ -247,6 +247,8 @@ class GWASDataCache:
         import pandas as pd
         if not isinstance(data, pd.DataFrame):
             data = pd.DataFrame(data)
+        from .source_metadata import with_source_metadata
+        data = with_source_metadata(data, metadata)
         cache_path = self.get_cache_path(gwas_id)
         data.to_parquet(cache_path, index=False)
 
@@ -262,7 +264,9 @@ class GWASDataCache:
         cache_path = self.get_cache_path(gwas_id)
         if not cache_path.exists():
             raise FileNotFoundError(f"No cache for GWAS {gwas_id}")
-        return pd.read_parquet(cache_path)
+        from .source_metadata import with_source_metadata
+        metadata = self.load_metadata(gwas_id) if self.get_metadata_path(gwas_id).exists() else None
+        return with_source_metadata(pd.read_parquet(cache_path), metadata)
 
     def load_metadata(self, gwas_id: str) -> Dict[str, Any]:
         """Load GWAS metadata from cache."""

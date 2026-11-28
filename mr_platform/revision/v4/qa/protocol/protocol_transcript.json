@@ -1,0 +1,1028 @@
+[
+  {
+    "tool": "create_session",
+    "arguments": {
+      "study_title": "Synthetic protocol validation"
+    },
+    "isError": false,
+    "result": {
+      "session_id": "mr_d830d699ab",
+      "created_at": "2026-11-23T10:35:11.286432",
+      "expires_at": "2026-12-23T10:35:11.286440",
+      "_audit": {
+        "call_id": "ba32eb77d4eb4671930f5933cf01c967",
+        "result_sha256": "e845af643c0de39838ee82f6283d1eb6d751f5f4eace976887211888b3c9c95e",
+        "record_path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev4\\revision\\v4\\qa\\protocol\\audit\\tool_calls.jsonl",
+        "analysis_id": null
+      }
+    },
+    "elapsed_seconds": 0.005097599991131574
+  },
+  {
+    "tool": "search_gwas",
+    "arguments": {
+      "session_id": "mr_d830d699ab",
+      "trait_keyword": "body mass index"
+    },
+    "isError": false,
+    "result": {
+      "results": [
+        {
+          "id": "ieu-b-40",
+          "trait": "Body mass index",
+          "author": "Yengo et al.",
+          "year": 2018,
+          "sample_size": 681275,
+          "n_snp": 2277808,
+          "population": "European",
+          "source": "ieu",
+          "unit": "SD",
+          "build": "GRCh37",
+          "pmid": "30124842",
+          "url": null,
+          "category": null,
+          "ontology": null
+        },
+        {
+          "id": "ieu-a-2",
+          "trait": "Body mass index",
+          "author": "Locke et al.",
+          "year": 2015,
+          "sample_size": 339224,
+          "n_snp": 2555510,
+          "population": "European",
+          "source": "ieu",
+          "unit": "SD",
+          "build": "GRCh37",
+          "pmid": "25673413",
+          "url": null,
+          "category": null,
+          "ontology": null
+        }
+      ],
+      "n_results": 2,
+      "source": "Built-in catalog (instant). Set OPENGWAS_JWT + use_api=true for live OpenGWAS search.",
+      "_audit": {
+        "call_id": "7b5a00d404794595a4917a5e1f79da97",
+        "result_sha256": "1e8c7cfb0f19c88472d1e526aa83b6959ade69c5a097c4559144d5bfa91c4c2d",
+        "record_path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev4\\revision\\v4\\qa\\protocol\\audit\\tool_calls.jsonl",
+        "analysis_id": null
+      }
+    },
+    "elapsed_seconds": 0.005442399997264147
+  },
+  {
+    "tool": "import_summary_statistics",
+    "arguments": {
+      "session_id": "mr_d830d699ab",
+      "path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev4\\revision\\v4\\qa\\protocol\\fixtures\\exposure.csv",
+      "dataset_id": "exposure",
+      "accession": "SYNTHETIC-PROTOCOL-FIXTURE",
+      "source_url": "urn:causal-mcp:synthetic-fixture",
+      "genome_build": "GRCh37",
+      "effect_scale": "linear"
+    },
+    "isError": false,
+    "result": {
+      "dataset_id": "exposure",
+      "accession": "SYNTHETIC-PROTOCOL-FIXTURE",
+      "source_url": "urn:causal-mcp:synthetic-fixture",
+      "genome_build": "GRCh37",
+      "effect_scale": "linear",
+      "path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev4\\revision\\v4\\qa\\protocol\\fixtures\\exposure.csv",
+      "sha256": "0f45a870a925b3b5eba6e09cb381a7941dda7eca445b2ca9035f7679e1048418",
+      "data_mode": "local-association-file",
+      "n_variants": 20,
+      "_audit": {
+        "call_id": "a7db37b973d84244abec8eb60bf05e9c",
+        "result_sha256": "1aa330451cd46cb974171cc5c8dc19e1908bcba2d87da79f998940508cc5cc99",
+        "record_path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev4\\revision\\v4\\qa\\protocol\\audit\\tool_calls.jsonl",
+        "analysis_id": null
+      }
+    },
+    "elapsed_seconds": 0.01509309999528341
+  },
+  {
+    "tool": "import_summary_statistics",
+    "arguments": {
+      "session_id": "mr_d830d699ab",
+      "path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev4\\revision\\v4\\qa\\protocol\\fixtures\\outcome.csv",
+      "dataset_id": "outcome",
+      "accession": "SYNTHETIC-PROTOCOL-FIXTURE",
+      "source_url": "urn:causal-mcp:synthetic-fixture",
+      "genome_build": "GRCh37",
+      "effect_scale": "linear"
+    },
+    "isError": false,
+    "result": {
+      "dataset_id": "outcome",
+      "accession": "SYNTHETIC-PROTOCOL-FIXTURE",
+      "source_url": "urn:causal-mcp:synthetic-fixture",
+      "genome_build": "GRCh37",
+      "effect_scale": "linear",
+      "path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev4\\revision\\v4\\qa\\protocol\\fixtures\\outcome.csv",
+      "sha256": "e192ea8e59cad34dcd3ad1a73d2b8a9234d06e3f2d0831e60a59688539f9149d",
+      "data_mode": "local-association-file",
+      "n_variants": 20,
+      "_audit": {
+        "call_id": "d66e3d7524f24c40a0f24e0fac0c6a0f",
+        "result_sha256": "2208bd3d4d2a5375cc8b671d38c07a539cd402000af54f86847cd12fd7182957",
+        "record_path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev4\\revision\\v4\\qa\\protocol\\audit\\tool_calls.jsonl",
+        "analysis_id": null
+      }
+    },
+    "elapsed_seconds": 0.009273900010157377
+  },
+  {
+    "tool": "select_instruments",
+    "arguments": {
+      "session_id": "mr_d830d699ab",
+      "exposure_gwas_id": "exposure",
+      "clumping": "distance",
+      "ld_clump_kb": 500,
+      "steiger_filter": false
+    },
+    "isError": false,
+    "result": {
+      "n_instruments": 20,
+      "instruments": [
+        {
+          "rsid": "rs0",
+          "chr": 1,
+          "pos": 1,
+          "ea": "A",
+          "oa": null,
+          "beta": 0.08,
+          "se": 0.01,
+          "pval": 1e-12,
+          "f_stat": 64.0,
+          "steiger_correct": null
+        },
+        {
+          "rsid": "rs1",
+          "chr": 1,
+          "pos": 2000001,
+          "ea": "A",
+          "oa": null,
+          "beta": 0.0889473684210526,
+          "se": 0.01,
+          "pval": 1e-12,
+          "f_stat": 79.11634349030463,
+          "steiger_correct": null
+        },
+        {
+          "rsid": "rs2",
+          "chr": 1,
+          "pos": 4000001,
+          "ea": "A",
+          "oa": null,
+          "beta": 0.0978947368421052,
+          "se": 0.01,
+          "pval": 1e-12,
+          "f_stat": 95.83379501385029,
+          "steiger_correct": null
+        },
+        {
+          "rsid": "rs3",
+          "chr": 1,
+          "pos": 6000001,
+          "ea": "A",
+          "oa": null,
+          "beta": 0.1068421052631578,
+          "se": 0.01,
+          "pval": 1e-12,
+          "f_stat": 114.15235457063689,
+          "steiger_correct": null
+        },
+        {
+          "rsid": "rs4",
+          "chr": 1,
+          "pos": 8000001,
+          "ea": "A",
+          "oa": null,
+          "beta": 0.1157894736842105,
+          "se": 0.01,
+          "pval": 1e-12,
+          "f_stat": 134.07202216066474,
+          "steiger_correct": null
+        },
+        {
+          "rsid": "rs5",
+          "chr": 1,
+          "pos": 10000001,
+          "ea": "A",
+          "oa": null,
+          "beta": 0.1247368421052631,
+          "se": 0.01,
+          "pval": 1e-12,
+          "f_stat": 155.59279778393338,
+          "steiger_correct": null
+        },
+        {
+          "rsid": "rs6",
+          "chr": 1,
+          "pos": 12000001,
+          "ea": "A",
+          "oa": null,
+          "beta": 0.1336842105263158,
+          "se": 0.01,
+          "pval": 1e-12,
+          "f_stat": 178.7146814404432,
+          "steiger_correct": null
+        },
+        {
+          "rsid": "rs7",
+          "chr": 1,
+          "pos": 14000001,
+          "ea": "A",
+          "oa": null,
+          "beta": 0.1426315789473684,
+          "se": 0.01,
+          "pval": 1e-12,
+          "f_stat": 203.43767313019382,
+          "steiger_correct": null
+        },
+        {
+          "rsid": "rs8",
+          "chr": 1,
+          "pos": 16000001,
+          "ea": "A",
+          "oa": null,
+          "beta": 0.151578947368421,
+          "se": 0.01,
+          "pval": 1e-12,
+          "f_stat": 229.76177285318545,
+          "steiger_correct": null
+        },
+        {
+          "rsid": "rs9",
+          "chr": 1,
+          "pos": 18000001,
+          "ea": "A",
+          "oa": null,
+          "beta": 0.1605263157894736,
+          "se": 0.01,
+          "pval": 1e-12,
+          "f_stat": 257.686980609418,
+          "steiger_correct": null
+        },
+        {
+          "rsid": "rs10",
+          "chr": 1,
+          "pos": 20000001,
+          "ea": "A",
+          "oa": null,
+          "beta": 0.1694736842105263,
+          "se": 0.01,
+          "pval": 1e-12,
+          "f_stat": 287.21329639889194,
+          "steiger_correct": null
+        },
+        {
+          "rsid": "rs11",
+          "chr": 1,
+          "pos": 22000001,
+          "ea": "A",
+          "oa": null,
+          "beta": 0.1784210526315789,
+          "se": 0.01,
+          "pval": 1e-12,
+          "f_stat": 318.3407202216065,
+          "steiger_correct": null
+        },
+        {
+          "rsid": "rs12",
+          "chr": 1,
+          "pos": 24000001,
+          "ea": "A",
+          "oa": null,
+          "beta": 0.1873684210526315,
+          "se": 0.01,
+          "pval": 1e-12,
+          "f_stat": 351.06925207756194,
+          "steiger_correct": null
+        },
+        {
+          "rsid": "rs13",
+          "chr": 1,
+          "pos": 26000001,
+          "ea": "A",
+          "oa": null,
+          "beta": 0.1963157894736842,
+          "se": 0.01,
+          "pval": 1e-12,
+          "f_stat": 385.39889196675887,
+          "steiger_correct": null
+        },
+        {
+          "rsid": "rs14",
+          "chr": 1,
+          "pos": 28000001,
+          "ea": "A",
+          "oa": null,
+          "beta": 0.2052631578947368,
+          "se": 0.01,
+          "pval": 1e-12,
+          "f_stat": 421.3296398891964,
+          "steiger_correct": null
+        },
+        {
+          "rsid": "rs15",
+          "chr": 1,
+          "pos": 30000001,
+          "ea": "A",
+          "oa": null,
+          "beta": 0.2142105263157894,
+          "se": 0.01,
+          "pval": 1e-12,
+          "f_stat": 458.8614958448751,
+          "steiger_correct": null
+        },
+        {
+          "rsid": "rs16",
+          "chr": 1,
+          "pos": 32000001,
+          "ea": "A",
+          "oa": null,
+          "beta": 0.2231578947368421,
+          "se": 0.01,
+          "pval": 1e-12,
+          "f_stat": 497.99445983379496,
+          "steiger_correct": null
+        },
+        {
+          "rsid": "rs17",
+          "chr": 1,
+          "pos": 34000001,
+          "ea": "A",
+          "oa": null,
+          "beta": 0.2321052631578947,
+          "se": 0.01,
+          "pval": 1e-12,
+          "f_stat": 538.7285318559555,
+          "steiger_correct": null
+        },
+        {
+          "rsid": "rs18",
+          "chr": 1,
+          "pos": 36000001,
+          "ea": "A",
+          "oa": null,
+          "beta": 0.2410526315789473,
+          "se": 0.01,
+          "pval": 1e-12,
+          "f_stat": 581.063711911357,
+          "steiger_correct": null
+        },
+        {
+          "rsid": "rs19",
+          "chr": 1,
+          "pos": 38000001,
+          "ea": "A",
+          "oa": null,
+          "beta": 0.25,
+          "se": 0.01,
+          "pval": 1e-12,
+          "f_stat": 625.0,
+          "steiger_correct": null
+        }
+      ],
+      "diagnostic": {
+        "n_original": 20,
+        "n_after_p_filter": 20,
+        "n_after_ld_clump": 20,
+        "n_after_f_filter": 20,
+        "n_final": 20,
+        "p_threshold": 5e-08,
+        "ld_r2_threshold": 0.001,
+        "ld_window_kb": 500,
+        "mean_f_statistic": 298.8684210526314,
+        "min_f_statistic": 64.0,
+        "f_stat_threshold": 10.0,
+        "steiger_requested": false,
+        "steiger_applied": false,
+        "steiger_skip_reason": null,
+        "steiger_results": null,
+        "clumping_method": "distance",
+        "ld_reference_note": "Distance-based clumping (no LD reference). Configure an LD clumper for publication-grade results."
+      },
+      "_audit": {
+        "call_id": "dc45b50a31f2497397dd3421a875393c",
+        "result_sha256": "eba579762f27867802595c0776beb82064c02c5302a2c18c62ecb3cb21565a23",
+        "record_path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev4\\revision\\v4\\qa\\protocol\\audit\\tool_calls.jsonl",
+        "analysis_id": null
+      }
+    },
+    "elapsed_seconds": 0.03362939998623915
+  },
+  {
+    "tool": "run_mr",
+    "arguments": {
+      "session_id": "mr_d830d699ab",
+      "exposure_gwas_id": "exposure",
+      "outcome_gwas_id": "outcome",
+      "instrument_snps": [
+        "rs0",
+        "rs1",
+        "rs2",
+        "rs3",
+        "rs4",
+        "rs5",
+        "rs6",
+        "rs7",
+        "rs8",
+        "rs9",
+        "rs10",
+        "rs11",
+        "rs12",
+        "rs13",
+        "rs14",
+        "rs15",
+        "rs16",
+        "rs17",
+        "rs18",
+        "rs19"
+      ],
+      "methods": [
+        "ivw"
+      ],
+      "n_bootstrap": 50
+    },
+    "isError": false,
+    "result": {
+      "primary_method": "IVW (fixed effects)",
+      "primary_beta": 0.29052528278372725,
+      "primary_se": 0.02586872257053951,
+      "primary_pval": 2.8800726635629137e-29,
+      "primary_ci": [
+        0.2398235182194114,
+        0.3412270473480431
+      ],
+      "results": [
+        {
+          "method": "IVW (fixed effects)",
+          "n_snp": 20,
+          "beta": 0.29052528278372725,
+          "se": 0.02586872257053951,
+          "pval": 2.8800726635629137e-29,
+          "ci_lower": 0.2398235182194114,
+          "ci_upper": 0.3412270473480431,
+          "or": null
+        }
+      ],
+      "heterogeneity": {
+        "Q_statistic": 4.022269959845063,
+        "Q_pval": 0.9998890026453183,
+        "I2": 0.0,
+        "df": 19
+      },
+      "pleiotropy": {},
+      "diagnostics": {
+        "n_snp": 20,
+        "single_instrument": false,
+        "consistent_across_methods": null,
+        "weak_instruments_present": false,
+        "mean_f_statistic": 298.8684210526314,
+        "min_f_statistic": 64.0,
+        "methods_run": [
+          "IVW (fixed effects)"
+        ],
+        "methods_requested": [
+          "ivw"
+        ],
+        "method_errors": [],
+        "model_selection": "IVW fixed switches to MRE if I2 > 50%; actual method returned"
+      },
+      "_audit": {
+        "call_id": "d246e61ea3954400afcd747144ae491b",
+        "result_sha256": "7f4cfa45b4dc72ee5ff491c464af424d76db706b6ed82622305acd724bbe5aed",
+        "record_path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev4\\revision\\v4\\qa\\protocol\\audit\\tool_calls.jsonl",
+        "analysis_id": "mr_0"
+      }
+    },
+    "elapsed_seconds": 0.030760099994949996
+  },
+  {
+    "tool": "run_mr",
+    "arguments": {
+      "session_id": "mr_d830d699ab",
+      "exposure_gwas_id": "exposure",
+      "outcome_gwas_id": "outcome",
+      "instrument_snps": [
+        "rs0",
+        "rs1",
+        "rs2",
+        "rs3",
+        "rs4",
+        "rs5",
+        "rs6",
+        "rs7",
+        "rs8",
+        "rs9",
+        "rs10",
+        "rs11",
+        "rs12",
+        "rs13",
+        "rs14",
+        "rs15",
+        "rs16",
+        "rs17",
+        "rs18",
+        "rs19"
+      ],
+      "methods": [
+        "ivw"
+      ],
+      "n_bootstrap": 50
+    },
+    "isError": false,
+    "result": {
+      "primary_method": "IVW (fixed effects)",
+      "primary_beta": 0.29052528278372725,
+      "primary_se": 0.02586872257053951,
+      "primary_pval": 2.8800726635629137e-29,
+      "primary_ci": [
+        0.2398235182194114,
+        0.3412270473480431
+      ],
+      "results": [
+        {
+          "method": "IVW (fixed effects)",
+          "n_snp": 20,
+          "beta": 0.29052528278372725,
+          "se": 0.02586872257053951,
+          "pval": 2.8800726635629137e-29,
+          "ci_lower": 0.2398235182194114,
+          "ci_upper": 0.3412270473480431,
+          "or": null
+        }
+      ],
+      "heterogeneity": {
+        "Q_statistic": 4.022269959845063,
+        "Q_pval": 0.9998890026453183,
+        "I2": 0.0,
+        "df": 19
+      },
+      "pleiotropy": {},
+      "diagnostics": {
+        "n_snp": 20,
+        "single_instrument": false,
+        "consistent_across_methods": null,
+        "weak_instruments_present": false,
+        "mean_f_statistic": 298.8684210526314,
+        "min_f_statistic": 64.0,
+        "methods_run": [
+          "IVW (fixed effects)"
+        ],
+        "methods_requested": [
+          "ivw"
+        ],
+        "method_errors": [],
+        "model_selection": "IVW fixed switches to MRE if I2 > 50%; actual method returned"
+      },
+      "_audit": {
+        "call_id": "8663d454f5604efab32c6f16a341b871",
+        "result_sha256": "7f4cfa45b4dc72ee5ff491c464af424d76db706b6ed82622305acd724bbe5aed",
+        "record_path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev4\\revision\\v4\\qa\\protocol\\audit\\tool_calls.jsonl",
+        "analysis_id": "mr_1"
+      }
+    },
+    "elapsed_seconds": 0.05454400001326576
+  },
+  {
+    "tool": "run_mr",
+    "arguments": {
+      "session_id": "mr_d830d699ab",
+      "exposure_gwas_id": "exposure",
+      "outcome_gwas_id": "outcome",
+      "instrument_snps": [
+        "rs0",
+        "rs1",
+        "rs2",
+        "rs3",
+        "rs4"
+      ],
+      "methods": [
+        "ivw"
+      ],
+      "n_bootstrap": 50
+    },
+    "isError": false,
+    "result": {
+      "primary_method": "IVW (fixed effects)",
+      "primary_beta": 0.2726919268274484,
+      "primary_se": 0.09061241697328329,
+      "primary_pval": 0.002617364754394169,
+      "primary_ci": [
+        0.09509485300768727,
+        0.45028900064720956
+      ],
+      "results": [
+        {
+          "method": "IVW (fixed effects)",
+          "n_snp": 5,
+          "beta": 0.2726919268274484,
+          "se": 0.09061241697328329,
+          "pval": 0.002617364754394169,
+          "ci_lower": 0.09509485300768727,
+          "ci_upper": 0.45028900064720956,
+          "or": null
+        }
+      ],
+      "heterogeneity": {
+        "Q_statistic": 0.7927159640247246,
+        "Q_pval": 0.9394219154710096,
+        "I2": 0.0,
+        "df": 4
+      },
+      "pleiotropy": {},
+      "diagnostics": {
+        "n_snp": 5,
+        "single_instrument": false,
+        "consistent_across_methods": null,
+        "weak_instruments_present": false,
+        "mean_f_statistic": 97.43490304709131,
+        "min_f_statistic": 64.0,
+        "methods_run": [
+          "IVW (fixed effects)"
+        ],
+        "methods_requested": [
+          "ivw"
+        ],
+        "method_errors": [],
+        "model_selection": "IVW fixed switches to MRE if I2 > 50%; actual method returned"
+      },
+      "_audit": {
+        "call_id": "bb351a25ddf44dff8b2caff9b48eb236",
+        "result_sha256": "9c4f53c15413a88cfe0cac522f39a601688d71e8b303452c5d7029dd49da9fc0",
+        "record_path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev4\\revision\\v4\\qa\\protocol\\audit\\tool_calls.jsonl",
+        "analysis_id": "mr_2"
+      }
+    },
+    "elapsed_seconds": 0.015490399993723258
+  },
+  {
+    "tool": "generate_report",
+    "arguments": {
+      "session_id": "mr_d830d699ab",
+      "format": "md"
+    },
+    "isError": false,
+    "result": {
+      "analysis_id": "mr_2",
+      "artifact_id": "2beae6593b8946019f35a4075bec12ed",
+      "evidence": {
+        "analysis_id": "mr_2",
+        "context": {
+          "exposure_gwas_id": "exposure",
+          "outcome_gwas_id": "outcome",
+          "used_snps": [
+            "rs0",
+            "rs1",
+            "rs2",
+            "rs3",
+            "rs4"
+          ],
+          "arguments": {
+            "session_id": "mr_d830d699ab",
+            "exposure_gwas_id": "exposure",
+            "outcome_gwas_id": "outcome",
+            "instrument_snps": [
+              "rs0",
+              "rs1",
+              "rs2",
+              "rs3",
+              "rs4"
+            ],
+            "methods": [
+              "ivw"
+            ],
+            "n_bootstrap": 50
+          },
+          "data_fingerprints": {
+            "exposure": "dcbc136d91a399877b342f8bb2778ad957292d82557a5f3200c8c7bceb3dd516",
+            "outcome": "5db4c2a75886859f67fb236a531314d2ed34dab7454b1e5c46cd988e1f46619c"
+          },
+          "selection": {
+            "arguments": {
+              "session_id": "mr_d830d699ab",
+              "exposure_gwas_id": "exposure",
+              "clumping": "distance",
+              "ld_clump_kb": 500,
+              "steiger_filter": false
+            },
+            "selected_snps": [
+              "rs0",
+              "rs1",
+              "rs2",
+              "rs3",
+              "rs4",
+              "rs5",
+              "rs6",
+              "rs7",
+              "rs8",
+              "rs9",
+              "rs10",
+              "rs11",
+              "rs12",
+              "rs13",
+              "rs14",
+              "rs15",
+              "rs16",
+              "rs17",
+              "rs18",
+              "rs19"
+            ],
+            "diagnostic": {
+              "n_original": 20,
+              "n_after_p_filter": 20,
+              "n_after_ld_clump": 20,
+              "n_after_f_filter": 20,
+              "n_final": 20,
+              "p_threshold": 5e-08,
+              "ld_r2_threshold": 0.001,
+              "ld_window_kb": 500,
+              "mean_f_statistic": 298.8684210526314,
+              "min_f_statistic": 64.0,
+              "f_stat_threshold": 10.0,
+              "steiger_requested": false,
+              "steiger_applied": false,
+              "steiger_skip_reason": null,
+              "steiger_results": null,
+              "clumping_method": "distance",
+              "ld_reference_note": "Distance-based clumping (no LD reference). Configure an LD clumper for publication-grade results."
+            },
+            "call_id": "dc45b50a31f2497397dd3421a875393c"
+          },
+          "harmonisation": {
+            "n_original": 5,
+            "n_harmonised": 5,
+            "n_palindromic": 0,
+            "n_ambiguous": 0,
+            "n_removed": 0,
+            "removal_reasons": []
+          },
+          "coloc_result_ids": [],
+          "mr_call_id": "bb351a25ddf44dff8b2caff9b48eb236"
+        },
+        "colocalization": null,
+        "colocalization_status": "not_performed"
+      },
+      "report_path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev4\\revision\\v4\\qa\\protocol\\sessions\\mr_d830d699ab_mr_2_en_2beae6593b8946019f35a4075bec12ed_report.md",
+      "format": "md",
+      "language": "en",
+      "report_preview": "# Mendelian randomization analysis report\n\n- Study: Synthetic protocol validation\n- Session: mr_d830d699ab\n- Analysis: mr_2\n- Exposure / outcome: exposure / outcome\n\n## Primary result\n\n| Metric | Value |\n|---|---|\n| primary_method | IVW (fixed effects) |\n| primary_beta | 0.2726919268274484 |\n| primary_se | 0.09061241697328329 |\n| primary_pval | 0.002617364754394169 |\n| primary_ci | [0.09509485300768727, 0.45028900064720956] |\n\n## Evidence-linked interpretation\n\nSummary for researchers:\n\n- There is a statistically significant association (IVW (fixed effects): beta=0.2726919268274484, p=0.002617364754394169), but confidence is limited by the caveats below; a causal interpretation is not warranted.\n- The analysis used 5 genetic instruments (mean F-statistic 97.43490304709131).\n- The MR-Egger intercept test is unavailable; missing evidence is not a negative pleiotropy test.\n- No significant heterogeneity across instruments (Q p=0.9394219154710096).\n- Fewer than two method estimates are available; agreement across methods cannot be assessed.\n\nLimitations:\n- MR estimates effects under instrumental-variable assumptions rather than establishing clinical causation directly.\n- Results generalise only to populations represented in the source GWAS.\n- Directional pleiotropy cannot be assessed by an unavailable MR-Egger intercept test.\n- Method-direction agreement is unavailable with fewer than two estimates.\n\n## Analysis evidence\n\n```json\n{\n  \"analysis_id\": \"mr_2\",\n  \"context\": {\n    \"exp",
+      "report_sha256": "522d7b001801ad1286531c221aca94faa3abf944e7a4fe107b298f19f75940e3",
+      "interpretation": {
+        "claims": [
+          {
+            "claim_id": "primary_effect",
+            "claim_text": "There is a statistically significant association (IVW (fixed effects): beta=0.2726919268274484, p=0.002617364754394169), but confidence is limited by the caveats below; a causal interpretation is not warranted.",
+            "evidence_fields": {
+              "primary_method": "IVW (fixed effects)",
+              "primary_beta": 0.2726919268274484,
+              "primary_pval": 0.002617364754394169,
+              "primary_ci": [
+                0.09509485300768727,
+                0.45028900064720956
+              ]
+            },
+            "statistical_support": "Significant primary estimate with incomplete diagnostics or a heuristic score below 0.6.",
+            "limitations": [
+              "MR estimates effects under instrumental-variable assumptions rather than establishing clinical causation directly.",
+              "Results generalise only to populations represented in the source GWAS."
+            ],
+            "confidence_score": 0.95,
+            "category": "caution"
+          },
+          {
+            "claim_id": "instrument_strength",
+            "claim_text": "The analysis used 5 genetic instruments (mean F-statistic 97.43490304709131).",
+            "evidence_fields": {
+              "n_snp": 5,
+              "mean_f_statistic": 97.43490304709131,
+              "weak_instruments_present": false
+            },
+            "statistical_support": "Instrument count and F-statistics from selection diagnostics.",
+            "limitations": [],
+            "confidence_score": 0.9,
+            "category": "sensitivity"
+          },
+          {
+            "claim_id": "pleiotropy_unavailable",
+            "claim_text": "The MR-Egger intercept test is unavailable; missing evidence is not a negative pleiotropy test.",
+            "evidence_fields": {
+              "n_snp": 5,
+              "egger_intercept_pval": null
+            },
+            "statistical_support": "Availability of the multi-instrument diagnostic.",
+            "limitations": [
+              "Directional pleiotropy cannot be assessed by an unavailable MR-Egger intercept test."
+            ],
+            "confidence_score": 0.0,
+            "category": "caution"
+          },
+          {
+            "claim_id": "heterogeneity",
+            "claim_text": "No significant heterogeneity across instruments (Q p=0.9394219154710096).",
+            "evidence_fields": {
+              "Q_pval": 0.9394219154710096,
+              "I2": 0.0
+            },
+            "statistical_support": "Cochran's Q heterogeneity test.",
+            "limitations": [],
+            "confidence_score": 0.8,
+            "category": "sensitivity"
+          },
+          {
+            "claim_id": "method_consistency",
+            "claim_text": "Fewer than two method estimates are available; agreement across methods cannot be assessed.",
+            "evidence_fields": {
+              "n_methods": 1,
+              "direction_consistent": null
+            },
+            "statistical_support": "Directions of the available finite method estimates.",
+            "limitations": [
+              "Method-direction agreement is unavailable with fewer than two estimates."
+            ],
+            "confidence_score": 0.0,
+            "category": "sensitivity"
+          }
+        ],
+        "narrative": "Summary for researchers:\n\n- There is a statistically significant association (IVW (fixed effects): beta=0.2726919268274484, p=0.002617364754394169), but confidence is limited by the caveats below; a causal interpretation is not warranted.\n- The analysis used 5 genetic instruments (mean F-statistic 97.43490304709131).\n- The MR-Egger intercept test is unavailable; missing evidence is not a negative pleiotropy test.\n- No significant heterogeneity across instruments (Q p=0.9394219154710096).\n- Fewer than two method estimates are available; agreement across methods cannot be assessed.\n\nLimitations:\n- MR estimates effects under instrumental-variable assumptions rather than establishing clinical causation directly.\n- Results generalise only to populations represented in the source GWAS.\n- Directional pleiotropy cannot be assessed by an unavailable MR-Egger intercept test.\n- Method-direction agreement is unavailable with fewer than two estimates.",
+        "audit": {
+          "grounding": {
+            "grounded_fraction": 1.0,
+            "n_claims": 5,
+            "ungrounded": []
+          },
+          "overclaim": {
+            "overclaim_detected": false,
+            "flags": [],
+            "n_flags": 0
+          },
+          "strobe_mr": {
+            "items": {
+              "states_iv_assumptions": true,
+              "reports_instrument_strength": true,
+              "reports_pleiotropy_assessment": true,
+              "reports_heterogeneity": true,
+              "states_limitations": true,
+              "avoids_causal_overstatement": true
+            },
+            "n_pass": 6,
+            "n_total": 6,
+            "compliance_fraction": 1.0
+          }
+        },
+        "overall_confidence": 0.53,
+        "backend": "DeterministicBackend"
+      },
+      "reporting_checks_scope": "six text checks; not complete STROBE-MR adherence",
+      "_audit": {
+        "call_id": "ed8af4faa93345369a0f5ca5e54eca4c",
+        "result_sha256": "3307243d2907f0f69eaeb7e681cac9010e51d1cf0f127c5add62855613e4ea47",
+        "record_path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev4\\revision\\v4\\qa\\protocol\\audit\\tool_calls.jsonl",
+        "analysis_id": "mr_2"
+      }
+    },
+    "elapsed_seconds": 0.023500799987232313
+  },
+  {
+    "tool": "export_session",
+    "arguments": {
+      "session_id": "mr_d830d699ab",
+      "format": "json"
+    },
+    "isError": false,
+    "result": {
+      "export_path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev4\\revision\\v4\\qa\\protocol\\sessions\\mr_d830d699ab_3cefab51e8ce4929a2c79d671612cafe_export.json",
+      "format": "json",
+      "artifact_id": "3cefab51e8ce4929a2c79d671612cafe",
+      "sha256": "bf2c4d78bf5bddda7405a032896ad5691fdaecfd18f02210f3e7334d1e25aa36",
+      "script_preview": null,
+      "_audit": {
+        "call_id": "096cbc23bc8a4bb8b553f33398b8a9d9",
+        "result_sha256": "50336beacfe2ffac35b0c2c8c1d8f400416f1e49a98b73ac26bd88b13d1c92dc",
+        "record_path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev4\\revision\\v4\\qa\\protocol\\audit\\tool_calls.jsonl",
+        "analysis_id": null
+      }
+    },
+    "elapsed_seconds": 0.0067882000003010035
+  },
+  {
+    "tool": "not_a_tool",
+    "arguments": {},
+    "isError": false,
+    "protocol_error": -32602,
+    "result": {
+      "error": "Unknown tool: not_a_tool",
+      "_audit": {
+        "call_id": "767a1b6e9c7a4ba7aa6b2a3c4fd93097",
+        "result_sha256": "fe18e7a12425a1833387c4db74267566b6e32a93febd9cc7d295c9b017feac14",
+        "record_path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev4\\revision\\v4\\qa\\protocol\\audit\\tool_calls.jsonl",
+        "analysis_id": null
+      }
+    },
+    "elapsed_seconds": 0.0028480000037234277
+  },
+  {
+    "tool": "run_mr",
+    "arguments": {},
+    "isError": true,
+    "result": {
+      "error": "Invalid arguments: 'exposure_gwas_id' is a required property",
+      "_audit": {
+        "call_id": "7674983f91dc4f18aadd2f2c43e1e709",
+        "result_sha256": "46470b6f47c9d2281fe0f711d67a77929d080c7a02f3874a0090de099e0a275f",
+        "record_path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev4\\revision\\v4\\qa\\protocol\\audit\\tool_calls.jsonl",
+        "analysis_id": null
+      }
+    },
+    "elapsed_seconds": 0.004551799996988848
+  },
+  {
+    "tool": "run_mr",
+    "arguments": {
+      "session_id": "mr_d830d699ab",
+      "exposure_gwas_id": "not-loaded",
+      "outcome_gwas_id": "outcome",
+      "instrument_snps": [
+        "rs0",
+        "rs1",
+        "rs2",
+        "rs3",
+        "rs4",
+        "rs5",
+        "rs6",
+        "rs7",
+        "rs8",
+        "rs9",
+        "rs10",
+        "rs11",
+        "rs12",
+        "rs13",
+        "rs14",
+        "rs15",
+        "rs16",
+        "rs17",
+        "rs18",
+        "rs19"
+      ],
+      "methods": [
+        "ivw"
+      ],
+      "n_bootstrap": 50
+    },
+    "isError": true,
+    "result": {
+      "error": "GWAS data not loaded",
+      "_audit": {
+        "call_id": "9dafa513431747089c9f8cdfc1939cfb",
+        "result_sha256": "7e2c0e6894b843aa6b510eebcb0102139952af726b3fff6dfd169c9f9e04ea96",
+        "record_path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev4\\revision\\v4\\qa\\protocol\\audit\\tool_calls.jsonl",
+        "analysis_id": null
+      }
+    },
+    "elapsed_seconds": 0.0070836000086274
+  },
+  {
+    "tool": "fetch_gwas",
+    "arguments": {
+      "gwas_id": "unavailable-protocol-check"
+    },
+    "isError": true,
+    "result": {
+      "error": "Real summary statistics unavailable. Import a local association file or configure OpenGWAS. Synthetic data require allow_demo=true.",
+      "_audit": {
+        "call_id": "9571998ad12c42b58265b0fc9d5cb889",
+        "result_sha256": "7ecc5bed84fd71aa994aba9d5ccea9730e2096481d916ad73307cd609de623ea",
+        "record_path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev4\\revision\\v4\\qa\\protocol\\audit\\tool_calls.jsonl",
+        "analysis_id": null
+      }
+    },
+    "elapsed_seconds": 0.004852900019614026
+  },
+  {
+    "tool": "import_summary_statistics",
+    "arguments": {
+      "path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev4\\revision\\v4\\qa\\protocol\\fixtures\\expression.csv",
+      "dataset_id": "raw",
+      "accession": "SYNTHETIC",
+      "source_url": "urn:fixture",
+      "genome_build": "GRCh37",
+      "effect_scale": "linear"
+    },
+    "isError": true,
+    "result": {
+      "error": "Summary association columns missing: beta, ea, oa, pval, rsid, se. Raw GEO expression/count matrices require upstream QTL mapping.",
+      "_audit": {
+        "call_id": "8a0141f54ba041ab8bc84ff2674430e2",
+        "result_sha256": "73f0d7485c49673abe7c5836fa3b5f62356df981f3feb1262b99f648e5ef2abf",
+        "record_path": "R:\\project\\Mendelian_randomization_wuzheng\\sourcev4\\revision\\v4\\qa\\protocol\\audit\\tool_calls.jsonl",
+        "analysis_id": null
+      }
+    },
+    "elapsed_seconds": 0.015066899999510497
+  }
+]

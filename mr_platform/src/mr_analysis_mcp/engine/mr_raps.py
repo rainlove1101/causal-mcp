@@ -226,7 +226,7 @@ def _python_raps(
     se = float(np.sqrt(max(meat, 0.0)) / abs(bread)) if bread != 0 else float("nan")
 
     z    = beta / se if se > 0 else 0.0
-    pval = float(2 * (1 - stats.norm.cdf(abs(z))))
+    pval = float(2 * stats.norm.sf(abs(z)))
 
     return MRResult(
         method=f"MR-RAPS (Python, over_disp={over_dispersion}, loss={loss})",

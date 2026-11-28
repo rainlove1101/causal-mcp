@@ -1,0 +1,2 @@
+n_pairs_attempted,n_pairs_ok,n_pairs_skipped,n_pairs_error,total_causal_mcp_harmonised,total_twosamplemr_mr_keep,mean_harmonised_jaccard,mean_mcp_retention_rate,mean_twosamplemr_retention_rate,mean_common_outcome_beta_sign_concordance
+16,14,2,0,618,623,0.9816101920566205,0.9742704925032217,0.98698152083925,1.0

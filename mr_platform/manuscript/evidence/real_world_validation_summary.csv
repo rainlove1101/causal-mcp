@@ -1,0 +1,57 @@
+pair_id,gene,exposure_dataset,outcome_dataset,population,expected_direction,positive_control,status,data_source,primary_method,beta,se,pval,ci_lower,ci_upper,n_snp,mean_f,weak_iv,consistent,I2,Q_pval,egger_intercept_pval,direction_matches_expected,runtime_sec,note
+pair_001,NA,ieu-a-300,ieu-a-7,EUR,positive,true,ok,opengwas,IVW (multiplicative random effects),0.39791078226870424,0.04144850680299193,0.0,0.3166717089348401,0.4791498556025684,74,183.67140837814156,False,True,75.04800114020172,0.0,0.9731140087920538,True,0.044,
+pair_002,NA,ieu-a-302,ieu-a-7,EUR,positive,true,ok,opengwas,IVW (multiplicative random effects),0.24243557087499276,0.05504240881460543,1.0601675736632288e-05,0.1345524495983661,0.3503186921516194,54,159.88601073498356,False,True,71.66164653534454,1.1102230246251565e-16,0.5691435652920407,True,0.022,
+pair_003,NA,ieu-a-299,ieu-a-7,EUR,null,false,ok,opengwas,IVW (multiplicative random effects),-0.17960552211016884,0.052438416717270536,0.0006146292076707471,-0.2823848188760191,-0.07682622534431859,86,150.8570024162327,False,True,80.24704281444366,0.0,0.3713510627622698,,0.022,
+pair_004,NA,ieu-a-2,ieu-a-7,EUR,positive,true,ok,opengwas,IVW (fixed effects),0.46461225875196177,0.04359649735428926,0.0,0.3791631239375548,0.5500613935663687,78,66.29034960178153,False,True,46.85186969467116,4.641738221011771e-06,0.5663651811295183,True,0.022,
+pair_005,NA,ieu-a-2,ieu-a-23,EUR,positive,true,ok,opengwas,IVW (multiplicative random effects),0.6932322846869773,0.16136766790706655,1.7392321169706904e-05,0.37695165558912685,1.0095129137848278,78,66.29034960178153,False,True,85.0907633344774,0.0,0.43278651630526377,True,0.023,
+pair_006,NA,ieu-b-40,ieu-a-7,EUR,positive,true,ok,opengwas,IVW (fixed effects),0.3982464930504498,0.028953727178253768,0.0,0.3414971877810724,0.45499579831982717,499,75.32191194618973,False,True,36.41119178094546,4.773959005888173e-15,0.3884580892540954,True,0.039,
+pair_007,NA,ieu-a-25,ieu-a-7,EUR,positive,true,ok,opengwas,IVW (multiplicative random effects),0.09627961642230798,0.02386577677142049,5.478570805417249e-05,0.04950269395032381,0.14305653889429215,27,74.2648356814683,False,True,51.11595696132153,0.0012836247016604352,0.3946935221396277,True,0.022,
+pair_008,NA,ieu-b-25,ieu-a-7,EUR,positive,true,ok,opengwas,IVW (fixed effects),0.015466632164846178,0.037224749224845,0.6777808529521312,-0.05749387631585002,0.08842714064554237,23,100.14809528229442,False,False,29.977385182755466,0.08786609768825371,0.5948940067705839,True,0.02,
+pair_009,NA,ieu-b-25,resolve:lung carcinoma|EUR,EUR,positive,true,ok,opengwas,IVW (multiplicative random effects),1.144673101892943,0.13348282830598274,0.0,0.8830467584132169,1.4062994453726692,23,100.14809528229442,False,True,70.99718696444907,7.690804104676374e-08,0.5324030626222762,True,18.709,
+pair_010,NA,ieu-a-89,ieu-a-7,EUR,protective,false,ok,opengwas,IVW (fixed effects),-0.1337831159739123,0.018277123145432436,2.4846791291111003e-13,-0.16960627733895986,-0.09795995460886472,373,79.18481998866281,False,True,43.213232216502576,0.0,0.8363377774373937,True,0.038,
+pair_011,NA,ieu-a-794,ieu-a-7,EUR,null,false,ok,opengwas,IVW (fixed effects),0.000519763255966351,0.005583641511949199,0.9258346131841737,-0.010424174107454076,0.01146370061938678,2,174.39912243793475,False,False,7.878374340287038,0.2974656469616074,,,0.022,
+pair_012,NA,ieu-a-794,ieu-a-31,EUR,null,false,ok,opengwas,IVW (fixed effects),0.005203308120952938,0.008984914633400606,0.5625108823246998,-0.01240712456051225,0.022813740802418127,2,174.39912243793475,False,True,0.0,0.6792961617721249,,,0.02,
+pair_013,NA,ieu-b-73,ieu-a-7,EUR,uncertain,false,ok,opengwas,IVW (multiplicative random effects),0.1168638867882651,0.1177394624213418,0.320922745022165,-0.1139054595575648,0.347633233134095,32,78.64056324756817,False,True,56.40028333776793,5.474228405599746e-05,0.8967481161217505,,0.023,
+pair_014,NA,ieu-a-300,ieu-a-23,EUR,uncertain,false,ok,opengwas,IVW (multiplicative random effects),-0.1234628811662621,0.060961164134428446,0.04283953904787663,-0.24294676286974184,-0.003978999462782351,68,184.54711565533876,False,True,61.79940977184177,1.2026935003461858e-11,0.6602683632269299,,0.029,
+pair_015,NA,ieu-a-2,ieu-a-97,EUR,positive,true,ok,opengwas,IVW (multiplicative random effects),-0.015960415825878826,0.04014992826829587,0.6909837410426345,-0.09465427523173874,0.06273344357998108,78,66.29034960178153,False,True,55.763308825562184,1.7860897205679294e-09,0.45877773016642354,False,0.024,
+pair_016,NA,ieu-a-25,ieu-a-97,EUR,positive,true,ok,opengwas,IVW (multiplicative random effects),0.0332250465312617,0.034162867543595314,0.33077773522862985,-0.03373417385418511,0.10018426691670851,12,95.4581168923882,False,False,83.83993802686845,2.8397906248756044e-10,0.3480672829721354,True,0.021,
+pair_017,NA,ieu-a-2,ieu-a-66,EUR,null,false,ok,opengwas,IVW (multiplicative random effects),0.07211757764282507,0.02451913386429773,0.003268615311689871,0.024060075268801523,0.12017508001684862,78,66.29034960178153,False,True,60.063583959218626,6.5819572014902405e-12,0.9357869139936978,,0.025,
+pair_018,NA,ieu-a-300,ieu-a-66,EUR,uncertain,false,ok,opengwas,IVW (multiplicative random effects),-0.017530572234196466,0.01268824249516256,0.16708253504249804,-0.04239952752471508,0.007338383056322149,70,190.94676364419502,False,True,62.15119525395356,3.6082248300317588e-12,0.2366163589997008,,0.025,
+pair_019,PCSK9,pqtl:PCSK9,ieu-a-7,EUR,positive,true,skipped,,,,,,,,,,,,,,,,0.0,exposure skipped_external: pqtl:PCSK9
+pair_020,HMGCR,resolve:HMGCR expression|EUR,ieu-a-7,EUR,positive,true,skipped,,,,,,,,,,,,,,,,12.541,exposure unresolved: resolve:HMGCR expression|EUR
+pair_021,NPC1L1,resolve:NPC1L1 expression|EUR,ieu-a-7,EUR,positive,true,skipped,,,,,,,,,,,,,,,,12.55,exposure unresolved: resolve:NPC1L1 expression|EUR
+pair_022,CETP,pqtl:CETP,ieu-a-7,EUR,protective,false,skipped,,,,,,,,,,,,,,,,0.0,exposure skipped_external: pqtl:CETP
+pair_023,LPA,pqtl:LPA,ieu-a-7,EUR,positive,true,skipped,,,,,,,,,,,,,,,,0.0,exposure skipped_external: pqtl:LPA
+pair_024,APOB,pqtl:APOB,ieu-a-7,EUR,positive,true,skipped,,,,,,,,,,,,,,,,0.0,exposure skipped_external: pqtl:APOB
+pair_025,ANGPTL3,pqtl:ANGPTL3,ieu-a-7,EUR,positive,true,skipped,,,,,,,,,,,,,,,,0.0,exposure skipped_external: pqtl:ANGPTL3
+pair_026,APOC3,pqtl:APOC3,ieu-a-7,EUR,positive,true,skipped,,,,,,,,,,,,,,,,0.0,exposure skipped_external: pqtl:APOC3
+pair_027,IL6R,pqtl:IL6R,ieu-a-7,EUR,protective,true,skipped,,,,,,,,,,,,,,,,0.0,exposure skipped_external: pqtl:IL6R
+pair_028,IL6R,pqtl:IL6R,ieu-a-31,EUR,protective,true,skipped,,,,,,,,,,,,,,,,0.0,exposure skipped_external: pqtl:IL6R
+pair_029,IL23R,resolve:IL23R expression|EUR,resolve:inflammatory bowel disease|EUR,EUR,positive,true,skipped,,,,,,,,,,,,,,,,23.933,exposure unresolved: resolve:IL23R expression|EUR
+pair_030,TYK2,resolve:TYK2 expression|EUR,ieu-a-31,EUR,positive,true,skipped,,,,,,,,,,,,,,,,12.519,exposure unresolved: resolve:TYK2 expression|EUR
+pair_031,TNF,pqtl:TNF,ieu-a-31,EUR,positive,true,skipped,,,,,,,,,,,,,,,,0.0,exposure skipped_external: pqtl:TNF
+pair_032,JAK2,resolve:JAK2 expression|EUR,ieu-a-31,EUR,positive,false,skipped,,,,,,,,,,,,,,,,12.681,exposure unresolved: resolve:JAK2 expression|EUR
+pair_033,PCSK9,pqtl:PCSK9,ieu-a-23,EUR,positive,false,skipped,,,,,,,,,,,,,,,,0.0,exposure skipped_external: pqtl:PCSK9
+pair_034,HMGCR,resolve:HMGCR expression|EUR,ieu-a-23,EUR,positive,false,skipped,,,,,,,,,,,,,,,,11.839,exposure unresolved: resolve:HMGCR expression|EUR
+pair_035,SLC5A2,resolve:SLC5A2 expression|EUR,ieu-a-23,EUR,protective,true,skipped,,,,,,,,,,,,,,,,12.525,exposure unresolved: resolve:SLC5A2 expression|EUR
+pair_036,GLP1R,resolve:GLP1R expression|EUR,ieu-a-23,EUR,protective,true,skipped,,,,,,,,,,,,,,,,14.3,exposure unresolved: resolve:GLP1R expression|EUR
+pair_037,PPARG,resolve:PPARG expression|EUR,ieu-a-23,EUR,protective,true,skipped,,,,,,,,,,,,,,,,15.211,exposure unresolved: resolve:PPARG expression|EUR
+pair_038,DPP4,pqtl:DPP4,ieu-a-23,EUR,protective,true,skipped,,,,,,,,,,,,,,,,0.0,exposure skipped_external: pqtl:DPP4
+pair_039,SLC30A8,resolve:SLC30A8 expression|EUR,ieu-a-23,EUR,protective,true,skipped,,,,,,,,,,,,,,,,17.122,exposure unresolved: resolve:SLC30A8 expression|EUR
+pair_040,ACE,pqtl:ACE,ieu-a-7,EUR,positive,true,skipped,,,,,,,,,,,,,,,,0.0,exposure skipped_external: pqtl:ACE
+pair_041,AGTR1,resolve:AGTR1 expression|EUR,ieu-a-7,EUR,positive,true,skipped,,,,,,,,,,,,,,,,11.774,exposure unresolved: resolve:AGTR1 expression|EUR
+pair_042,APOE,pqtl:APOE,ieu-a-66,EUR,positive,true,skipped,,,,,,,,,,,,,,,,0.0,exposure skipped_external: pqtl:APOE
+pair_043,TREM2,pqtl:TREM2,ieu-a-66,EUR,positive,true,skipped,,,,,,,,,,,,,,,,0.0,exposure skipped_external: pqtl:TREM2
+pair_044,BACE1,resolve:BACE1 expression|EUR,ieu-a-66,EUR,positive,false,skipped,,,,,,,,,,,,,,,,11.817,exposure unresolved: resolve:BACE1 expression|EUR
+pair_045,IL6R,pqtl:IL6R,ieu-a-97,EUR,uncertain,false,skipped,,,,,,,,,,,,,,,,0.0,exposure skipped_external: pqtl:IL6R
+pair_046,LPA,pqtl:LPA,resolve:aortic stenosis|EUR,EUR,positive,true,skipped,,,,,,,,,,,,,,,,11.98,exposure skipped_external: pqtl:LPA
+pair_047,CRP,pqtl:CRP,ieu-a-23,EUR,null,false,skipped,,,,,,,,,,,,,,,,0.0,exposure skipped_external: pqtl:CRP
+pair_048,IL1RN,pqtl:IL1RN,ieu-a-31,EUR,protective,true,skipped,,,,,,,,,,,,,,,,0.0,exposure skipped_external: pqtl:IL1RN
+pair_049,CCR5,resolve:CCR5 expression|EUR,ieu-a-7,EUR,uncertain,false,skipped,,,,,,,,,,,,,,,,11.64,exposure unresolved: resolve:CCR5 expression|EUR
+pair_050,CTLA4,resolve:CTLA4 expression|EUR,ieu-a-31,EUR,positive,true,skipped,,,,,,,,,,,,,,,,11.794,exposure unresolved: resolve:CTLA4 expression|EUR
+pair_051,EGFR,resolve:EGFR expression|EUR,resolve:lung carcinoma|EUR,EUR,positive,true,skipped,,,,,,,,,,,,,,,,27.618,exposure unresolved: resolve:EGFR expression|EUR
+pair_052,NA,ieu-a-300,resolve:ischemic stroke|EUR,EUR,positive,true,ok,opengwas,IVW (fixed effects),0.03258382633227696,0.019728121491661137,0.09860721882311596,-0.00608329179137887,0.07125094445593279,75,182.302456266433,False,True,32.65384903624324,0.004306871666694523,0.7756781117661511,True,71.58,
+pair_053,NA,ieu-a-25,resolve:ischemic stroke|EUR,EUR,positive,true,ok,opengwas,IVW (fixed effects),0.023916724186029848,0.016053549332488586,0.13627443275178353,-0.007548232505647779,0.05538168087770748,27,74.2648356814683,False,True,0.0,0.7613301336460583,0.1959493328923183,True,20.79,
+pair_054,NA,ieu-a-2,ieu-a-31,EUR,uncertain,false,ok,opengwas,IVW (multiplicative random effects),-0.0031287155047745275,0.12393472574091019,0.9798596507064568,-0.2460407779569585,0.23978334694740944,78,66.29034960178153,False,False,60.25621108489078,4.930833519267708e-12,0.6881491140579548,,0.024,
+pair_055,NA,ieu-a-2,resolve:coronary heart disease|EAS,EAS,positive,true,skipped,,,,,,,,,,,,,,,,12.908,outcome unresolved: resolve:coronary heart disease|EAS
+pair_056,NA,ieu-a-300,resolve:coronary heart disease|EAS,EAS,positive,true,skipped,,,,,,,,,,,,,,,,13.113,outcome unresolved: resolve:coronary heart disease|EAS

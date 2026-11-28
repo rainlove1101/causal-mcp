@@ -1,80 +1,41 @@
-# Causal-MCP
+# Causal-MCP 0.1.12
 
-Causal-MCP is a reproducible workflow for Mendelian randomization (MR),
-QTL colocalization, and related sensitivity analyses. It keeps the inputs,
-analysis settings, intermediate diagnostics, and report claims together so
-that a result can be reviewed and rerun.
+Causal-MCP exposes 24 Mendelian-randomization and QTL analysis tools through the Model Context Protocol (MCP) over stdio. The optional browser interface uses a separate HTTP adapter; it is not an MCP HTTP transport.
 
-This repository accompanies the Causal-MCP study. It contains the analysis
-service, web client, benchmark scripts, frozen inputs, result tables, and
-figure-generation code.
+## Install and run
 
-## Repository
-
-- `mr_platform/` — Python analysis service, web client, tests, and benchmark
-  scripts.
-- `docs/` — installation, data-access, and reproducible-case documentation.
-- `reproducibility/` — manifests and scripts used to rerun the paper analyses.
-- `manuscript/` — manuscript versions included with the release.
-- `release/` — the archived paper-release package.
-
-## Quick start
-
-```bash
+```sh
 cd mr_platform
 python -m venv .venv
-
-# Linux/macOS
-source .venv/bin/activate
-
-# Windows PowerShell
-# .\.venv\Scripts\Activate.ps1
-
-pip install -e .
-pytest -q
+# Activate the environment for your operating system.
+python -m pip install -e ".[dev]"
+python -m pytest -q
+python -m mr_analysis_mcp.server --help
+python benchmark/scripts/validate_mcp_protocol.py revision/v5/offline_run
 ```
 
-The browser client can be started separately:
+See [the software README](mr_platform/README.md) and [reproduction instructions](mr_platform/revision/v5/REPRODUCING.md) for the frozen inputs, runner order, external data access, numerical comparisons and stated limitations. The synthetic protocol workflow discovers all 24 tools and makes 15 calls with 9 checks; it is not a live-LLM experiment.
 
-```bash
+## Browser interface
+
+[The hosted interface](https://mr.deeptools.top) is optional. For local use:
+
+```sh
 cd mr_platform/web
-npm install
-npm run dev
+npm ci
+npm run build
 ```
 
-The public deployment is available at [mr.deeptools.top](https://mr.deeptools.top).
-The hosted site is an access layer for the documented analysis service; it is
-not a replacement for the fixed scripts and inputs used in the study.
+From `mr_platform`, `docker compose up --build -d` starts the HTTP adapter and browser client on 127.0.0.1:18080. An optional local GWAS collection may be mounted separately; no undocumented data are bundled. Each user supplies their own OpenGWAS JWT when required. Server-owner credentials are not shared with public users. OpenGWAS account access and quotas are governed by [OpenGWAS](https://api.opengwas.io/api/); a JWT is valid for 14 days and must be renewed through the official account page.
 
-## Data and external services
+## Version and evidence
 
-The repository includes a compact local GWAS database and frozen harmonized
-inputs for offline development and selected examples. Other analyses require
-live OpenGWAS access and a personal JWT. UKB-PPP pQTL data are controlled
-access and are not redistributed here; the repository records the relevant
-access information and expected input structure.
+The reviewed analysis backend is version 0.1.12. Its source and tests are byte-identical to the fixed Supplementary Software 1 attachment (SHA-256 `4714312c719758538d5c61ecbbeb2735df80b685dc813a3401c8feb7ec8acba3`); this repository additionally includes the optional browser client and container packaging. The original attachment retains its preparation-time metadata. `mr_platform/publication_manifest.json` records current hashes and the mapping to that attachment.
 
-Results produced by the demonstration fallback mode must not be used as
-evidence in a manuscript. For scientific reporting, record the dataset
-identifiers, data-access date, instrument settings, harmonization decisions,
-diagnostics, and software versions.
+Earlier manuscript drafts, plans and software are preserved in Git history and branch `archive/pre-0.1.12-20261128`; they do not describe the current analysis. Older repository tags use historical release numbering. This release uses the Python package version 0.1.12. No DOI is assigned or claimed for this release.
 
-## Reproducibility
+## Data and interpretation
 
-Start with [`reproducibility/README.md`](reproducibility/README.md) and the
-release manifest. The main analysis scripts are under
-`mr_platform/benchmark/scripts/`. Comparisons with R implementations require
-the corresponding R packages and a compatible R environment.
+Controlled UKB-PPP association files, individual-level LD files, credentials, full restricted-input transcripts, unpublished manuscript drafts and peer-review correspondence are excluded. Replaying controlled-input analyses requires authorized original inputs. Included summary results do not establish new target discovery, drug efficacy or prescribing validity. PCSK9 is a selected positive-control example; IL6R is nonsignificant in the primary reference-LD analysis and is sensitive to pruning. No live-agent, independent-human, broad-host or independent biological validation is claimed.
 
-## AI-assisted tools
-
-The authors used generative-AI-assisted tools during preparation for limited
-language drafting, document formatting, and code review. The authors reviewed
-the scientific interpretation, analytical results, figures, and final text and
-remain responsible for the contents of this repository. The figures were not
-created or altered with an image-generation tool.
-
-## Citation and license
-
-See [`CITATION.cff`](CITATION.cff), [`LICENSE`](LICENSE), and the Zenodo
-release record for citation and archival information.
+All four figures retain matching editable sources: [Figure 1 native PowerPoint](mr_platform/manuscript/figures/Figure1_sourcev5_editable.pptx), and [scripts plus exact data for Figures 2–4](mr_platform/manuscript/figure_sources/statistical_figures/). AI-assisted drafting and figure development were used; final figures have reproducible or editable sources and require author review. See [CITATION.cff](CITATION.cff). The MIT software license does not relicense third-party data or dependencies.

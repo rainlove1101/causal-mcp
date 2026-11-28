@@ -1,5 +1,0 @@
-scenario,py_detection_rate,r_detection_rate,py_r_pval_pearson,outlier_count_exact_agree,n_reps
-balanced_pleiotropy,1.0,1.0,1.0,0.405,200
-directional_pleiotropy,0.455,0.13,0.9327,0.735,200
-null_no_pleiotropy,0.08,0.055,0.9916,0.91,200
-outlier_snps,1.0,1.0,1.0,0.27,200

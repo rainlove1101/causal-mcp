@@ -1,0 +1,25 @@
+tool,discovered_in_current_stdio_inventory,successful_call_in_synthetic_protocol_fixture,scientific_validation_scope
+search_gwas,True,True,Callable/discovered interface; no standalone matched-reference scientific validation is claimed. See the specific workflow and unit tests for finite software coverage.
+fetch_gwas,True,False,Callable/discovered interface; no standalone matched-reference scientific validation is claimed. See the specific workflow and unit tests for finite software coverage.
+harmonise_data,True,False,Callable/discovered interface; no standalone matched-reference scientific validation is claimed. See the specific workflow and unit tests for finite software coverage.
+select_instruments,True,True,Finite P/F/distance/local-LD and failure checks; actual EUR-reference demonstrations. Standard Steiger unavailable; former approximation withdrawn. No live OpenGWAS clumper certification.
+run_mr,True,True,Selected IVW/MRE/Egger/median estimators: 16-input matched R comparisons; finite tool/report identity regressions. Other methods do not inherit this reference validation.
+sensitivity_analysis,True,False,"Finite explicit-input and unavailable-diagnostic checks, including one/two-SNP PRESSO. No implicit outcome replacement. Python/R fallback identities remain distinct; no full matched-reference validation of all optional diagnostics."
+create_session,True,True,Callable/discovered interface; no standalone matched-reference scientific validation is claimed. See the specific workflow and unit tests for finite software coverage.
+get_session_summary,True,False,Callable/discovered interface; no standalone matched-reference scientific validation is claimed. See the specific workflow and unit tests for finite software coverage.
+export_session,True,True,Callable/discovered interface; no standalone matched-reference scientific validation is claimed. See the specific workflow and unit tests for finite software coverage.
+generate_report,True,True,"Shared claim rules, 128 computed fixtures and finite persisted-evidence checks; no independent human ratings."
+interpret_results,True,False,"Shared claim rules, 128 computed fixtures and finite persisted-evidence checks; no live-LLM evaluation."
+recommend_methods,True,False,Callable/discovered interface; no standalone matched-reference scientific validation is claimed. See the specific workflow and unit tests for finite software coverage.
+multivariable_mr,True,False,"Synthetic common-allele, row-order and known-linear-model checks only; conditional strength unavailable; no full matched-reference or biological validation."
+bidirectional_mr,True,False,"Finite checks require two direction-specific persisted selections, reject empty directions and changed inputs/build conflicts; nominal associations only, no causal-direction or calibrated-strength identification."
+phenome_wide_mr,True,False,"Synthetic outcome-specific SNP/row pairing, scalar-call agreement, BH and partial-failure checks; no external phenome benchmark."
+drug_target_mr,True,False,Finite heuristic-score unit checks; score is not a validated target or prescribing model.
+run_colocalization,True,False,"Installed-R comparison of all 90 grid posterior vectors (includes six default-effect-prior cases); finite locus/metadata binding, extreme-scale and unit-invariance checks. Single-signal assumption remains."
+search_qtl,True,False,Callable/discovered interface; no standalone matched-reference scientific validation is claimed. See the specific workflow and unit tests for finite software coverage.
+fetch_qtl,True,False,"Frequency semantics, mappings, raw-header and invalid-state regressions; archived UKB-PPP input workflow. No registry identity certification."
+run_qtl_mr,True,False,"Two archived protein workflows, SDK and raw-client checks; estimator reference validation is limited to named components, not independent biological replication."
+mediation_mr,True,False,Callable/discovered interface; no standalone matched-reference scientific validation is claimed. See the specific workflow and unit tests for finite software coverage.
+multi_exposure_mr,True,False,Alias of multivariable_mr with the same finite checks and limits.
+multi_outcome_mr,True,False,Per-pair core execution and finite exact BH checks; no external phenome benchmark.
+import_summary_statistics,True,True,Finite CSV/TSV/gzip/header/metadata/state checks and processed-GEO import/stopping coverage. No raw-GEO mapping.

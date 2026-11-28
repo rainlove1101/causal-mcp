@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mr-analysis-mcp"
-version = "0.1.0"
+version = "0.1.12"
 description = "MCP Server for automated Mendelian Randomization analysis"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -23,7 +23,8 @@ classifiers = [
 ]
 
 dependencies = [
-    "mcp>=1.0.0",
+    "mcp==1.27.2",
+    "jsonschema>=4.20",
     "numpy>=1.24",
     "scipy>=1.10",
     "pandas>=2.0",
@@ -46,10 +47,11 @@ dev = [
 ]
 benchmark = [
     "matplotlib>=3.7",
+    "requests>=2.31",
 ]
 
 [project.scripts]
-mr-analysis-mcp = "mr_analysis_mcp.server:main"
+mr-analysis-mcp = "mr_analysis_mcp.server:cli"
 causal-mcp-http = "mr_analysis_mcp.http_bridge:main"
 
 [tool.setuptools.packages.find]
@@ -62,3 +64,7 @@ pythonpath = ["src"]
 [tool.ruff]
 line-length = 100
 target-version = "py312"
+
+# Release CI checks syntax and unresolved names; broad style cleanup is separate.
+[tool.ruff.lint]
+select = ["E9", "F63", "F7", "F82"]

@@ -1,0 +1,64 @@
+{
+  "seed": 20261123,
+  "design_seed": 999999,
+  "replicates_per_scenario": 1000,
+  "bootstrap_draws": 1000,
+  "scenarios": [
+    {
+      "scenario": "null_effect",
+      "rows": 5000,
+      "fit_errors": 0,
+      "elapsed_seconds": 44.75386759999674
+    },
+    {
+      "scenario": "true_effect",
+      "rows": 5000,
+      "fit_errors": 0,
+      "elapsed_seconds": 44.764990900002886
+    },
+    {
+      "scenario": "directional_pleiotropy",
+      "rows": 5000,
+      "fit_errors": 0,
+      "elapsed_seconds": 45.93245100000058
+    },
+    {
+      "scenario": "balanced_pleiotropy",
+      "rows": 5000,
+      "fit_errors": 0,
+      "elapsed_seconds": 49.55715770000825
+    },
+    {
+      "scenario": "few_snps",
+      "rows": 5000,
+      "fit_errors": 0,
+      "elapsed_seconds": 42.93448470000294
+    },
+    {
+      "scenario": "sample_overlap",
+      "rows": 5000,
+      "fit_errors": 0,
+      "elapsed_seconds": 42.56538390001515
+    },
+    {
+      "scenario": "weak_iv",
+      "rows": 7661,
+      "fit_errors": 0,
+      "elapsed_seconds": 82.08073749998584
+    }
+  ],
+  "backends": {
+    "ivw_fixed": "Python core",
+    "ivw_mre": "Python core",
+    "egger_t": "Python core",
+    "weighted_median": "corrected core",
+    "raps_python_fallback": "explicit _python_raps; not R mr.raps"
+  },
+  "source_sha256": "bdf105fd151c6b6bfd8e9cb61d7bd28583b8d27eaf7339264ba70ecd8be41b4a",
+  "limits": [
+    "Seven inherited generative settings with stable SHA-256 scenario design seeds; not participant-overlap fractions",
+    "The F-filter arm is a selection sensitivity and retains insufficient-instrument replicates in its ledger",
+    "Python RAPS fallback is not represented as the R reference implementation",
+    "No claim that MCP alters statistical identification; no pooled general FDR assertion"
+  ]
+}

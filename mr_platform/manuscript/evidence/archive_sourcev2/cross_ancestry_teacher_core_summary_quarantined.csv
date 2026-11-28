@@ -1,0 +1,2 @@
+analysis_set,clean_pair,status,exp_eur,out_eur,exp_eas,out_eas,beta_eur,pval_eur,beta_eas,pval_eas,direction_concordant,expected_direction_eur,expected_direction_eas,n_iv_eur,n_iv_eas,harmonise_retention_eur,harmonise_retention_eas,iv_transferability,expected_sign,note,revision_status
+teacher_core_4_chd_pairs,TG_to_CHD,ok,ieu-a-302,ieu-a-7,ieu-b-111,bbj-a-159,0.2424,1.0601675736632288e-05,0.1575,0.0002993756133382,True,True,True,56,64,0.964,0.703,0.125,1.0,TG → CHD via atherogenic remnant lipoproteins,QUARANTINED: ancestry metadata conflicts with the labelled arm

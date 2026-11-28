@@ -1,14 +1,15 @@
-import { ClipboardList, TrendingUp, FileText, Menu, X, Activity } from 'lucide-react';
+import { BookOpen, ClipboardList, TrendingUp, FileText, Activity } from 'lucide-react';
 import { useStore } from '../store';
 import type { AnalysisStep } from '../types';
 
 const steps: { id: AnalysisStep; label: string; icon: typeof Activity }[] = [
-  { id: 'design', label: '研究设计', icon: ClipboardList },
-  { id: 'instruments', label: 'IV选择', icon: Activity },
-  { id: 'analysis', label: 'MR分析', icon: TrendingUp },
-  { id: 'sensitivity', label: '敏感性', icon: Activity },
-  { id: 'advanced', label: '高级分析', icon: TrendingUp },
-  { id: 'report', label: '报告', icon: FileText },
+  { id: 'design', label: 'Study design', icon: ClipboardList },
+  { id: 'instruments', label: 'IV selection', icon: Activity },
+  { id: 'analysis', label: 'MR analysis', icon: TrendingUp },
+  { id: 'sensitivity', label: 'Sensitivity', icon: Activity },
+  { id: 'advanced', label: 'Advanced analysis', icon: TrendingUp },
+  { id: 'report', label: 'Report', icon: FileText },
+  { id: 'help', label: 'Help', icon: BookOpen },
 ];
 
 export default function Sidebar() {
@@ -39,7 +40,7 @@ export default function Sidebar() {
       <nav className="flex-1 p-2 space-y-1">
         {steps.map((step, i) => {
           const isActive = step.id === currentStep;
-          const isPast = i < stepIndex;
+          const isPast = step.id !== 'help' && i < stepIndex;
           const Icon = step.icon;
 
           return (
@@ -66,10 +67,10 @@ export default function Sidebar() {
 
       {/* Logs */}
       <div className="border-t border-slate-700 p-3">
-        <p className="text-[10px] text-slate-500 mb-2 uppercase">操作日志</p>
+        <p className="text-[10px] text-slate-500 mb-2 uppercase">Activity log</p>
         <div className="max-h-32 overflow-y-auto space-y-1">
           {logs.length === 0 && (
-            <p className="text-[10px] text-slate-600">尚无记录</p>
+            <p className="text-[10px] text-slate-600">No activity yet</p>
           )}
           {logs.slice(-15).map((log, i) => (
             <p key={i} className="text-[10px] text-slate-500 font-mono leading-tight">{log}</p>

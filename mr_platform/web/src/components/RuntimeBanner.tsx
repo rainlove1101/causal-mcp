@@ -10,8 +10,8 @@ const modeConfig: Record<RuntimeMode, { label: string; detail: string; className
     icon: Database,
   },
   'real-mcp': {
-    label: 'Real MCP data mode',
-    detail: 'The interface is connected to the local Causal-MCP HTTP bridge.',
+    label: 'HTTP analysis service connected',
+    detail: 'The interface is connected to the Causal-MCP analysis service.',
     className: 'border-emerald-200 bg-emerald-50 text-emerald-800',
     icon: Server,
   },

@@ -1,0 +1,52 @@
+{
+  "method": "SHA256 of ast.dump without source locations",
+  "functions": {
+    "wald_ratio": {
+      "old": "f4e0d63a2ed9b9dafb8c7f08390712106879b80b665d3fa8d78a8a4470f08b8b",
+      "current": "f4e0d63a2ed9b9dafb8c7f08390712106879b80b665d3fa8d78a8a4470f08b8b",
+      "unchanged": true
+    },
+    "ivw_fixed_effect": {
+      "old": "c558bfe10038187c3e8f39b71804eae5a279e544870398dbea6e88b265acec64",
+      "current": "c558bfe10038187c3e8f39b71804eae5a279e544870398dbea6e88b265acec64",
+      "unchanged": true
+    },
+    "ivw_multiplicative_random_effects": {
+      "old": "d8b51caba4e5668df53ee5c9cb651e288a41fc6c87786a367b4b6ef9a902a7e6",
+      "current": "d8b51caba4e5668df53ee5c9cb651e288a41fc6c87786a367b4b6ef9a902a7e6",
+      "unchanged": true
+    },
+    "mr_egger": {
+      "old": "8a2f89bf3078b6ad5bb1195c0bc59427d723159e53bcff9da83343abc3d9cd6e",
+      "current": "8a2f89bf3078b6ad5bb1195c0bc59427d723159e53bcff9da83343abc3d9cd6e",
+      "unchanged": true
+    },
+    "weighted_median": {
+      "old": "a3e25065ee7f02c05ccc8d7629f3adf0faadc03ac142c74afe7023af2c81cd5f",
+      "current": "a3e25065ee7f02c05ccc8d7629f3adf0faadc03ac142c74afe7023af2c81cd5f",
+      "unchanged": true
+    },
+    "simple_median": {
+      "old": "0263646525bb4cc7cf3c5e8e61aacdfaa8af06e4e4856d4faf7e282f0420f77e",
+      "current": "0263646525bb4cc7cf3c5e8e61aacdfaa8af06e4e4856d4faf7e282f0420f77e",
+      "unchanged": true
+    },
+    "weighted_mode": {
+      "old": "a50af6ccfaeebc094a66fb6a413d325b3c2e58e717abae34ecc55126a56266fe",
+      "current": "a50af6ccfaeebc094a66fb6a413d325b3c2e58e717abae34ecc55126a56266fe",
+      "unchanged": true
+    },
+    "maximum_likelihood": {
+      "old": "9216214fe75ab32217f1fae9280db826051f4a45fa828818bc188e26bb599cd2",
+      "current": "9216214fe75ab32217f1fae9280db826051f4a45fa828818bc188e26bb599cd2",
+      "unchanged": true
+    }
+  },
+  "whole_engine_file_unchanged": false,
+  "changed_functions": [
+    "heterogeneity_test",
+    "run_mr_analysis",
+    "steiger_directionality_test"
+  ],
+  "steiger_status": "former approximation withdrawn; unavailable"
+}

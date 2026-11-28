@@ -17,7 +17,7 @@ def select_instruments(
     ld_clump_kb: int = 10000,
     ld_r2_threshold: float = 0.001,
     f_stat_threshold: float = 10.0,
-    steiger_filter: bool = True,
+    steiger_filter: bool = False,
     sample_size_exposure: Optional[int] = None,
     sample_size_outcome: Optional[int] = None,
     outcome_gwas: Optional[pd.DataFrame] = None,
@@ -38,7 +38,7 @@ def select_instruments(
     1. Filter by genome-wide significance (p < threshold)
     2. LD clumping (proper LD-based via injected `clumper`, else distance-based)
     3. F-statistic calculation and filtering (removes weak instruments)
-    4. Optional Steiger directionality filter
+    4. Record optional Steiger request as unavailable (no filtering)
 
     Args:
         exposure_gwas: Exposure GWAS summary statistics
@@ -46,7 +46,7 @@ def select_instruments(
         ld_clump_kb: LD clumping window in kb
         ld_r2_threshold: LD r² threshold for clumping
         f_stat_threshold: Minimum F-statistic for instrument strength
-        steiger_filter: Whether to apply Steiger filtering
+        steiger_filter: Reserved request; currently unavailable, no variants are filtered
         sample_size_exposure: Sample size of exposure GWAS
         sample_size_outcome: Sample size of outcome GWAS
         outcome_gwas: Outcome GWAS (required if steiger_filter=True)
@@ -63,6 +63,14 @@ def select_instruments(
     """
     exp = exposure_gwas.copy()
     original_n = len(exp)
+    if clumping not in {"auto", "opengwas", "local_reference", "distance"}:
+        raise ValueError("Unknown clumping mode")
+    if clumping == "opengwas" and clumper is None:
+        raise ValueError("OpenGWAS LD clumping was explicitly requested but no authenticated backend is available")
+    if clumping == "local_reference" and clumper is None:
+        raise ValueError("Explicit local reference LD clumping requires an available backend")
+    if ld_clump_kb <= 0 or not 0 < ld_r2_threshold <= 1:
+        raise ValueError("LD window must be positive and r2 must be in (0, 1]")
 
     # Ensure required columns exist
     required_cols = [snp_col, beta_col, se_col, pval_col]
@@ -85,7 +93,10 @@ def select_instruments(
         return {
             "n_instruments": 0,
             "instruments": [],
-            "diagnostic": {"error": "No SNPs pass the p-value threshold"},
+            "diagnostic": {"error": "No SNPs pass the p-value threshold",
+                           "steiger_requested": steiger_filter, "steiger_applied": False,
+                           "steiger_results": None,
+                           "steiger_skip_reason": "No qualifying instruments; standard Steiger screening is unavailable"},
         }
 
     # Step 2: LD clumping.
@@ -93,7 +104,7 @@ def select_instruments(
     # ld/clump on a 1000G panel). Fall back to distance-based pruning otherwise.
     clumping_method = "none"
     clumping_note = ""
-    use_ld = clumper is not None and clumping in ("auto", "opengwas")
+    use_ld = clumper is not None and clumping in ("auto", "opengwas", "local_reference")
 
     if use_ld:
         try:
@@ -106,7 +117,7 @@ def select_instruments(
             clumping_method = "ld_reference"
             clumping_note = "Proper LD-based clumping via injected reference panel (e.g. OpenGWAS 1000G)."
         except Exception as e:
-            if clumping == "opengwas":
+            if clumping in {"opengwas", "local_reference"}:
                 raise
             logger.warning(f"LD clumper failed ({e}); falling back to distance-based")
             use_ld = False
@@ -134,17 +145,13 @@ def select_instruments(
     n_after_f = len(exp)
     logger.info(f"After F-stat filter (F >= {f_stat_threshold}): {n_after_f}/{n_after_ld} SNPs")
 
-    # Step 4: Steiger directionality filtering
+    # The former continuous-R2 approximation and cross-SNP P value were not
+    # reference-validated and do not support binary/log-rate traits. Keep this
+    # optional operation explicitly unavailable instead of altering IV sets.
     steiger_info = None
-    if steiger_filter and outcome_gwas is not None and sample_size_exposure and sample_size_outcome:
-        steiger_info = _apply_steiger_filter(
-            exp, outcome_gwas, sample_size_exposure, sample_size_outcome,
-            snp_col=snp_col, beta_col=beta_col, se_col=se_col, eaf_col=eaf_col,
-        )
-        n_steiger_removed = sum(
-            1 for s in steiger_info.get("snp_wise", []) if not s["direction_correct"]
-        )
-        logger.info(f"Steiger filter: {n_steiger_removed} SNPs with wrong direction removed")
+    steiger_applied = False
+    steiger_skip_reason = ('Standard Steiger screening is unavailable: trait-scale-specific R2 and matched reference validation are not implemented'
+                           if steiger_filter else 'Not requested')
 
     # Build output
     instruments = []
@@ -159,7 +166,7 @@ def select_instruments(
             "se": float(row[se_col]),
             "pval": float(row[pval_col]),
             "f_stat": float(row["f_stat"]),
-            "steiger_correct": True,  # Default unless filtered
+            "steiger_correct": True if steiger_applied else None,
         }
         instruments.append(inst)
 
@@ -170,14 +177,17 @@ def select_instruments(
             "n_original": original_n,
             "n_after_p_filter": n_after_p,
             "n_after_ld_clump": n_after_ld,
-            "n_final": n_after_f,
+            "n_after_f_filter": n_after_f,
+            "n_final": len(instruments),
             "p_threshold": p_threshold,
             "ld_r2_threshold": ld_r2_threshold,
             "ld_window_kb": ld_clump_kb,
             "mean_f_statistic": mean_f,
             "min_f_statistic": min_f,
             "f_stat_threshold": f_stat_threshold,
-            "steiger_applied": steiger_filter,
+            "steiger_requested": steiger_filter,
+            "steiger_applied": steiger_applied,
+            "steiger_skip_reason": steiger_skip_reason,
             "steiger_results": steiger_info,
             "clumping_method": clumping_method,
             "ld_reference_note": clumping_note,
@@ -225,46 +235,3 @@ def _distance_based_clumping(
     return df.loc[kept_indices]
 
 
-def _apply_steiger_filter(
-    exposure_df: pd.DataFrame,
-    outcome_df: pd.DataFrame,
-    n_exp: int,
-    n_out: int,
-    snp_col: str = "rsid",
-    beta_col: str = "beta",
-    se_col: str = "se",
-    eaf_col: Optional[str] = "eaf",
-) -> Dict[str, Any]:
-    """Apply Steiger directionality test per-SNP."""
-    from mr_analysis_mcp.engine.mr_methods import steiger_directionality_test
-
-    # Match SNPs
-    common_snps = set(exposure_df[snp_col]) & set(outcome_df[snp_col])
-    exp_filtered = exposure_df[exposure_df[snp_col].isin(common_snps)].copy()
-    out_filtered = outcome_df[outcome_df[snp_col].isin(common_snps)].copy()
-
-    # Align order
-    exp_filtered = exp_filtered.set_index(snp_col).loc[list(common_snps)].reset_index()
-    out_filtered = out_filtered.set_index(snp_col).loc[list(common_snps)].reset_index()
-
-    eaf_values = None
-    if eaf_col and eaf_col in exp_filtered.columns:
-        eaf_values = exp_filtered[eaf_col].values
-
-    result = steiger_directionality_test(
-        beta_exposure=exp_filtered[beta_col].values,
-        se_exposure=exp_filtered[se_col].values,
-        beta_outcome=out_filtered[beta_col].values,
-        se_outcome=out_filtered[se_col].values,
-        sample_size_exposure=n_exp,
-        sample_size_outcome=n_out,
-        eaf=eaf_values,
-    )
-
-    # Add RSIDs to per-SNP results
-    if "snp_wise" in result:
-        for i, sw in enumerate(result["snp_wise"]):
-            if i < len(exp_filtered):
-                sw["rsid"] = str(exp_filtered.iloc[i][snp_col])
-
-    return result

@@ -1,2 +1,0 @@
-gene,data_source,n_instruments,mean_f,coloc_pp_h4,priority_score,priority,score_mr_evidence,score_method_consistency,score_colocalization,score_instrument_strength,score_cross_ancestry,score_phe_mr_safety,score_druggability,note
-PCSK9,synthetic (mirrors Sun et al. 2018 deCODE cis-pQTL),9,120.33333333333333,0.9999995916724326,90,high,15,15,20,10,10,10,10,cis-pQTL demo; awaiting real deCODE/UKB-PPP data for final analysis

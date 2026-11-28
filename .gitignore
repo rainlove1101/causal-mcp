@@ -1,81 +1,14 @@
-# Python
 __pycache__/
-*.py[cod]
-*.pyo
-*.pyd
 .pytest_cache/
-.mypy_cache/
-.ruff_cache/
-.coverage
-htmlcov/
-*.egg-info/
-build/
-dist/
-
-# Node / frontend
+*.py[cod]
+.venv/
 node_modules/
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-mr_platform/web/dist/
-mr_platform/web/.vite/
-mr_platform/web/tsconfig.tsbuildinfo
-
-# Local runtime data
+dist/
+*.tsbuildinfo
 .env
-.env.*
-!.env.example
-*.log
-logs/
-cache/
-gwas_cache/
+.Renviron
+*opengwas*token*
+*openGWAS*Token*
+.opengwas_jwt
 sessions/
-results/tmp/
-mr_platform/data/external_pqtl/ukb_ppp/
-mr_platform/data/external_pqtl/processed/
-mr_platform/data/external_pqtl/**/*.tar
-
-# OS / editor
-.DS_Store
-Thumbs.db
-.idea/
-.vscode/
-
-openGWAS_Token.txt
-synapase_token.txt
-*.token
-*_Token.txt
-
-# Generated paper packages
-Causal-MCP_paper_package_*/
-JMB_submission_v1_package.zip
-JMB_submission_v1/rendered_pages/
-JMB_submission_v1/03_figures/publication/
-JMB_submission_v1/03_figures/editable/
-JMB_submission_v1/03_figures/source_code/
-
-# Submission build scripts (keep only final manuscript)
-submission_biology/v3/
-submission_biology/v3_1/
-submission_biology/v3_2/
-submission_biology/v3_3/
-submission_biology/scripts/
-submission_biology/build_submission.py
-
-# Large data files
-*.tar
-mr_platform/data/external_pqtl/ukb_ppp/
-mr_platform/data/external_pqtl/processed/*region*
-mr_platform/data/external_pqtl/processed/*coloc_variants*
-
-# Token files
-*Token.txt
-*token.txt
-synapase_token.txt
-
-# Temp files
-check_ms.py
-package_paper.py
-chinese_ms_extracted.txt
-/tmp/
+gwas_cache/

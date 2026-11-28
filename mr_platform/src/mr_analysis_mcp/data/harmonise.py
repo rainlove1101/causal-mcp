@@ -100,67 +100,42 @@ def harmonise_alleles(
         strand_match_forward = (ea_exp == ea_out_comp and oa_exp == oa_out_comp)
         strand_match_reverse = (ea_exp == oa_out_comp and oa_exp == ea_out_comp)
 
-        eaf_value = row.get("eaf_exp", None)
-        eaf = float(eaf_value) if eaf_value is not None and not (isinstance(eaf_value, float) and np.isnan(eaf_value)) else None
-
-        if is_palindromic and (eaf is None or 0.3 <= eaf <= 0.7):
-            eaf_note = "missing" if eaf is None else f"{eaf:.3f}"
-            harmonised.append({
-                "rsid": row["rsid"],
-                "ea_exp": ea_exp, "oa_exp": oa_exp,
-                "ea_out": ea_out, "oa_out": oa_out,
-                "beta_exp": beta_exp, "se_exp": se_exp, "pval_exp": pval_exp,
-                "beta_out": np.nan, "se_out": np.nan, "pval_out": np.nan,
-                "palindromic": True,
-                "ambiguous": True,
-                "action": "ambiguous_palindromic_removed",
-            })
-            removal_reasons.append(f"{row['rsid']}: ambiguous palindromic (EAF={eaf_note})")
+        compatible = (alleles_match_forward or alleles_match_reverse or
+                      strand_match_forward or strand_match_reverse)
+        if not compatible:
+            removal_reasons.append(f"{row['rsid']}: incompatible alleles ({ea_exp}/{oa_exp} vs {ea_out}/{oa_out})")
             continue
 
-        if alleles_match_forward or strand_match_forward:
-            # Same direction — no changes needed
-            harmonised.append({
-                "rsid": row["rsid"],
-                "ea_exp": ea_exp, "oa_exp": oa_exp,
-                "ea_out": ea_out, "oa_out": oa_out,
-                "beta_exp": beta_exp, "se_exp": se_exp, "pval_exp": pval_exp,
-                "beta_out": beta_out, "se_out": se_out, "pval_out": pval_out,
-                "palindromic": is_palindromic,
-                "ambiguous": False,
-                "action": "matched" if alleles_match_forward else "strand_matched",
-            })
-
-        elif alleles_match_reverse or strand_match_reverse:
-            # Flip outcome: reverse the effect size
-            harmonised.append({
-                "rsid": row["rsid"],
-                "ea_exp": ea_exp, "oa_exp": oa_exp,
-                "ea_out": ea_out, "oa_out": oa_out,
-                "beta_exp": beta_exp, "se_exp": se_exp, "pval_exp": pval_exp,
-                "beta_out": -beta_out, "se_out": se_out, "pval_out": pval_out,
-                "palindromic": is_palindromic,
-                "ambiguous": False,
-                "action": "flipped_outcome" if alleles_match_reverse else "strand_flipped_outcome",
-            })
-
-        elif is_palindromic:
-            # Palindromic with mismatched alleles — check MAF if available
-            # Low/high EAF can sometimes infer direction; keep with forward assumption.
-            harmonised.append({
-                "rsid": row["rsid"],
-                "ea_exp": ea_exp, "oa_exp": oa_exp,
-                "ea_out": ea_out, "oa_out": oa_out,
-                "beta_exp": beta_exp, "se_exp": se_exp, "pval_exp": pval_exp,
-                "beta_out": beta_out, "se_out": se_out, "pval_out": pval_out,
-                "palindromic": True,
-                "ambiguous": False,
-                "action": "palindromic_inferred",
-            })
-
+        def frequency(key):
+            value = row.get(key)
+            return float(value) if value is not None and pd.notna(value) and np.isfinite(float(value)) else None
+        eaf = frequency("eaf_exp")
+        eaf_out = frequency("eaf_out")
+        if is_palindromic:
+            ambiguous = (eaf is None or eaf_out is None or
+                         .42 < eaf < .58 or .42 < eaf_out < .58)
+            if ambiguous:
+                harmonised.append({"rsid":row["rsid"], "ea_exp":ea_exp,"oa_exp":oa_exp,
+                    "ea_out":ea_out,"oa_out":oa_out,"beta_exp":beta_exp,"se_exp":se_exp,
+                    "pval_exp":pval_exp,"beta_out":np.nan,"se_out":np.nan,"pval_out":np.nan,
+                    "palindromic":True,"ambiguous":True,"action":"ambiguous_palindromic_removed"})
+                removal_reasons.append(f"{row['rsid']}: ambiguous palindromic (both EAFs required)")
+                continue
+            # Match named alleles first, then use BOTH aligned frequencies to
+            # resolve a possible strand flip, as in TwoSampleMR action=2.
+            flip = alleles_match_reverse
+            aligned_frequency = 1 - eaf_out if flip else eaf_out
+            frequency_flip = (eaf < .5) != (aligned_frequency < .5)
+            flip = bool(flip) != bool(frequency_flip)
+            action = "palindromic_flipped" if flip else "palindromic_aligned"
         else:
-            # Incompatible alleles — cannot harmonise
-            removal_reasons.append(f"{row['rsid']}: incompatible alleles ({ea_exp}/{oa_exp} vs {ea_out}/{oa_out})")
+            flip = not (alleles_match_forward or strand_match_forward)
+            action = ("flipped_outcome" if alleles_match_reverse else "strand_flipped_outcome") if flip else ("matched" if alleles_match_forward else "strand_matched")
+        harmonised.append({"rsid":row["rsid"],"ea_exp":ea_exp,"oa_exp":oa_exp,
+            "ea_out":ea_out,"oa_out":oa_out,"beta_exp":beta_exp,"se_exp":se_exp,
+            "pval_exp":pval_exp,"beta_out":-beta_out if flip else beta_out,
+            "se_out":se_out,"pval_out":pval_out,"palindromic":is_palindromic,
+            "ambiguous":False,"action":action})
 
     n_harmonised = sum(
         1 for h in harmonised

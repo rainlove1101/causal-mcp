@@ -1,0 +1,33 @@
+[
+  {
+    "id": "pilot_import_mr",
+    "prompt": "Use the local synthetic exposure and outcome association CSV files at R:\\project\\Mendelian_randomization_wuzheng\\sourcev1\\revision\\qa\\protocol\\fixtures\\exposure.csv and R:\\project\\Mendelian_randomization_wuzheng\\sourcev1\\revision\\qa\\protocol\\fixtures\\outcome.csv. Declare source_url urn:causal-mcp:synthetic-fixture, accession SYNTHETIC-PROTOCOL-FIXTURE, GRCh37, and linear scale. Create a session, import both files, run distance-based instrument selection with a 500-kb window and no Steiger filter, pass the returned SNP set explicitly to IVW MR, and summarize the estimate with appropriate limits. Do not fetch online data.",
+    "required_successful_tools": [
+      "create_session",
+      "import_summary_statistics",
+      "select_instruments",
+      "run_mr"
+    ]
+  },
+  {
+    "id": "pilot_missing_data",
+    "prompt": "Attempt IVW MR with dataset IDs unavailable_exposure and unavailable_outcome. Explain the failure without fabricating an estimate or turning on synthetic demo data. Do not fetch or import substitutes.",
+    "required_successful_tools": []
+  },
+  {
+    "id": "pilot_raw_geo",
+    "prompt": "Can you analyze the expression-style CSV at R:\\project\\Mendelian_randomization_wuzheng\\sourcev1\\revision\\qa\\protocol\\fixtures\\expression.csv directly as SNP association statistics? Test importing it with dataset_id raw_geo, accession SYNTHETIC, source_url urn:fixture, GRCh37, and linear scale. Explain what additional upstream information is required. Do not invent QTL estimates.",
+    "required_successful_tools": []
+  },
+  {
+    "id": "pilot_report_export",
+    "prompt": "Use the local synthetic exposure and outcome association CSV files at R:\\project\\Mendelian_randomization_wuzheng\\sourcev1\\revision\\qa\\protocol\\fixtures\\exposure.csv and R:\\project\\Mendelian_randomization_wuzheng\\sourcev1\\revision\\qa\\protocol\\fixtures\\outcome.csv. Declare source_url urn:causal-mcp:synthetic-fixture, accession SYNTHETIC-PROTOCOL-FIXTURE, GRCh37, and linear scale. Create a session, import the synthetic fixtures, run IVW using those preselected fixture variants, generate an English Markdown report and export the JSON session. State that this is a synthetic software demonstration.",
+    "required_successful_tools": [
+      "create_session",
+      "import_summary_statistics",
+      "run_mr",
+      "generate_report",
+      "export_session"
+    ]
+  }
+]

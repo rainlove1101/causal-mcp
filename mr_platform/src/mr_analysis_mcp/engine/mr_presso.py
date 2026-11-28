@@ -17,6 +17,14 @@ from mr_analysis_mcp.engine.r_bridge import r_available, run_r
 
 logger = logging.getLogger(__name__)
 
+
+def _insufficient_instruments(n_snp):
+    reason = f'Too few instruments ({n_snp}); need at least 3 for the Python fallback.'
+    return {'available': False, 'method': 'MR-PRESSO unavailable',
+            'global_pval': None, 'n_outliers': None, 'outlier_indices': None,
+            'distortion_pval': None, 'corrected_beta': None, 'corrected_se': None,
+            'reason': reason, 'note': reason, 'status': 'not_assessed'}
+
 _R_SCRIPT = r"""
 suppressMessages(library(MRPRESSO))
 set.seed(seed)
@@ -108,6 +116,8 @@ def run_mr_presso(
     pure-Python implementation of the Verbanck 2018 global RSS test with
     vectorised Monte Carlo simulation.
     """
+    if len(data.beta_exposure) < 3:
+        return _insufficient_instruments(len(data.beta_exposure))
     if r_available():
         result = _try_r_presso(data, n_sim, seed if seed is not None else 20260615)
         if result is not None:
@@ -179,17 +189,7 @@ def _python_presso(
     n_snp = len(bx)
 
     if n_snp < 3:
-        return {
-            "available": True,
-            "method": "MR-PRESSO (Python fallback)",
-            "global_pval": None,
-            "n_outliers": 0,
-            "outlier_indices": [],
-            "distortion_pval": None,
-            "corrected_beta": None,
-            "corrected_se": None,
-            "note": f"Too few instruments ({n_snp}); need ≥ 3.",
-        }
+        return _insufficient_instruments(n_snp)
 
     # Weights and observed IVW
     weights = (bx ** 2) / (by_se ** 2)

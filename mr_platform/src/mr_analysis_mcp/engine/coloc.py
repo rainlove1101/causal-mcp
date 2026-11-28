@@ -99,7 +99,7 @@ def _logdiff(x: float, y: float) -> float:
     if x <= y:
         # Numerical floor; H3 contribution effectively zero.
         return -math.inf
-    return x + math.log1p(-math.exp(y - x))
+    return x + math.log(-math.expm1(y - x))
 
 
 def approx_bayes_factors(
@@ -114,11 +114,17 @@ def approx_bayes_factors(
     """
     beta = np.asarray(beta, dtype=float)
     se = np.asarray(se, dtype=float)
-    z = beta / se
-    V = se ** 2
-    W = sd_prior ** 2
-    r = W / (V + W)
-    labf = 0.5 * (np.log(1.0 - r) + r * z ** 2)
+    if not (np.isfinite(beta).all() and np.isfinite(se).all() and np.all(se>0)
+            and np.isfinite(sd_prior) and sd_prior>0):
+        raise ValueError("ABF requires finite effects, positive finite SEs and prior SD")
+    log_v = 2*np.log(se)
+    log_w = 2*math.log(sd_prior)
+    log_total = np.logaddexp(log_v,log_w)
+    r = np.exp(log_w-log_total)
+    with np.errstate(over='ignore',invalid='ignore',divide='ignore'):
+        labf = .5*((log_v-log_total)+r*(beta/se)**2)
+    if not np.isfinite(labf).all():
+        raise ValueError("ABF numerical range exceeded; no posterior can be returned")
     return labf
 
 
@@ -158,6 +164,8 @@ def coloc_abf(
         raise ValueError("No variants provided for colocalisation")
     if np.any(s1 <= 0) or np.any(s2 <= 0):
         raise ValueError("Standard errors must be positive")
+    if not all(math.isfinite(p) and 0<p<1 for p in (p1,p2,p12)):
+        raise ValueError("Colocalization priors must be finite and strictly between zero and one")
 
     l1 = approx_bayes_factors(b1, s1, sd_prior1)
     l2 = approx_bayes_factors(b2, s2, sd_prior2)
@@ -168,7 +176,11 @@ def coloc_abf(
 
     # H3 term: sum over i != j of exp(l1_i + l2_j)
     #        = exp(lsum1) * exp(lsum2) - sum_i exp(l1_i + l2_i)
-    lsum3 = _logdiff(lsum1 + lsum2, lsum12)
+    # Sum off-diagonal terms directly in log space rather than subtracting
+    # two nearly equal exponentials dominated by the same lead variant.
+    left=np.concatenate(([-np.inf],np.logaddexp.accumulate(l2)[:-1]))
+    right=np.concatenate((np.logaddexp.accumulate(l2[::-1])[:-1][::-1],[-np.inf]))
+    lsum3 = _logsumexp(l1+np.logaddexp(left,right))
 
     # Combine with priors (log space).
     l_h0 = 0.0
@@ -180,6 +192,9 @@ def coloc_abf(
     all_l = np.array([l_h0, l_h1, l_h2, l_h3, l_h4], dtype=float)
     denom = _logsumexp(all_l)
     posteriors = np.exp(all_l - denom)
+    if not (np.isfinite(posteriors).all() and np.all((posteriors>=0)&(posteriors<=1))
+            and np.isclose(posteriors.sum(),1,rtol=0,atol=1e-10)):
+        raise ValueError("Nonfinite or invalid colocalization posterior; computation failed")
     pp_h0, pp_h1, pp_h2, pp_h3, pp_h4 = (float(x) for x in posteriors)
 
     pp_h4_cond = pp_h4 / (pp_h3 + pp_h4) if (pp_h3 + pp_h4) > 0 else 0.0
@@ -188,6 +203,8 @@ def coloc_abf(
     shared = l1 + l2
     best_idx = int(np.argmax(shared))
     shared_post = np.exp(shared - _logsumexp(shared))
+    if not np.isfinite(shared_post).all():
+        raise ValueError("Nonfinite shared-variant posterior")
     best_snp = None
     if snp_ids is not None and len(snp_ids) == n:
         best_snp = str(snp_ids[best_idx])

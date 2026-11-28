@@ -1,0 +1,9 @@
+{
+  "source_url": "https://raw.githubusercontent.com/MRCIEU/TwoSampleMR/c08ab8a67b457d8ab87dcb7f6d33d8c8452e4cc6/R/harmonise.R",
+  "commit": "c08ab8a67b457d8ab87dcb7f6d33d8c8452e4cc6",
+  "sha256": "e41802426409783709e64a41ce853aa7432c066ea5dc7753bb1699d5e73dfb17",
+  "identical_to_frozen_reference": true,
+  "upstream_license": "MIT + file LICENSE",
+  "status": "VERIFIED_PRIMARY_IMMUTABLE_SOURCE",
+  "checked": "2026-11-27"
+}

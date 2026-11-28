@@ -48,6 +48,29 @@ class QTLAssociation:
             arr = getattr(self, name)
             if len(arr) != n:
                 raise ValueError(f"{name} length {len(arr)} != n_rsids {n}")
+        for name in ("eaf", "pval", "chr", "pos", "is_cis"):
+            arr = getattr(self, name)
+            if arr is not None and len(arr) != n:
+                raise ValueError(f"{name} length {len(arr)} != n_rsids {n}")
+        self.rsids = [str(v).strip() for v in self.rsids]
+        if len(set(self.rsids)) != n or any(v.lower() in {'','nan','none'} for v in self.rsids):
+            raise ValueError("QTL variant IDs must be nonempty and unique")
+        self.beta = np.asarray(self.beta,dtype=float)
+        self.se = np.asarray(self.se,dtype=float)
+        if not np.isfinite(self.beta).all() or not np.isfinite(self.se).all() or (self.se <= 0).any():
+            raise ValueError("QTL effects must be finite and standard errors strictly positive")
+        self.ea = np.char.upper(np.char.strip(np.asarray(self.ea,dtype=str)))
+        self.oa = np.char.upper(np.char.strip(np.asarray(self.oa,dtype=str)))
+        if (not np.isin(self.ea,list('ACGT')).all() or not np.isin(self.oa,list('ACGT')).all()
+                or (self.ea == self.oa).any()):
+            raise ValueError("QTL inputs require distinct biallelic SNP alleles")
+        for name in ("pval", "eaf"):
+            arr = getattr(self,name)
+            if arr is not None:
+                arr = np.asarray(arr,dtype=float)
+                if not np.isfinite(arr).all() or ((arr < 0) | (arr > 1)).any():
+                    raise ValueError(f"QTL {name} must be finite and within [0,1]")
+                setattr(self,name,arr)
 
     @property
     def n_variants(self) -> int:
@@ -101,27 +124,62 @@ class QTLAssociation:
 
 # Column-name aliases per source -> canonical schema field.
 _COLUMN_ALIASES = {
-    "rsid": {"rsid", "rsids", "snp", "variant_id", "snpid", "rs_id"},
-    "beta": {"beta", "effect", "b", "slope", "estimate"},
-    "se": {"se", "standard_error", "standarderror", "slope_se", "sebeta"},
-    "ea": {"ea", "effect_allele", "effectallele", "a1", "alt", "assessed_allele"},
-    "oa": {"oa", "other_allele", "otherallele", "a2", "ref", "nea"},
-    "eaf": {"eaf", "effect_allele_frequency", "maf", "freq", "af"},
-    "pval": {"pval", "p", "pvalue", "p_value", "pval_nominal"},
-    "chr": {"chr", "chromosome", "chrom", "#chrom"},
-    "pos": {"pos", "position", "bp", "base_pair_location"},
+    # Tuples make canonical-column precedence stable across Python hash seeds.
+    "rsid": ("rsid", "rsids", "snp", "variant_id", "snpid", "rs_id"),
+    "beta": ("beta", "effect", "b", "slope", "estimate"),
+    "se": ("se", "standard_error", "standarderror", "slope_se", "sebeta"),
+    "ea": ("ea", "effect_allele", "effectallele", "a1", "alt", "assessed_allele"),
+    "oa": ("oa", "other_allele", "otherallele", "a2", "ref", "nea"),
+    # MAF has no effect-allele orientation and cannot resolve a palindrome.
+    "eaf": ("eaf", "effect_allele_frequency"),
+    "pval": ("pval", "p", "pvalue", "p_value", "pval_nominal"),
+    "chr": ("chr", "chromosome", "chrom", "#chrom"),
+    "pos": ("pos", "position", "bp", "base_pair_location"),
 }
 
 
-def _resolve_columns(df: pd.DataFrame) -> dict[str, str]:
-    """Map a DataFrame's actual columns to canonical field names."""
-    lower = {c.lower(): c for c in df.columns}
+def _resolve_columns(df: pd.DataFrame, column_map: Optional[dict[str, str]] = None) -> dict[str, str]:
+    """Map columns deterministically, with canonical names before aliases.
+
+    A minor-allele frequency alone does not identify the effect-allele
+    frequency; callers must supply an allele-specific frequency explicitly.
+    """
+    lower = {str(c).lower(): c for c in df.columns}
+    if len(lower) != len(df.columns):
+        raise ValueError("Case-insensitive duplicate QTL column names require normalization")
+    column_map = column_map or {}
+    if any(k not in _COLUMN_ALIASES for k in column_map):
+        raise ValueError("Unknown canonical QTL field in column_map")
+
+    def equivalent(first, second, field_name):
+        a, b = df[first], df[second]
+        if field_name in {"beta", "se", "eaf", "pval", "pos"}:
+            try:
+                return bool(np.allclose(pd.to_numeric(a), pd.to_numeric(b), rtol=1e-12, atol=0, equal_nan=True))
+            except (TypeError, ValueError):
+                return False
+        a, b = a.astype(str).str.strip(), b.astype(str).str.strip()
+        if field_name in {"ea", "oa"}:a, b = a.str.upper(), b.str.upper()
+        return bool(a.equals(b))
+
     mapping: dict[str, str] = {}
     for field_name, aliases in _COLUMN_ALIASES.items():
-        for alias in aliases:
-            if alias in lower:
-                mapping[field_name] = lower[alias]
-                break
+        if field_name in column_map:
+            column = column_map[field_name]
+            if column not in df.columns:
+                raise ValueError(f"QTL column_map source column not found: {column}")
+            if field_name == "eaf" and str(column).lower() == "maf":
+                raise ValueError("MAF requires allele orientation; supply a converted effect-allele frequency column")
+            mapping[field_name] = column
+            continue
+        candidates = [lower[alias] for alias in aliases if alias in lower]
+        if not candidates:continue
+        # AF/freq are source-dependent. They never supply EAF implicitly, and
+        # conflicting values require an explicit declaration even beside EAF.
+        comparison = candidates + ([lower[x] for x in ("af", "freq") if x in lower] if field_name == "eaf" else [])
+        if any(not equivalent(candidates[0], other, field_name) for other in comparison[1:]):
+            raise ValueError(f"Conflicting QTL columns for {field_name}: {comparison}; supply an explicit column_map")
+        mapping[field_name] = candidates[0]
     return mapping
 
 
@@ -132,6 +190,7 @@ def qtl_from_dataframe(
     source: str,
     sample_size: Optional[int] = None,
     tissue: Optional[str] = None,
+    column_map: Optional[dict[str, str]] = None,
 ) -> QTLAssociation:
     """Build a QTLAssociation from an arbitrary summary-stat DataFrame.
 
@@ -139,7 +198,7 @@ def qtl_from_dataframe(
     each supported source, so deCODE/UKB-PPP/GTEx/eQTLGen files load without
     manual renaming.
     """
-    cols = _resolve_columns(df)
+    cols = _resolve_columns(df, column_map=column_map)
     missing = [f for f in ("rsid", "beta", "se", "ea", "oa") if f not in cols]
     if missing:
         raise ValueError(
@@ -162,4 +221,7 @@ def qtl_from_dataframe(
         chr=col("chr") if "chr" in cols else None,
         pos=col("pos").astype(float) if "pos" in cols else None,
         sample_size=sample_size, tissue=tissue,
+        metadata={"column_mapping":dict(cols),
+                  "frequency_semantics":"effect_allele_frequency" if "eaf" in cols else "unavailable; MAF/AF/freq not inferred",
+                  "explicit_column_map":dict(column_map or {})},
     )

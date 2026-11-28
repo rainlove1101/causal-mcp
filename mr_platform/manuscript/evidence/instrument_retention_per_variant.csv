@@ -1,0 +1,9 @@
+rsid,ea_exp,oa_exp,ea_out,oa_out,beta_exp,se_exp,pval_exp,beta_out,se_out,pval_out,palindromic,ambiguous,action,audit_note
+rsret01,A,G,A,G,0.2,0.025,1e-12,0.049999999999999996,0.025,1e-12,False,False,matched,matched
+rsret03,C,T,T,C,0.12,0.02,1e-09,-0.028666666666666663,0.02,1e-09,False,False,flipped_outcome,flipped_outcome
+rsret05,A,T,A,T,0.15,0.02,1e-11,,,,True,True,ambiguous_palindromic_removed,ambiguous_palindromic_removed
+rsret06,C,G,C,G,0.11,0.025,4e-09,,,,True,True,ambiguous_palindromic_removed,ambiguous_palindromic_removed
+rsret08,T,C,T,C,0.09,0.02,8e-10,0.026333333333333334,0.02,8e-10,False,False,matched,matched
+rsret09,A,G,A,G,0.13,0.024,1e-12,0.03966666666666667,0.024,1e-12,False,False,matched,matched
+rsret14,C,T,C,T,0.08,0.022,1e-09,0.03133333333333333,0.022,1e-09,False,False,matched,matched
+rsret16,T,C,T,C,0.19,0.03,1e-10,0.06699999999999999,0.03,1e-10,False,False,matched,matched

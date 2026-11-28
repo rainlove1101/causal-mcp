@@ -1,0 +1,36 @@
+pair_id,gene,exposure_dataset,outcome_dataset,population,expected_direction,positive_control,status,data_source,primary_method,beta,se,pval,ci_lower,ci_upper,n_snp,mean_f,weak_iv,consistent,I2,Q_pval,egger_intercept_pval,direction_matches_expected,runtime_sec,note,reason_class
+pair_019,PCSK9,pqtl:PCSK9,ieu-a-7,EUR,positive,True,skipped,,,,,,,,,,,,,,,,0.0,exposure skipped_external: pqtl:PCSK9,external pQTL file not loaded
+pair_020,HMGCR,resolve:HMGCR expression|EUR,ieu-a-7,EUR,positive,True,skipped,,,,,,,,,,,,,,,,12.541,exposure unresolved: resolve:HMGCR expression|EUR,exposure identifier unresolved
+pair_021,NPC1L1,resolve:NPC1L1 expression|EUR,ieu-a-7,EUR,positive,True,skipped,,,,,,,,,,,,,,,,12.55,exposure unresolved: resolve:NPC1L1 expression|EUR,exposure identifier unresolved
+pair_022,CETP,pqtl:CETP,ieu-a-7,EUR,protective,False,skipped,,,,,,,,,,,,,,,,0.0,exposure skipped_external: pqtl:CETP,external pQTL file not loaded
+pair_023,LPA,pqtl:LPA,ieu-a-7,EUR,positive,True,skipped,,,,,,,,,,,,,,,,0.0,exposure skipped_external: pqtl:LPA,external pQTL file not loaded
+pair_024,APOB,pqtl:APOB,ieu-a-7,EUR,positive,True,skipped,,,,,,,,,,,,,,,,0.0,exposure skipped_external: pqtl:APOB,external pQTL file not loaded
+pair_025,ANGPTL3,pqtl:ANGPTL3,ieu-a-7,EUR,positive,True,skipped,,,,,,,,,,,,,,,,0.0,exposure skipped_external: pqtl:ANGPTL3,external pQTL file not loaded
+pair_026,APOC3,pqtl:APOC3,ieu-a-7,EUR,positive,True,skipped,,,,,,,,,,,,,,,,0.0,exposure skipped_external: pqtl:APOC3,external pQTL file not loaded
+pair_027,IL6R,pqtl:IL6R,ieu-a-7,EUR,protective,True,skipped,,,,,,,,,,,,,,,,0.0,exposure skipped_external: pqtl:IL6R,external pQTL file not loaded
+pair_028,IL6R,pqtl:IL6R,ieu-a-31,EUR,protective,True,skipped,,,,,,,,,,,,,,,,0.0,exposure skipped_external: pqtl:IL6R,external pQTL file not loaded
+pair_029,IL23R,resolve:IL23R expression|EUR,resolve:inflammatory bowel disease|EUR,EUR,positive,True,skipped,,,,,,,,,,,,,,,,23.933,exposure unresolved: resolve:IL23R expression|EUR,exposure identifier unresolved
+pair_030,TYK2,resolve:TYK2 expression|EUR,ieu-a-31,EUR,positive,True,skipped,,,,,,,,,,,,,,,,12.519,exposure unresolved: resolve:TYK2 expression|EUR,exposure identifier unresolved
+pair_031,TNF,pqtl:TNF,ieu-a-31,EUR,positive,True,skipped,,,,,,,,,,,,,,,,0.0,exposure skipped_external: pqtl:TNF,external pQTL file not loaded
+pair_032,JAK2,resolve:JAK2 expression|EUR,ieu-a-31,EUR,positive,False,skipped,,,,,,,,,,,,,,,,12.681,exposure unresolved: resolve:JAK2 expression|EUR,exposure identifier unresolved
+pair_033,PCSK9,pqtl:PCSK9,ieu-a-23,EUR,positive,False,skipped,,,,,,,,,,,,,,,,0.0,exposure skipped_external: pqtl:PCSK9,external pQTL file not loaded
+pair_034,HMGCR,resolve:HMGCR expression|EUR,ieu-a-23,EUR,positive,False,skipped,,,,,,,,,,,,,,,,11.839,exposure unresolved: resolve:HMGCR expression|EUR,exposure identifier unresolved
+pair_035,SLC5A2,resolve:SLC5A2 expression|EUR,ieu-a-23,EUR,protective,True,skipped,,,,,,,,,,,,,,,,12.525,exposure unresolved: resolve:SLC5A2 expression|EUR,exposure identifier unresolved
+pair_036,GLP1R,resolve:GLP1R expression|EUR,ieu-a-23,EUR,protective,True,skipped,,,,,,,,,,,,,,,,14.3,exposure unresolved: resolve:GLP1R expression|EUR,exposure identifier unresolved
+pair_037,PPARG,resolve:PPARG expression|EUR,ieu-a-23,EUR,protective,True,skipped,,,,,,,,,,,,,,,,15.211,exposure unresolved: resolve:PPARG expression|EUR,exposure identifier unresolved
+pair_038,DPP4,pqtl:DPP4,ieu-a-23,EUR,protective,True,skipped,,,,,,,,,,,,,,,,0.0,exposure skipped_external: pqtl:DPP4,external pQTL file not loaded
+pair_039,SLC30A8,resolve:SLC30A8 expression|EUR,ieu-a-23,EUR,protective,True,skipped,,,,,,,,,,,,,,,,17.122,exposure unresolved: resolve:SLC30A8 expression|EUR,exposure identifier unresolved
+pair_040,ACE,pqtl:ACE,ieu-a-7,EUR,positive,True,skipped,,,,,,,,,,,,,,,,0.0,exposure skipped_external: pqtl:ACE,external pQTL file not loaded
+pair_041,AGTR1,resolve:AGTR1 expression|EUR,ieu-a-7,EUR,positive,True,skipped,,,,,,,,,,,,,,,,11.774,exposure unresolved: resolve:AGTR1 expression|EUR,exposure identifier unresolved
+pair_042,APOE,pqtl:APOE,ieu-a-66,EUR,positive,True,skipped,,,,,,,,,,,,,,,,0.0,exposure skipped_external: pqtl:APOE,external pQTL file not loaded
+pair_043,TREM2,pqtl:TREM2,ieu-a-66,EUR,positive,True,skipped,,,,,,,,,,,,,,,,0.0,exposure skipped_external: pqtl:TREM2,external pQTL file not loaded
+pair_044,BACE1,resolve:BACE1 expression|EUR,ieu-a-66,EUR,positive,False,skipped,,,,,,,,,,,,,,,,11.817,exposure unresolved: resolve:BACE1 expression|EUR,exposure identifier unresolved
+pair_045,IL6R,pqtl:IL6R,ieu-a-97,EUR,uncertain,False,skipped,,,,,,,,,,,,,,,,0.0,exposure skipped_external: pqtl:IL6R,external pQTL file not loaded
+pair_046,LPA,pqtl:LPA,resolve:aortic stenosis|EUR,EUR,positive,True,skipped,,,,,,,,,,,,,,,,11.98,exposure skipped_external: pqtl:LPA,external pQTL file not loaded
+pair_047,CRP,pqtl:CRP,ieu-a-23,EUR,,False,skipped,,,,,,,,,,,,,,,,0.0,exposure skipped_external: pqtl:CRP,external pQTL file not loaded
+pair_048,IL1RN,pqtl:IL1RN,ieu-a-31,EUR,protective,True,skipped,,,,,,,,,,,,,,,,0.0,exposure skipped_external: pqtl:IL1RN,external pQTL file not loaded
+pair_049,CCR5,resolve:CCR5 expression|EUR,ieu-a-7,EUR,uncertain,False,skipped,,,,,,,,,,,,,,,,11.64,exposure unresolved: resolve:CCR5 expression|EUR,exposure identifier unresolved
+pair_050,CTLA4,resolve:CTLA4 expression|EUR,ieu-a-31,EUR,positive,True,skipped,,,,,,,,,,,,,,,,11.794,exposure unresolved: resolve:CTLA4 expression|EUR,exposure identifier unresolved
+pair_051,EGFR,resolve:EGFR expression|EUR,resolve:lung carcinoma|EUR,EUR,positive,True,skipped,,,,,,,,,,,,,,,,27.618,exposure unresolved: resolve:EGFR expression|EUR,exposure identifier unresolved
+pair_055,,ieu-a-2,resolve:coronary heart disease|EAS,EAS,positive,True,skipped,,,,,,,,,,,,,,,,12.908,outcome unresolved: resolve:coronary heart disease|EAS,outcome identifier unresolved
+pair_056,,ieu-a-300,resolve:coronary heart disease|EAS,EAS,positive,True,skipped,,,,,,,,,,,,,,,,13.113,outcome unresolved: resolve:coronary heart disease|EAS,outcome identifier unresolved

@@ -21,6 +21,7 @@ class MRInput:
     sample_size_exposure: Optional[int] = None
     sample_size_outcome: Optional[int] = None
     eaf: Optional[np.ndarray] = None  # effect allele frequency
+    input_evidence: Dict = field(default_factory=dict)
 
 
 @dataclass
@@ -83,11 +84,11 @@ def ivw_fixed_effect(data: MRInput) -> MRResult:
 
     # P-value (two-sided)
     z = beta / se
-    pval = 2 * (1 - stats.norm.cdf(abs(z)))
+    pval = 2 * stats.norm.sf(abs(z))
 
     # 95% CI
-    ci_lower = beta - 1.96 * se
-    ci_upper = beta + 1.96 * se
+    ci_lower = beta - stats.norm.ppf(.975) * se
+    ci_upper = beta + stats.norm.ppf(.975) * se
 
     return MRResult(
         method="IVW (fixed effects)",
@@ -139,15 +140,15 @@ def wald_ratio(data: MRInput) -> MRResult:
         method = "Wald ratio (IVW-equivalent)"
 
     z = beta / se if se > 0 else 0.0
-    pval = float(2 * (1 - stats.norm.cdf(abs(z))))
+    pval = float(2 * stats.norm.sf(abs(z)))
 
     return MRResult(
         method=method,
         beta=beta,
         se=se,
         pval=pval,
-        ci_lower=float(beta - 1.96 * se),
-        ci_upper=float(beta + 1.96 * se),
+        ci_lower=float(beta - stats.norm.ppf(.975) * se),
+        ci_upper=float(beta + stats.norm.ppf(.975) * se),
         n_snp=n_snp,
         per_snp_stats={"single_instrument": n_snp == 1},
     )
@@ -188,15 +189,15 @@ def ivw_multiplicative_random_effects(data: MRInput) -> MRResult:
     i2 = max(0, (q_stat - (n_snp - 1)) / q_stat * 100) if q_stat > 0 else 0
 
     z = beta / se
-    pval = 2 * (1 - stats.norm.cdf(abs(z)))
+    pval = 2 * stats.norm.sf(abs(z))
 
     return MRResult(
         method="IVW (multiplicative random effects)",
         beta=float(beta),
         se=float(se),
         pval=float(pval),
-        ci_lower=float(beta - 1.96 * se),
-        ci_upper=float(beta + 1.96 * se),
+        ci_lower=float(beta - stats.norm.ppf(.975) * se),
+        ci_upper=float(beta + stats.norm.ppf(.975) * se),
         n_snp=n_snp,
         per_snp_stats={"wald_ratios": wald_ratios.tolist(), "i2": float(i2)},
     )
@@ -262,18 +263,20 @@ def mr_egger(data: MRInput) -> MRResult:
     # Multiplicative random-effects SE (Bowden 2015 / R MendelianRandomization default)
     residuals = by - (intercept + beta * bx)
     sigma2 = np.sum(weights * residuals ** 2) / (n_snp - 2)
-    se = np.sqrt(sigma2 / denominator)
+    rse = np.sqrt(sigma2)
+    se = np.sqrt(max(1.0, sigma2) / denominator)
 
     # Standard error of intercept
-    intercept_se = np.sqrt(sigma2 * (1 / w_sum + x_mean ** 2 / denominator))
+    intercept_se = np.sqrt(max(1.0, sigma2) * (1 / w_sum + x_mean ** 2 / denominator))
 
-    if se <= 0:
-        pval = 1.0
-    else:
-        t_stat = beta / se
-        pval = 2 * (1 - stats.t.cdf(abs(t_stat), n_snp - 2))
-
-    intercept_pval = 2 * (1 - stats.t.cdf(abs(intercept / intercept_se), n_snp - 2)) if intercept_se > 0 else 1.0
+    # Match MendelianRandomization's t-dist policy: underdispersion cannot
+    # produce narrower intervals than fixed-effect normal inference.
+    def egger_p(value, stderr):
+        t_p = 2 * stats.t.sf(abs(value / stderr) / rse, n_snp - 2) if rse > 0 else (1.0 if value == 0 else 0.0)
+        return max(2 * stats.norm.sf(abs(value / stderr)), t_p) if rse < 1 else 2 * stats.t.sf(abs(value / stderr), n_snp - 2)
+    pval = egger_p(beta, se)
+    intercept_pval = egger_p(intercept, intercept_se)
+    critical = max(stats.norm.ppf(.975), stats.t.ppf(.975,n_snp-2)*rse) if rse < 1 else stats.t.ppf(.975,n_snp-2)
 
     # I²_GX: use original (unflipped) bx_se; bx is now |bx_original|
     q_exposure = np.sum((bx - np.mean(bx)) ** 2 / (bx_se ** 2))
@@ -284,105 +287,63 @@ def mr_egger(data: MRInput) -> MRResult:
         beta=float(beta),
         se=float(se),
         pval=float(pval),
-        ci_lower=float(beta - 1.96 * se) if not np.isnan(beta) else float('nan'),
-        ci_upper=float(beta + 1.96 * se) if not np.isnan(beta) else float('nan'),
+        ci_lower=float(beta - critical * se) if not np.isnan(beta) else float('nan'),
+        ci_upper=float(beta + critical * se) if not np.isnan(beta) else float('nan'),
         n_snp=n_snp,
         per_snp_stats={
             "intercept": float(intercept),
             "intercept_se": float(intercept_se),
             "intercept_pval": float(intercept_pval),
             "i2_gx": float(i2_gx),
+            "residual_standard_error": float(rse),
+            "inference": "t distribution with fixed-normal underdispersion lower bound",
         },
     )
 
 
+def _weighted_quantile_median(ratios, weights):
+    """Bowden/R weighted-median interpolation at centred cumulative weights."""
+    order = np.argsort(ratios, kind="stable")
+    values = np.asarray(ratios, dtype=float)[order]
+    w = np.asarray(weights, dtype=float)[order]
+    if not len(w) or not np.all(np.isfinite(w)) or np.any(w <= 0):
+        raise ValueError("Weighted median requires finite positive weights")
+    positions = (np.cumsum(w) - .5 * w) / np.sum(w)
+    return float(np.interp(.5, positions, values))
+
+
 def weighted_median(data: MRInput, n_bootstrap: int = 1000, seed: Optional[int] = None) -> MRResult:
-    """Weighted median estimator.
+    """First-order weighted median with a parametric association bootstrap.
 
-    Consistent when at least 50% of the weight comes from valid instruments.
-    Robust to up to 50% invalid instruments.
-
-    Reference: Bowden et al. (2016) IJE
+    Uses weights (beta_X / SE_Y)^2, centred cumulative-weight interpolation,
+    independent normal draws for beta_X/beta_Y, fixed original weights, and
+    sample SD (ddof=1), matching MendelianRandomization's weighted estimator.
+    Different R/Python random streams need not produce identical bootstrap SEs.
     """
-    bx = data.beta_exposure
-    bx_se = data.se_exposure
-    by = data.beta_outcome
-    by_se = data.se_outcome
-    n_snp = len(bx)
-
-    if n_snp == 0:
-        raise ValueError("No instruments")
-
-    # Wald ratios
-    wr = by / bx
-
-    # Weights: inverse-variance of Wald ratio
-    # var(wr) ≈ se_y² / β_x² + β_y² * se_x² / β_x⁴  (delta method, ignoring covariance)
-    var_wr = (by_se ** 2) / (bx ** 2) + (by ** 2) * (bx_se ** 2) / (bx ** 4)
-    var_wr = np.maximum(var_wr, 1e-16)
-    weights = 1.0 / var_wr
-
-    # Sort by Wald ratio
-    sort_idx = np.argsort(wr)
-    wr_sorted = wr[sort_idx]
-    weights_sorted = weights[sort_idx]
-
-    # Normalize weights
-    weights_norm = weights_sorted / np.sum(weights_sorted)
-    cum_weights = np.cumsum(weights_norm)
-
-    # Find the median: the Wald ratio where cumulative weight crosses 0.5
-    median_idx = np.searchsorted(cum_weights, 0.5)
-    if median_idx >= n_snp:
-        median_idx = n_snp - 1
-
-    # Interpolated weighted median
-    if median_idx == 0:
-        beta = wr_sorted[0]
-    else:
-        # Interpolation between two values straddling 50% weight
-        w_below = cum_weights[median_idx - 1]
-        w_above = cum_weights[median_idx]
-        frac = (0.5 - w_below) / (w_above - w_below) if w_above > w_below else 0.5
-        beta = wr_sorted[median_idx - 1] + frac * (wr_sorted[median_idx] - wr_sorted[median_idx - 1])
-
-    # Bootstrap SE
+    bx, sx = data.beta_exposure, data.se_exposure
+    by, sy = data.beta_outcome, data.se_outcome
+    n = len(bx)
+    if n == 0 or np.any(bx == 0):
+        raise ValueError("Weighted median requires nonzero exposure associations")
+    if n_bootstrap < 2:
+        raise ValueError("At least two bootstrap draws are required")
+    weights = (bx / sy) ** 2
+    beta = _weighted_quantile_median(by / bx, weights)
     rng = np.random.default_rng(seed)
-    bootstrap_estimates = []
+    estimates = []
     for _ in range(n_bootstrap):
-        idx = rng.choice(n_snp, size=n_snp, replace=True)
-        wr_boot = wr[idx]
-        w_boot = weights[idx]
-        sort_idx_boot = np.argsort(wr_boot)
-        cum_w_boot = np.cumsum(w_boot[sort_idx_boot] / np.sum(w_boot))
-        med_idx_boot = np.searchsorted(cum_w_boot, 0.5)
-        if med_idx_boot >= len(wr_boot):
-            med_idx_boot = len(wr_boot) - 1
-        if med_idx_boot == 0:
-            bootstrap_estimates.append(wr_boot[sort_idx_boot[0]])
-        else:
-            w_bl = cum_w_boot[med_idx_boot - 1]
-            w_ab = cum_w_boot[med_idx_boot]
-            f = (0.5 - w_bl) / (w_ab - w_bl) if w_ab > w_bl else 0.5
-            bootstrap_estimates.append(
-                wr_boot[sort_idx_boot[med_idx_boot - 1]]
-                + f * (wr_boot[sort_idx_boot[med_idx_boot]] - wr_boot[sort_idx_boot[med_idx_boot - 1]])
-            )
-
-    se = float(np.std(bootstrap_estimates))
-    z = beta / se if se > 0 else 0.0
-    pval = 2 * (1 - stats.norm.cdf(abs(z)))
-
-    return MRResult(
-        method="Weighted Median",
-        beta=float(beta),
-        se=float(se),
-        pval=float(pval),
-        ci_lower=float(beta - 1.96 * se),
-        ci_upper=float(beta + 1.96 * se),
-        n_snp=n_snp,
-        per_snp_stats={"n_bootstrap": n_bootstrap},
-    )
+        draw_x = rng.normal(bx, sx)
+        draw_y = rng.normal(by, sy)
+        ratios = draw_y / draw_x
+        if not np.all(np.isfinite(ratios)):
+            raise ValueError("Nonfinite association-bootstrap ratio")
+        estimates.append(_weighted_quantile_median(ratios, weights))
+    se = float(np.std(estimates, ddof=1))
+    pval = float(2 * stats.norm.sf(abs(beta / se))) if se > 0 else (1.0 if beta == 0 else 0.0)
+    return MRResult(method="Weighted Median", beta=beta, se=se, pval=pval,
+        ci_lower=float(beta - stats.norm.ppf(.975) * se), ci_upper=float(beta + stats.norm.ppf(.975) * se), n_snp=n,
+        per_snp_stats={"n_bootstrap": n_bootstrap, "bootstrap": "parametric-normal-fixed-weights",
+                       "weights": "first-order", "interpolation": "centred-cumulative", "seed": seed})
 
 
 def weighted_mode(data: MRInput, n_bootstrap: int = 1000, seed: Optional[int] = None) -> MRResult:
@@ -441,15 +402,15 @@ def weighted_mode(data: MRInput, n_bootstrap: int = 1000, seed: Optional[int] = 
 
     se = float(np.std(boot_estimates))
     z = beta / se if se > 0 else 0.0
-    pval = 2 * (1 - stats.norm.cdf(abs(z)))
+    pval = 2 * stats.norm.sf(abs(z))
 
     return MRResult(
         method="Weighted Mode",
         beta=beta,
         se=se,
         pval=float(pval),
-        ci_lower=float(beta - 1.96 * se),
-        ci_upper=float(beta + 1.96 * se),
+        ci_lower=float(beta - stats.norm.ppf(.975) * se),
+        ci_upper=float(beta + stats.norm.ppf(.975) * se),
         n_snp=n_snp,
         per_snp_stats={"bandwidth": float(bw), "n_bootstrap": n_bootstrap},
     )
@@ -486,15 +447,15 @@ def simple_median(data: MRInput, n_bootstrap: int = 1000, seed: Optional[int] = 
     ]
     se = float(np.std(boot, ddof=1))
     z = beta / se if se > 0 else 0.0
-    pval = float(2 * (1 - stats.norm.cdf(abs(z))))
+    pval = float(2 * stats.norm.sf(abs(z)))
 
     return MRResult(
         method="Simple Median",
         beta=beta,
         se=se,
         pval=pval,
-        ci_lower=float(beta - 1.96 * se),
-        ci_upper=float(beta + 1.96 * se),
+        ci_lower=float(beta - stats.norm.ppf(.975) * se),
+        ci_upper=float(beta + stats.norm.ppf(.975) * se),
         n_snp=n_snp,
         per_snp_stats={"n_bootstrap": n_bootstrap},
     )
@@ -547,15 +508,15 @@ def maximum_likelihood(data: MRInput) -> MRResult:
     se = float(1.0 / np.sqrt(max(hess_val, 1e-300)))
 
     z = beta / se if se > 0 else 0.0
-    pval = float(2 * (1 - stats.norm.cdf(abs(z))))
+    pval = float(2 * stats.norm.sf(abs(z)))
 
     return MRResult(
         method="Maximum Likelihood",
         beta=beta,
         se=se,
         pval=pval,
-        ci_lower=float(beta - 1.96 * se),
-        ci_upper=float(beta + 1.96 * se),
+        ci_lower=float(beta - stats.norm.ppf(.975) * se),
+        ci_upper=float(beta + stats.norm.ppf(.975) * se),
         n_snp=n_snp,
         per_snp_stats={"converged": bool(opt.success), "n_iter": int(opt.nit)},
     )
@@ -579,73 +540,12 @@ def steiger_directionality_test(
     sample_size_exposure: int, sample_size_outcome: int,
     eaf: Optional[np.ndarray] = None,
 ) -> Dict:
-    """Steiger directionality test.
-
-    Tests whether the assumed causal direction (exposure → outcome) is correct
-    by comparing the variance explained in each trait.
-
-    Reference: Hemani et al. (2017) eLife
-    """
-    n_snp = len(beta_exposure)
-
-    # Variance explained in exposure
-    # For continuous trait with standardized genotype:
-    # R² ≈ 2 * EAF * (1 - EAF) * β² / (2 * EAF * (1 - EAF) * β² + 2 * EAF * (1 - EAF) * n * se²)
-    # Simplified: R² ≈ β² / (β² + n * se²)
-    if eaf is not None:
-        # Full formula with allele frequency
-        var_geno = 2 * eaf * (1 - eaf)
-        r2_exp = (var_geno * beta_exposure ** 2) / (
-            var_geno * beta_exposure ** 2 + var_geno * sample_size_exposure * se_exposure ** 2
-        )
-        r2_out = (var_geno * beta_outcome ** 2) / (
-            var_geno * beta_outcome ** 2 + var_geno * sample_size_outcome * se_outcome ** 2
-        )
-    else:
-        # Approximate without EAF
-        r2_exp = (beta_exposure ** 2) / (
-            beta_exposure ** 2 + sample_size_exposure * se_exposure ** 2
-        )
-        r2_out = (beta_outcome ** 2) / (
-            beta_outcome ** 2 + sample_size_outcome * se_outcome ** 2
-        )
-
-    r2_exp_mean = np.mean(r2_exp)
-    r2_out_mean = np.mean(r2_out)
-
-    # Test: exposure should explain more variance than outcome
-    correct_direction = r2_exp_mean > r2_out_mean
-
-    # Z-test for difference in R²
-    # Using approximate paired test
-    diffs = r2_exp - r2_out
-    mean_diff = np.mean(diffs)
-    se_diff = np.std(diffs, ddof=1) / np.sqrt(n_snp) if n_snp > 1 else np.nan
-
-    steiger_pval = 2 * (1 - stats.norm.cdf(abs(mean_diff / se_diff))) if not np.isnan(se_diff) and se_diff > 0 else np.nan
-
-    snp_wise = []
-    for i in range(n_snp):
-        snp_wise.append({
-            "snp_index": int(i),
-            "r2_exposure": float(r2_exp[i]),
-            "r2_outcome": float(r2_out[i]),
-            "direction_correct": bool(r2_exp[i] > r2_out[i]),
-        })
-
-    return {
-        "correct_direction": bool(correct_direction),
-        "steiger_pval": float(steiger_pval) if not np.isnan(steiger_pval) else None,
-        "r2_exposure_mean": float(r2_exp_mean),
-        "r2_outcome_mean": float(r2_out_mean),
-        "n_correct_snps": int(np.sum(r2_exp > r2_out)),
-        "n_total_snps": n_snp,
-        "snp_wise": snp_wise,
-    }
+    """Unavailable: the former R2 approximation was not a validated Steiger test."""
+    raise NotImplementedError('Standard Steiger directionality requires trait-scale-specific correlations and matched reference validation; the former approximation is withdrawn')
 
 
 def heterogeneity_test(data: MRInput, ivw_beta: float) -> Dict[str, float]:
-    """Cochran's Q test for heterogeneity across instruments."""
+    """Zero-intercept, first-order IVW Cochran's Q across instruments."""
     bx = data.beta_exposure
     by = data.beta_outcome
     by_se = data.se_outcome
@@ -655,7 +555,7 @@ def heterogeneity_test(data: MRInput, ivw_beta: float) -> Dict[str, float]:
     n_snp = len(bx)
 
     q_stat = np.sum(weights * (wald_ratios - ivw_beta) ** 2)
-    q_pval = 1 - stats.chi2.cdf(q_stat, n_snp - 1)
+    q_pval = stats.chi2.sf(q_stat, n_snp - 1)
     i2 = max(0, (q_stat - (n_snp - 1)) / q_stat * 100) if q_stat > 0 else 0
 
     return {
@@ -663,6 +563,8 @@ def heterogeneity_test(data: MRInput, ivw_beta: float) -> Dict[str, float]:
         "Q_pval": float(q_pval),
         "I2": float(i2),
         "df": n_snp - 1,
+        "method": "IVW Cochran's Q (zero intercept, first-order weights)",
+        "center_beta": float(ivw_beta),
     }
 
 
@@ -672,7 +574,7 @@ def run_mr_analysis(
     n_bootstrap: int = 1000,
     outcome_is_binary: bool = False,
     outcome_prevalence: Optional[float] = None,
-    seed: Optional[int] = None,
+    seed: Optional[int] = 20260615,
 ) -> MRAnalysisResult:
     """Execute multiple MR methods and return combined results.
 
@@ -686,6 +588,15 @@ def run_mr_analysis(
     Returns:
         MRAnalysisResult with all method results, heterogeneity, and pleiotropy tests
     """
+    allowed = {"wald_ratio", "wald", "ivw", "ivw_fe", "ivw_fixed_effects", "ivw_mre",
+               "ivw_random_effects", "mr_egger", "weighted_median", "simple_median", "median",
+               "weighted_mode", "maximum_likelihood", "ml", "mr_raps", "raps"}
+    if methods is not None:
+        if not methods or any(str(m).lower().strip() not in allowed for m in methods):
+            raise ValueError("Unknown or empty MR method request")
+    if len(data.beta_exposure) == 0:
+        raise ValueError("No instruments")
+    requested_methods = list(methods) if methods is not None else None
     single_instrument = len(data.beta_exposure) == 1
 
     if methods is None:
@@ -697,6 +608,7 @@ def run_mr_analysis(
         methods = ["wald_ratio"]
 
     results: List[MRResult] = []
+    method_errors = []
 
     for method in methods:
         method_lower = method.lower().strip()
@@ -734,30 +646,39 @@ def run_mr_analysis(
             results.append(r)
         except Exception as e:
             logger.error(f"Error running {method}: {e}")
+            method_errors.append({"method": method, "error": str(e)})
             results.append(MRResult(
                 method=method, beta=float('nan'), se=float('nan'),
                 pval=float('nan'), ci_lower=float('nan'), ci_upper=float('nan'),
                 n_snp=len(data.beta_exposure),
             ))
 
+    valid_results = [r for r in results if np.isfinite(r.beta) and np.isfinite(r.se)
+                     and r.se > 0 and np.isfinite(r.pval) and 0 <= r.pval <= 1]
+    if not valid_results:
+        raise ValueError("No valid MR estimate: " + str(method_errors))
+
     # Primary result: Wald ratio for a single instrument, otherwise IVW
     # fixed effects, falling back to the first available result.
     if single_instrument:
-        primary = next((r for r in results if r.method == "Wald ratio"), None)
+        primary = next((r for r in valid_results if r.method == "Wald ratio"), None)
     else:
-        primary = next((r for r in results if "IVW (fixed" in r.method), None)
+        primary = next((r for r in valid_results if "IVW (fixed" in r.method), None)
     if primary is None:
-        primary = results[0] if results else None
+        primary = valid_results[0]
 
     # Heterogeneity from IVW result (undefined for a single instrument)
     het_result = None
     if not single_instrument and primary is not None and not np.isnan(primary.beta):
-        het_result = heterogeneity_test(data, primary.beta)
+        # Q is an IVW residual diagnostic even when IVW was not requested as
+        # an estimator. An Egger/median slope cannot serve as its center.
+        ivw_center = ivw_fixed_effect(data).beta
+        het_result = heterogeneity_test(data, ivw_center)
 
         # Automatic switching: if I² > 50% and only fixed-effects IVW was run,
         # trigger multiplicative random effects and upgrade primary result
         i2_val = het_result.get("I2", 0)
-        if i2_val > 50:
+        if i2_val > 50 and "IVW (fixed" in primary.method:
             try:
                 mre_result = ivw_multiplicative_random_effects(data)
                 # Replace fixed-effects IVW with MRE in results list
@@ -787,13 +708,11 @@ def run_mr_analysis(
             "i2_gx": egger_result.per_snp_stats.get("i2_gx", float('nan')),
         }
 
-    # Assess result consistency
-    consistent = True
-    if len(results) >= 2:
-        valid_results = [r for r in results if not np.isnan(r.beta)]
-        if len(valid_results) >= 2:
-            signs = [np.sign(r.beta) for r in valid_results]
-            consistent = len(set(signs)) == 1  # All same direction
+    # Unknown agreement is distinct from agreement between >=2 estimators.
+    valid_distinct = {r.method:r for r in results if np.isfinite(r.beta) and np.isfinite(r.pval)}
+    consistent = None
+    if len(valid_distinct) >= 2:
+        consistent = len({np.sign(r.beta) for r in valid_distinct.values()}) == 1
 
     n_snp_used = len(data.beta_exposure)
     f_stats = calculate_f_statistics(data.beta_exposure, data.se_exposure, data.sample_size_exposure or 1)
@@ -812,5 +731,8 @@ def run_mr_analysis(
             "mean_f_statistic": float(np.mean(f_stats)),
             "min_f_statistic": float(np.min(f_stats)) if n_snp_used > 0 else None,
             "methods_run": [r.method for r in results],
+            "methods_requested": requested_methods,
+            "method_errors": method_errors,
+            "model_selection": "IVW fixed switches to MRE if I2 > 50%; actual method returned",
         },
     )

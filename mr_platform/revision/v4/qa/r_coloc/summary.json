@@ -1,0 +1,23 @@
+{
+  "reference": "R coloc 5.2.3 coloc.abf, full installed package",
+  "cases": 6,
+  "genes": [
+    "PCSK9",
+    "IL6R"
+  ],
+  "p12": [
+    1e-06,
+    1e-05,
+    0.0001
+  ],
+  "p1": 0.0001,
+  "p2": 0.0001,
+  "quantitative_sdY": 1,
+  "effect_prior_sd": [
+    0.15,
+    0.2
+  ],
+  "max_posterior_absolute_difference": 4.440892098500626e-16,
+  "limits": "Same dense harmonized inputs; quantitative sdY=1 and fixed supplied effect priors; this verifies computations, not biological causality or multi-signal adequacy",
+  "all_passed": true
+}

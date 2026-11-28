@@ -1,0 +1,11 @@
+gene,variant_id,selected,used,status
+PCSK9,1:55505647,True,True,retained
+PCSK9,1:55521313,True,True,retained
+PCSK9,1:55522558,True,True,retained
+IL6R,1:154394417,True,False,frequency-ambiguous A/T palindrome excluded
+IL6R,1:154342517,True,True,retained
+IL6R,1:154645937,True,True,retained
+IL6R,1:154708893,True,True,retained
+IL6R,1:154629666,True,True,retained
+IL6R,1:154212458,True,True,retained
+IL6R,1:153424231,True,True,retained

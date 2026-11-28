@@ -1,0 +1,54 @@
+{
+  "policy": "Each active main or supplementary figure retains editable sources corresponding to its export",
+  "figures": [
+    {
+      "figure": "Figure 1",
+      "export": "manuscript/figures/figure1_workflow_sourcev5.png",
+      "editable_source": "manuscript/figures/Figure1_sourcev5_editable.pptx",
+      "native_shapes": 108,
+      "raster_picture_objects": 0,
+      "source_sha256": "189df51b292dd62d6c3457e279053e7adb893e8eae08ff8e63f349e37c29085b",
+      "export_sha256": "337c659667096163a13af6cff25a2c8775b06150e493ebc47a30ba4c5674ecb9",
+      "source_and_export": "byte-identical copy of the checked native slide and matching export; scientific content unchanged"
+    },
+    {
+      "figure": "Figure 2",
+      "export": "manuscript/figures/figure2_validation_sourcev5.png",
+      "editable_vector": "manuscript/figures/figure2_validation_sourcev5.svg",
+      "plot_script": "manuscript/figure_sources/statistical_figures/plot_figures.py",
+      "data_directory": "manuscript/figure_sources/statistical_figures/data",
+      "export_sha256": "31de172f90784d440d7d6fa1cdb03b8dca55a732ba9fef9815268177f432b57e",
+      "vector_sha256": "2142fd598c86a66e249246f570eab68bbc2a9e6aac14e850366895d74192d7db",
+      "script_sha256": "01e143daa8920fa6eb34b400951db52e547348013735894466b74e6de9e0e7e2"
+    },
+    {
+      "figure": "Figure 3",
+      "export": "manuscript/figures/figure3_simulations_sourcev5.png",
+      "editable_vector": "manuscript/figures/figure3_simulations_sourcev5.svg",
+      "plot_script": "manuscript/figure_sources/statistical_figures/plot_figures.py",
+      "data_directory": "manuscript/figure_sources/statistical_figures/data",
+      "export_sha256": "0dd1675fef2bc8d7abb7fd81f583baa538f8c720987bf17cc7b418dae6aa6f97",
+      "vector_sha256": "460a5e180cb2b593a27b15d0b7c9a38568b21a778d42cef55483861367f2201d",
+      "script_sha256": "01e143daa8920fa6eb34b400951db52e547348013735894466b74e6de9e0e7e2"
+    },
+    {
+      "figure": "Figure 4",
+      "export": "manuscript/figures/figure4_molecular_sourcev5.png",
+      "editable_vector": "manuscript/figures/figure4_molecular_sourcev5.svg",
+      "plot_script": "manuscript/figure_sources/statistical_figures/plot_figures.py",
+      "data_directory": "manuscript/figure_sources/statistical_figures/data",
+      "export_sha256": "d4ab763aadf92404b6297938c6052845551208ea2692b47ea317d993041f20b0",
+      "vector_sha256": "5a1cfe730eb780133f151a77a8a40f952ab97ea907be266d6e64d3ab02c57797",
+      "script_sha256": "01e143daa8920fa6eb34b400951db52e547348013735894466b74e6de9e0e7e2"
+    }
+  ],
+  "supplementary_figures": [],
+  "data_files": {
+    "manuscript/figure_sources/statistical_figures/data/molecular/ld_grid.csv": "571c4c0530c94dd3632b7a6914652f8b52f647b958a39f589f249c419ec8a385",
+    "manuscript/figure_sources/statistical_figures/data/molecular/prior_grid.csv": "064ec09448d98f344c05302d1f1324037c99eecfafee5285c3c551f611fa0b5a",
+    "manuscript/figure_sources/statistical_figures/data/molecular/summary.json": "fea37a745f30335648f1b518d0ac184c6379b45b449287bca28de9425b4f90fb",
+    "manuscript/figure_sources/statistical_figures/data/overhead/runtime_summary.csv": "c08c0da403da214ec5f7de2f3ff43665f6fa00794a3424988b67a683dd1b130f",
+    "manuscript/figure_sources/statistical_figures/data/r_reference/comparison.csv": "6cdb4f5f05c4e67f8f4707f706f974ec76e0a580f0be391ea100a3ac8f9ad958",
+    "manuscript/figure_sources/statistical_figures/data/simulations/summary.csv": "a9f0fe8fe151a85ec045039627f1dfb991a287058e66c3143511b651fa701925"
+  }
+}

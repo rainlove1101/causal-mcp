@@ -1,0 +1,8 @@
+# TwoSampleMR reference source
+
+This is the exact official harmonise.R snapshot used for the twelve-case harmonise_22 source-function comparison, not a complete installed TwoSampleMR benchmark. Upstream: MRCIEU/TwoSampleMR, copyright holder Gibran Hemani, year 2019, License MIT + file LICENSE as declared in the upstream DESCRIPTION. The original license metadata is preserved in UPSTREAM_LICENSE. The MIT terms below apply to this third-party source as licensed upstream.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the Software), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED AS IS, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+Immutable source: https://raw.githubusercontent.com/MRCIEU/TwoSampleMR/c08ab8a67b457d8ab87dcb7f6d33d8c8452e4cc6/R/harmonise.R
+SHA-256: e41802426409783709e64a41ce853aa7432c066ea5dc7753bb1699d5e73dfb17

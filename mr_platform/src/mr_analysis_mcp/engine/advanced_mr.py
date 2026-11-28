@@ -44,6 +44,7 @@ def multivariable_mr(
 
     if len(common_snps) < n_exp + 1:
         return {"error": f"Too few common instruments: {len(common_snps)} (need ≥{n_exp + 1})"}
+    common_snps = sorted(common_snps)
 
     # Build aligned arrays
     aligned_indices = []
@@ -60,6 +61,10 @@ def multivariable_mr(
     # Outcome
     y = exposures[0].beta_outcome[aligned_indices[0]]  # all should have same outcome
     y_se = exposures[0].se_outcome[aligned_indices[0]]
+    for j in range(1,n_exp):
+        if not (np.allclose(exposures[j].beta_outcome[aligned_indices[j]],y,rtol=1e-12,atol=1e-15)
+                and np.allclose(exposures[j].se_outcome[aligned_indices[j]],y_se,rtol=1e-12,atol=1e-15)):
+            return {"error":"MVMR requires one allele-aligned outcome vector; harmonize every exposure to the same outcome allele convention"}
 
     n_inst = X.shape[0]
 
@@ -82,37 +87,21 @@ def multivariable_mr(
     except np.linalg.LinAlgError as e:
         return {"error": f"Matrix inversion failed: {e}"}
 
-    # Conditional F-statistics (Sanderson et al. 2019)
-    # F_cond_j tests whether exposure j is identified conditional on others
-    cond_f_stats = []
-    for j in range(n_exp):
-        # Regress exposure j on all other exposures (using instruments)
-        X_other = np.delete(X, j, axis=1)
-        # Simple R² from correlation
-        beta_other = np.linalg.lstsq(X_other, X[:, j], rcond=None)[0]
-        residuals = X[:, j] - X_other @ beta_other
-        ss_res = np.sum(residuals ** 2)
-        ss_tot = np.sum((X[:, j] - np.mean(X[:, j])) ** 2)
-        r2_partial = 1 - ss_res / ss_tot if ss_tot > 0 else 0
-        # F = (R²/k) / ((1-R²)/(n-k-1)) where k = n_exp - 1 (other exposures)
-        k_other = n_exp - 1
-        if r2_partial < 1 and k_other > 0 and n_inst > n_exp:
-            f_cond = (r2_partial / k_other) / ((1 - r2_partial) / (n_inst - n_exp))
-        else:
-            f_cond = float('inf') if r2_partial >= 1 else 0.0
-        cond_f_stats.append(float(f_cond))
+    # Exposure-on-exposure R² is not a Sanderson conditional strength test.
+    # The required covariance/strength model is not implemented here.
+    cond_f_stats = [None] * n_exp
 
     results = []
     for j in range(n_exp):
         z = beta[j] / se[j] if se[j] > 0 else 0
-        pval = 2 * (1 - stats.norm.cdf(abs(z)))
+        pval = 2 * stats.norm.sf(abs(z))
         results.append({
             "exposure_index": j,
             "beta": float(beta[j]),
             "se": float(se[j]),
             "pval": float(pval),
-            "ci_lower": float(beta[j] - 1.96 * se[j]),
-            "ci_upper": float(beta[j] + 1.96 * se[j]),
+            "ci_lower": float(beta[j] - stats.norm.ppf(.975) * se[j]),
+            "ci_upper": float(beta[j] + stats.norm.ppf(.975) * se[j]),
             "conditional_f_stat": cond_f_stats[j] if j < len(cond_f_stats) else None,
         })
 
@@ -122,6 +111,8 @@ def multivariable_mr(
         "results": results,
         "condition_number": float(cond),
         "conditional_f_stats": cond_f_stats,
+        "conditional_strength_status":"unavailable; an appropriate exposure-association covariance/conditional-strength model is not implemented",
+        "inference_scope":"Fixed first-order IVW with independent instrument errors and no exposure-estimation-error correction; not weak-instrument robust",
         "snps_used": list(common_snps),
     }
 
@@ -233,9 +224,13 @@ def synthesize_bidirectional_conclusion(
     fwd_beta = fwd_primary.beta if fwd_primary else None
     rev_beta = rev_primary.beta if rev_primary else None
 
+    labels={'A_causes_B':'nominal_association_A_to_B','B_causes_A':'nominal_association_B_to_A',
+            'bidirectional':'nominal_association_both_directions','ambiguous':'inconclusive','no_clear_direction':'no_clear_nominal_association'}
     return {
-        "direction": direction,
-        "strength": strength,
+        "direction": labels[direction],
+        "strength": "not_assessed",
+        "causal_direction_identified":False,
+        "interpretation_scope":"Nominal association summary conditional on valid direction-specific instruments; significance and Steiger tests do not establish causal direction or exclude pleiotropy/weak-instrument bias",
         "forward_pval": float(fwd_primary.pval) if fwd_primary and not np.isnan(fwd_primary.pval) else None,
         "reverse_pval": float(rev_primary.pval) if rev_primary and not np.isnan(rev_primary.pval) else None,
         "forward_beta": float(fwd_beta) if fwd_beta is not None and not np.isnan(fwd_beta) else None,
@@ -276,7 +271,7 @@ def classify_outcome_category(trait_name: str) -> str:
 
 
 def phenome_wide_mr(
-    exposure_data: MRInput,
+    exposure_data: Optional[MRInput],
     outcomes: List[Dict[str, Any]],  # [{trait, category, data: MRInput}]
     methods: List[str] = None,
     fdr_method: str = "bh",
@@ -284,7 +279,7 @@ def phenome_wide_mr(
     """Phenome-wide MR scan: single exposure × multiple outcomes.
 
     Args:
-        exposure_data: MR input for the exposure
+        exposure_data: Legacy argument; each outcome entry now supplies its own complete harmonized pair.
         outcomes: List of outcome entries, each with trait name and MR input
         methods: MR methods to run (default: IVW)
         fdr_method: FDR correction method ("bh" or "bonferroni")
@@ -294,19 +289,18 @@ def phenome_wide_mr(
     """
     if methods is None:
         methods = ["ivw"]
+    if fdr_method not in {"bh","bonferroni"}:
+        raise ValueError("Unknown FDR method")
 
     scan_results = []
     for out in outcomes:
         try:
+            if out.get("error"):
+                raise ValueError(out['error'])
             out_data = out["data"]
-            combined = MRInput(
-                beta_exposure=exposure_data.beta_exposure,
-                se_exposure=exposure_data.se_exposure,
-                beta_outcome=out_data.beta_outcome,
-                se_outcome=out_data.se_outcome,
-                snp_ids=exposure_data.snp_ids,
-            )
-            analysis = run_mr_analysis(combined, methods=methods)
+            # Each entry is already a complete harmonized exposure/outcome pair.
+            # Equal array lengths do not establish common SNP identity.
+            analysis = run_mr_analysis(out_data, methods=methods)
             primary = analysis.primary_result
 
             category = out.get("category") or classify_outcome_category(out.get("trait", ""))
@@ -315,8 +309,10 @@ def phenome_wide_mr(
                 "trait": out.get("trait", "Unknown"),
                 "trait_id": out.get("id", ""),
                 "category": category,
-                "n_instruments": len(exposure_data.beta_exposure),
-                "n_outcome": out_data.sample_size_exposure or 0,
+                "n_instruments": len(out_data.beta_exposure),
+                "snps_used": list(out_data.snp_ids),
+                "input_evidence":out_data.input_evidence,
+                "n_outcome": out_data.sample_size_outcome or 0,
                 "beta": float(primary.beta) if primary and not np.isnan(primary.beta) else None,
                 "se": float(primary.se) if primary and not np.isnan(primary.se) else None,
                 "pval": float(primary.pval) if primary and not np.isnan(primary.pval) else None,
@@ -376,8 +372,10 @@ def phenome_wide_mr(
 
     n_significant = sum(1 for r in scan_results if r.get("fdr_adjusted_pval") is not None and r["fdr_adjusted_pval"] < 0.05)
 
-    return {
+    output = {
         "n_outcomes": len(scan_results),
+        "n_successful":int(len(pvals)), "n_failed":len(scan_results)-int(len(pvals)),
+        "correction_denominator":int(len(pvals)),
         "n_significant_fdr": n_significant,
         "fdr_method": fdr_method,
         "results": scan_results,
@@ -387,6 +385,8 @@ def phenome_wide_mr(
             "results": v,
         } for k, v in categories.items()},
     }
+    if not len(pvals):output['error']='No valid phenome-wide MR outcome estimate'
+    return output
 
 
 # ============================================================
@@ -626,7 +626,7 @@ def _serialize_analysis(analysis: MRAnalysisResult) -> Dict[str, Any]:
             float(primary.ci_upper) if primary and not np.isnan(primary.ci_upper) else None,
         ],
         "results": results,
-        "heterogeneity": {k: (float(v) if not np.isnan(v) else None) for k, v in analysis.heterogeneity.items()},
+        "heterogeneity": {k: (v if isinstance(v, str) else float(v) if v is not None and np.isfinite(v) else None) for k, v in analysis.heterogeneity.items()},
         "pleiotropy": {k: (float(v) if not np.isnan(v) else None) for k, v in analysis.pleiotropy.items()},
         "diagnostics": analysis.diagnostics,
     }

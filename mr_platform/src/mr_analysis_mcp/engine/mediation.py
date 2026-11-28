@@ -69,7 +69,7 @@ def mediation_analysis(
 
     # Sobel z-test for the indirect effect
     sobel_z = indirect / se_indirect if se_indirect > 0 else 0.0
-    sobel_p = float(2 * (1 - stats.norm.cdf(abs(sobel_z))))
+    sobel_p = float(2 * stats.norm.sf(abs(sobel_z)))
 
     prop_mediated = float(indirect / beta_eo) if beta_eo != 0 else None
     # Proportion mediated is only interpretable when total & indirect agree in sign
@@ -92,21 +92,19 @@ def mediation_analysis(
         "proportion_mediated_raw": prop_mediated,
         "proportion_mediated_valid": bool(prop_valid),
         "interpretation": _interpret(prop_mediated, prop_valid, sobel_p),
+        "causal_mediation_established":False,
+        "uncertainty_scope":"Working delta/Sobel approximation assumes independent component estimates; covariance and overlapping-sample calibration are not implemented",
+        "proportion_validity_scope":"Arithmetic sign/range heuristic only; not verification of mediation identification",
     }
 
 
 def _interpret(prop: Optional[float], valid: bool, sobel_p: float) -> str:
     if sobel_p >= 0.05:
-        return "No significant mediation detected (Sobel p >= 0.05)."
+        return "The working Sobel product test is not nominally significant; causal mediation is not established."
     if not valid or prop is None:
-        return ("Significant indirect effect, but proportion mediated is "
-                "uninterpretable (inconsistent-sign or out-of-range total effect).")
+        return ("The working product test is nominally significant, but the product/total ratio is inconsistent in sign or outside the heuristic range; causal mediation is not established.")
     pct = prop * 100
-    if pct >= 80:
-        return f"Effect is largely mediated ({pct:.0f}% via the mediator)."
-    if pct >= 20:
-        return f"Partial mediation ({pct:.0f}% of the total effect)."
-    return f"Minor mediation ({pct:.0f}% of the total effect)."
+    return f"The model-implied product/total ratio is {pct:.0f}% under the working independence and valid-instrument assumptions; this calculation does not establish mediation."
 
 
 def chain_mediation(
@@ -143,7 +141,7 @@ def chain_mediation(
 
     beta_total, se_total, p_total = _primary_estimate(total, methods)
     z = product / se_product if se_product > 0 else 0.0
-    chain_p = float(2 * (1 - stats.norm.cdf(abs(z))))
+    chain_p = float(2 * stats.norm.sf(abs(z)))
 
     return {
         "per_link": per_link,

@@ -82,8 +82,9 @@ class TestMRPRESSOPython:
     def test_too_few_instruments(self):
         tiny = _make_input([0.1, 0.2], [0.01, 0.01], [0.05, 0.08], [0.02, 0.02])
         result = run_mr_presso(tiny, n_sim=100)
-        assert result["available"] is True
+        assert result["available"] is False
         assert result["global_pval"] is None
+        assert result["n_outliers"] is None
 
     def test_result_structure(self, null_input):
         result = run_mr_presso(null_input, n_sim=200, seed=7)

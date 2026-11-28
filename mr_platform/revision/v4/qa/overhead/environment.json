@@ -1,0 +1,7 @@
+{
+  "startup_seconds": 1.438575000007404,
+  "python": "3.13.5 | packaged by Anaconda, Inc. | (main, Jun 12 2025, 16:37:03) [MSC v.1929 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26100-SP0",
+  "memory": "Not measured; no peak-memory or multi-user scalability claim",
+  "design": "Same engine, validation and audit; 1 warmup plus 5 sequential replicates per size and path"
+}

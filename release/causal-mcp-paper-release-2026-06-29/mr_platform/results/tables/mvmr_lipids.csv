@@ -1,7 +1,0 @@
-exposure,analysis,beta,se,pval,conditional_f,n_snp,data_source
-LDL-C,MVMR,0.4071,0.0444,0.0,83.97,63,real (OpenGWAS)
-LDL-C,univariate,0.3978,0.021,0.0,,63,real (OpenGWAS)
-HDL-C,MVMR,0.0827,0.0729,0.256079,1.29,63,real (OpenGWAS)
-HDL-C,univariate,0.0843,0.0329,0.010387,,63,real (OpenGWAS)
-TG,MVMR,0.0744,0.0695,0.283865,1.15,63,real (OpenGWAS)
-TG,univariate,-0.0922,0.0305,0.002548,,63,real (OpenGWAS)

@@ -1,0 +1,20 @@
+{
+  "kind": "Frozen-input estimator validation; not biological replication",
+  "pairs": 16,
+  "comparisons": 64,
+  "bootstrap_iterations": 10000,
+  "max_exact_beta_diff": 3.1086244689504383e-15,
+  "max_exact_se_diff": 5.551115123125783e-16,
+  "max_exact_p_diff": 1.7763568394002505e-15,
+  "max_exact_native_ci_diff": 1.3727491365855826e-12,
+  "weighted_median_max_beta_diff": 1.9984014443252818e-15,
+  "weighted_median_independent_rng_se_ratio_range": [
+    0.9818489595751516,
+    1.0165535260484146
+  ],
+  "common_draws": 2000,
+  "common_draw_max_beta_diff": 4.6074255521944e-15,
+  "common_draw_se_diff": 9.020562075079397e-17,
+  "equal_weight_counterexample": 0.0,
+  "rng_note": "R Mersenne-Twister and NumPy default_rng streams differ; independent bootstrap SEs are not expected to match bitwise."
+}

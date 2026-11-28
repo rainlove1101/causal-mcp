@@ -11,7 +11,7 @@ def test_server_registers_expected_tool_surface():
     tools = asyncio.run(mcp_server.list_tools())
     names = {tool.name for tool in tools}
 
-    assert len(tools) == 23
+    assert len(tools) == 24
     assert {
         "search_gwas",
         "fetch_gwas",
@@ -28,6 +28,23 @@ def test_call_tool_unknown_returns_structured_error():
     payload = json.loads(content[0].text)
 
     assert payload["error"] == "Unknown tool: not_a_tool"
+
+
+def test_safe_dict_converts_non_finite_values_to_null():
+    payload = {
+        "python_nan": float("nan"),
+        "python_inf": float("inf"),
+        "nested": [{"np_nan": mcp_server.np.float64("nan")}],
+    }
+
+    text = json.dumps(mcp_server._safe_dict(payload), allow_nan=False)
+    parsed = json.loads(text)
+
+    assert parsed == {
+        "python_nan": None,
+        "python_inf": None,
+        "nested": [{"np_nan": None}],
+    }
 
 
 def test_search_gwas_uses_builtin_catalog_without_opengwas(monkeypatch):
@@ -50,7 +67,7 @@ def test_fetch_gwas_falls_back_to_demo_data_without_opengwas(monkeypatch):
         lambda: LocalGWASDB(db_dir="/nonexistent/path")
     )
 
-    content = asyncio.run(mcp_server.call_tool("fetch_gwas", {"gwas_id": "ieu-a-2"}))
+    content = asyncio.run(mcp_server.call_tool("fetch_gwas", {"gwas_id": "ieu-a-2", "allow_demo": True}))
     payload = json.loads(content[0].text)
 
     assert payload["id"] == "ieu-a-2"
@@ -60,9 +77,12 @@ def test_fetch_gwas_falls_back_to_demo_data_without_opengwas(monkeypatch):
 
 
 def test_fetch_gwas_from_local_db_without_opengwas(monkeypatch):
-    """When no token but local DB has data, it should return real data."""
+    """A local association file remains usable without an online token."""
     monkeypatch.setattr(mcp_server, "_get_opengwas_client", lambda: None)
-    # Don't mock local DB — let it use the real project-bundled data
+    class LocalFixture:
+        def load(self, _):
+            return mcp_server.pd.DataFrame({"rsid": ["rs1"], "beta": [0.1], "se": [0.01]})
+    monkeypatch.setattr(mcp_server, "_get_local_gwas_db", lambda: LocalFixture())
     content = asyncio.run(mcp_server.call_tool("fetch_gwas", {"gwas_id": "ieu-a-300"}))
     payload = json.loads(content[0].text)
 
@@ -116,3 +136,26 @@ def test_http_bridge_routes_tool_calls(monkeypatch):
     assert payload["isError"] is False
     assert content["name"] == "search_gwas"
     assert content["arguments"] == {"trait_keyword": "bmi"}
+
+
+def test_http_bridge_scopes_user_token_to_one_request(monkeypatch):
+    seen = {}
+
+    async def fake_call_tool(name, arguments):
+        seen["arguments"] = arguments
+        seen["token"] = mcp_server._request_opengwas_jwt.get()
+        return [TextContent(type="text", text="ok")]
+
+    monkeypatch.setattr(http_bridge, "call_tool", fake_call_tool)
+    status, _ = asyncio.run(http_bridge._call_tool_json({
+        "method": "tools/call",
+        "id": 1,
+        "params": {
+            "name": "search_gwas",
+            "arguments": {"trait_keyword": "BMI", "opengwas_jwt": "user-token"},
+        },
+    }))
+
+    assert status == 200
+    assert seen == {"arguments": {"trait_keyword": "BMI"}, "token": "user-token"}
+    assert mcp_server._request_opengwas_jwt.get() == ""

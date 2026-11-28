@@ -1,0 +1,125 @@
+[
+  {
+    "name": "pcsk9_synapse",
+    "url": "https://repo-prod.prod.sagebase.org/repo/v1/entity/syn51468818",
+    "status": 200,
+    "bytes": 419,
+    "sha256": "d8f459ea5943ff7e32e9530d49b6049a50b8f573a1ce606822d238f86a813848",
+    "entity": {
+      "name": "PCSK9_Q8NBP7_OID20235_v1_Cardiometabolic.tar",
+      "id": "syn51468818",
+      "etag": "abc64a65-8767-4661-b7fc-c465cf40eb58",
+      "createdOn": "2023-05-09T15:47:39.781Z",
+      "modifiedOn": "2023-11-24T22:50:00.536Z",
+      "createdBy": "3348248",
+      "modifiedBy": "3485485",
+      "parentId": "syn51365303",
+      "concreteType": "org.sagebionetworks.repo.model.FileEntity",
+      "versionNumber": 1,
+      "versionLabel": "1",
+      "isLatestVersion": true,
+      "dataFileHandleId": "130970314"
+    }
+  },
+  {
+    "name": "il6r_synapse",
+    "url": "https://repo-prod.prod.sagebase.org/repo/v1/entity/syn51470461",
+    "status": 200,
+    "bytes": 418,
+    "sha256": "a25511b436a7d89603a1675f4bbb2bddf6420d4dd40dc9164436a901d13a821f",
+    "entity": {
+      "name": "IL6R_P08887_OID20385_v1_Cardiometabolic.tar",
+      "id": "syn51470461",
+      "etag": "5dee47e3-11d0-4398-8968-48e34ab26eae",
+      "createdOn": "2023-05-09T21:29:45.914Z",
+      "modifiedOn": "2023-11-24T23:39:05.753Z",
+      "createdBy": "3348248",
+      "modifiedBy": "3485485",
+      "parentId": "syn51365303",
+      "concreteType": "org.sagebionetworks.repo.model.FileEntity",
+      "versionNumber": 1,
+      "versionLabel": "1",
+      "isLatestVersion": true,
+      "dataFileHandleId": "130971074"
+    }
+  },
+  {
+    "name": "oneK1K_zenodo",
+    "url": "https://zenodo.org/api/records/10884040",
+    "status": 200,
+    "bytes": 5372,
+    "sha256": "1bb0a370b9e8e9df96f69ed2ca2c2c337146940b7e043d754697618b940f433f",
+    "files": [
+      {
+        "key": "cis_SAIGE-QTL-qval-lt0.05.tsv",
+        "size": 5202657,
+        "url": "https://zenodo.org/api/records/10884040/files/cis_SAIGE-QTL-qval-lt0.05.tsv/content"
+      },
+      {
+        "key": "trans_CD4_NC_tophits_multianno.zip",
+        "size": 29397378,
+        "url": "https://zenodo.org/api/records/10884040/files/trans_CD4_NC_tophits_multianno.zip/content"
+      },
+      {
+        "key": "trans_B_IN_tophits_multianno.zip",
+        "size": 17110080,
+        "url": "https://zenodo.org/api/records/10884040/files/trans_B_IN_tophits_multianno.zip/content"
+      },
+      {
+        "key": "rv_sign.txt",
+        "size": 763843,
+        "url": "https://zenodo.org/api/records/10884040/files/rv_sign.txt/content"
+      },
+      {
+        "key": "trans_Plasma_tophits_multianno.zip",
+        "size": 6874485,
+        "url": "https://zenodo.org/api/records/10884040/files/trans_Plasma_tophits_multianno.zip/content"
+      }
+    ],
+    "title": "Efficient statistical method for single-cell QTL analysis"
+  },
+  {
+    "name": "jaxqtl_zenodo",
+    "url": "https://zenodo.org/api/records/14968281",
+    "status": 200,
+    "bytes": 7064,
+    "sha256": "46a670b9cba6ecc686f9245a83d0a47ad779b9a8b20f49ea38b3e8e59534f813",
+    "files": [
+      {
+        "key": "negbinom_sumstats.zip",
+        "size": 20885248048,
+        "url": "https://zenodo.org/api/records/14968281/files/negbinom_sumstats.zip/content"
+      },
+      {
+        "key": "README",
+        "size": 1705,
+        "url": "https://zenodo.org/api/records/14968281/files/README/content"
+      },
+      {
+        "key": "susie_finemap.tar.gz",
+        "size": 601330331,
+        "url": "https://zenodo.org/api/records/14968281/files/susie_finemap.tar.gz/content"
+      }
+    ],
+    "title": "Results for \"Efficient count-based models improve power and robustness for large-scale single-cell eQTL mapping\""
+  },
+  {
+    "name": "gse196830",
+    "url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE196830&targ=self&form=text&view=full",
+    "status": 200,
+    "bytes": 39148,
+    "sha256": "efff3e7e92fad3c7acda94bfdbc18c1675ead3003f15e2e6b65aacab8486b466"
+  },
+  {
+    "name": "1kg_panel",
+    "url": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/release/20130502/integrated_call_samples_v3.20130502.ALL.panel",
+    "status": 200,
+    "bytes": 55156,
+    "sha256": "b4023dc6ee2d62ee89c8d4d347db4d348e65518d66d346574cdae7a4bbd76858"
+  },
+  {
+    "name": "1kg_tbi",
+    "url": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/release/20130502/ALL.chr1.phase3_shapeit2_mvncall_integrated_v5a.20130502.genotypes.vcf.gz.tbi",
+    "error": "404 Client Error: Not Found for url: https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/release/20130502/ALL.chr1.phase3_shapeit2_mvncall_integrated_v5a.20130502.genotypes.vcf.gz.tbi"
+  }
+]

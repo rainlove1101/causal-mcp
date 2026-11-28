@@ -1,2 +1,0 @@
-gene,source,n_cis_variants,n_p_5e_8,n_distance_pruned_instruments,top_variant,top_log10p,top_beta,top_se,cis_csv,instrument_csv
-IL6R,UKB-PPP European discovery,8871,3105,8,1:154518496:A:G:imp:v1,875.167,-0.614311,0.00968706,R:\project\Mendelian_randomization\mr_platform\data\external_pqtl\processed\il6r_ukbppp_cis_pqtl.csv,R:\project\Mendelian_randomization\mr_platform\data\external_pqtl\processed\il6r_ukbppp_cis_instruments.csv

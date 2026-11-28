@@ -1,0 +1,726 @@
+{
+  "indexed": {
+    "date-parts": [
+      [
+        2026,
+        11,
+        20
+      ]
+    ],
+    "date-time": "2026-11-20T09:36:08Z",
+    "timestamp": 1795167368804,
+    "version": "4.10.3"
+  },
+  "reference-count": 29,
+  "publisher": "Springer Science and Business Media LLC",
+  "issue": "1",
+  "license": [
+    {
+      "start": {
+        "date-parts": [
+          [
+            2024,
+            2,
+            2
+          ]
+        ],
+        "date-time": "2024-02-02T00:00:00Z",
+        "timestamp": 1706832000000
+      },
+      "content-version": "tdm",
+      "delay-in-days": 0,
+      "URL": "https://creativecommons.org/licenses/by/4.0"
+    },
+    {
+      "start": {
+        "date-parts": [
+          [
+            2024,
+            2,
+            2
+          ]
+        ],
+        "date-time": "2024-02-02T00:00:00Z",
+        "timestamp": 1706832000000
+      },
+      "content-version": "vor",
+      "delay-in-days": 0,
+      "URL": "https://creativecommons.org/licenses/by/4.0"
+    }
+  ],
+  "funder": [
+    {
+      "DOI": "10.13039/100008982",
+      "name": "Qatar National Research Fund",
+      "doi-asserted-by": "publisher",
+      "award": [
+        "NPRP11C-0115-180010"
+      ],
+      "award-info": [
+        {
+          "award-number": [
+            "NPRP11C-0115-180010"
+          ]
+        }
+      ],
+      "id": [
+        {
+          "id": "10.13039/100008982",
+          "id-type": "DOI",
+          "asserted-by": "publisher"
+        }
+      ]
+    },
+    {
+      "DOI": "10.13039/100007458",
+      "name": "Qatar Foundation",
+      "doi-asserted-by": "publisher",
+      "award": [
+        "Biomedical Research Program at Weill Cornell Medicine in Qatar"
+      ],
+      "award-info": [
+        {
+          "award-number": [
+            "Biomedical Research Program at Weill Cornell Medicine in Qatar"
+          ]
+        }
+      ],
+      "id": [
+        {
+          "id": "10.13039/100007458",
+          "id-type": "DOI",
+          "asserted-by": "publisher"
+        }
+      ]
+    }
+  ],
+  "content-domain": {
+    "domain": [
+      "link.springer.com"
+    ],
+    "crossmark-restriction": false
+  },
+  "short-container-title": [
+    "Nat Commun"
+  ],
+  "abstract": "<jats:title>Abstract</jats:title>\n                  <jats:p>\n                    Proteogenomics studies generate hypotheses on protein function and provide genetic evidence for drug target prioritization. Most previous work has been conducted using affinity-based proteomics approaches. These technologies face challenges, such as uncertainty regarding target identity, non-specific binding, and handling of variants that affect epitope affinity binding. Mass spectrometry-based proteomics can overcome some of these challenges. Here we report a pQTL study using the Proteograph\u2122 Product Suite workflow (\n                    <jats:italic>Seer, Inc</jats:italic>\n                    .) where we quantify over 18,000 unique peptides from nearly 3000 proteins in more than 320 blood samples from a multi-ethnic cohort in a bottom-up, peptide-centric, mass spectrometry-based proteomics approach. We identify 184 protein-altering variants in 137 genes that are significantly associated with their corresponding variant peptides, confirming target specificity of co-associated affinity binders, identifying putatively causal\n                    <jats:italic>cis</jats:italic>\n                    -encoded proteins and providing experimental evidence for their presence in blood, including proteins that may be inaccessible to affinity-based proteomics.\n                  </jats:p>",
+  "DOI": "10.1038/s41467-024-45233-y",
+  "type": "journal-article",
+  "created": {
+    "date-parts": [
+      [
+        2024,
+        2,
+        2
+      ]
+    ],
+    "date-time": "2024-02-02T05:02:44Z",
+    "timestamp": 1706850164000
+  },
+  "update-policy": "https://doi.org/10.1007/springer_crossmark_policy",
+  "source": "Crossref",
+  "is-referenced-by-count": 71,
+  "title": [
+    "Nanoparticle enrichment mass-spectrometry proteomics identifies protein-altering variants for precise pQTL mapping"
+  ],
+  "prefix": "10.1038",
+  "volume": "15",
+  "author": [
+    {
+      "ORCID": "https://orcid.org/0000-0001-9638-3912",
+      "authenticated-orcid": false,
+      "given": "Karsten",
+      "family": "Suhre",
+      "sequence": "first",
+      "affiliation": [],
+      "role": [
+        {
+          "vocabulary": "crossref",
+          "role": "author"
+        }
+      ]
+    },
+    {
+      "given": "Guhan Ram",
+      "family": "Venkataraman",
+      "sequence": "additional",
+      "affiliation": [],
+      "role": [
+        {
+          "vocabulary": "crossref",
+          "role": "author"
+        }
+      ]
+    },
+    {
+      "given": "Harendra",
+      "family": "Guturu",
+      "sequence": "additional",
+      "affiliation": [],
+      "role": [
+        {
+          "vocabulary": "crossref",
+          "role": "author"
+        }
+      ]
+    },
+    {
+      "ORCID": "https://orcid.org/0000-0003-4910-6255",
+      "authenticated-orcid": false,
+      "given": "Anna",
+      "family": "Halama",
+      "sequence": "additional",
+      "affiliation": [],
+      "role": [
+        {
+          "vocabulary": "crossref",
+          "role": "author"
+        }
+      ]
+    },
+    {
+      "given": "Nisha",
+      "family": "Stephan",
+      "sequence": "additional",
+      "affiliation": [],
+      "role": [
+        {
+          "vocabulary": "crossref",
+          "role": "author"
+        }
+      ]
+    },
+    {
+      "ORCID": "https://orcid.org/0000-0003-2277-6400",
+      "authenticated-orcid": false,
+      "given": "Gaurav",
+      "family": "Thareja",
+      "sequence": "additional",
+      "affiliation": [],
+      "role": [
+        {
+          "vocabulary": "crossref",
+          "role": "author"
+        }
+      ]
+    },
+    {
+      "given": "Hina",
+      "family": "Sarwath",
+      "sequence": "additional",
+      "affiliation": [],
+      "role": [
+        {
+          "vocabulary": "crossref",
+          "role": "author"
+        }
+      ]
+    },
+    {
+      "given": "Khatereh",
+      "family": "Motamedchaboki",
+      "sequence": "additional",
+      "affiliation": [],
+      "role": [
+        {
+          "vocabulary": "crossref",
+          "role": "author"
+        }
+      ]
+    },
+    {
+      "given": "Margaret K. R.",
+      "family": "Donovan",
+      "sequence": "additional",
+      "affiliation": [],
+      "role": [
+        {
+          "vocabulary": "crossref",
+          "role": "author"
+        }
+      ]
+    },
+    {
+      "given": "Asim",
+      "family": "Siddiqui",
+      "sequence": "additional",
+      "affiliation": [],
+      "role": [
+        {
+          "vocabulary": "crossref",
+          "role": "author"
+        }
+      ]
+    },
+    {
+      "given": "Serafim",
+      "family": "Batzoglou",
+      "sequence": "additional",
+      "affiliation": [],
+      "role": [
+        {
+          "vocabulary": "crossref",
+          "role": "author"
+        }
+      ]
+    },
+    {
+      "given": "Frank",
+      "family": "Schmidt",
+      "sequence": "additional",
+      "affiliation": [],
+      "role": [
+        {
+          "vocabulary": "crossref",
+          "role": "author"
+        }
+      ]
+    }
+  ],
+  "member": "297",
+  "published-online": {
+    "date-parts": [
+      [
+        2024,
+        2,
+        2
+      ]
+    ]
+  },
+  "reference": [
+    {
+      "key": "45233_CR1",
+      "doi-asserted-by": "publisher",
+      "first-page": "19",
+      "DOI": "10.1038/s41576-020-0268-2",
+      "volume": "22",
+      "author": "K Suhre",
+      "year": "2021",
+      "unstructured": "Suhre, K., McCarthy, M. I. & Schwenk, J. M. Genetics meets proteomics: perspectives for large population-based studies. Nat. Rev. Genet. 22, 19\u201337 (2021).",
+      "journal-title": "Nat. Rev. Genet."
+    },
+    {
+      "key": "45233_CR2",
+      "doi-asserted-by": "publisher",
+      "DOI": "10.1038/ncomms14357",
+      "volume": "8",
+      "author": "K Suhre",
+      "year": "2017",
+      "unstructured": "Suhre, K. et al. Connecting genetic risk to disease endpoints through the human blood plasma proteome. Nat. Commun. 8, 14357 (2017).",
+      "journal-title": "Nat. Commun."
+    },
+    {
+      "key": "45233_CR3",
+      "doi-asserted-by": "publisher",
+      "first-page": "73",
+      "DOI": "10.1038/s41586-018-0175-2",
+      "volume": "558",
+      "author": "BB Sun",
+      "year": "2018",
+      "unstructured": "Sun, B. B. et al. Genomic atlas of the human plasma proteome. Nature 558, 73\u201379 (2018).",
+      "journal-title": "Nature"
+    },
+    {
+      "key": "45233_CR4",
+      "doi-asserted-by": "publisher",
+      "first-page": "1135",
+      "DOI": "10.1038/s42255-020-00287-2",
+      "volume": "2",
+      "author": "L Folkersen",
+      "year": "2020",
+      "unstructured": "Folkersen, L. et al. Genomic and drug target evaluation of 90 cardiovascular proteins in 30,931 individuals. Nat. Metab. 2, 1135\u20131148 (2020).",
+      "journal-title": "Nat. Metab."
+    },
+    {
+      "key": "45233_CR5",
+      "doi-asserted-by": "crossref",
+      "unstructured": "Thareja, G. et al. Differences and commonalities in the genetic architecture of protein quantitative trait loci in European and Arab populations. Hum. Mol. Genet. 32, 907\u2013916 (2023).",
+      "DOI": "10.1093/hmg/ddac243"
+    },
+    {
+      "key": "45233_CR6",
+      "doi-asserted-by": "publisher",
+      "first-page": "eabj1541",
+      "DOI": "10.1126/science.abj1541",
+      "volume": "374",
+      "author": "M Pietzner",
+      "year": "2021",
+      "unstructured": "Pietzner, M. et al. Mapping the proteo-genomic convergence of human diseases. Science. (NY) 374, eabj1541 (2021).",
+      "journal-title": "Science. (NY)"
+    },
+    {
+      "key": "45233_CR7",
+      "doi-asserted-by": "publisher",
+      "first-page": "1540",
+      "DOI": "10.1038/s41590-023-01588-w",
+      "volume": "24",
+      "author": "JH Zhao",
+      "year": "2023",
+      "unstructured": "Zhao, J. H. et al. Genetics of circulating inflammatory proteins identifies drivers of immune-mediated disease risk and therapeutic targets. Nat. Immunol. 24, 1540\u20131551 (2023).",
+      "journal-title": "Nat. Immunol."
+    },
+    {
+      "key": "45233_CR8",
+      "doi-asserted-by": "publisher",
+      "first-page": "329",
+      "DOI": "10.1038/s41586-023-06592-6",
+      "volume": "622",
+      "author": "BB Sun",
+      "year": "2023",
+      "unstructured": "Sun, B. B. et al. Plasma proteomic associations with genetics and health in the UK Biobank. Nature 622, 329\u2013338 (2023).",
+      "journal-title": "Nature"
+    },
+    {
+      "key": "45233_CR9",
+      "doi-asserted-by": "publisher",
+      "first-page": "1712",
+      "DOI": "10.1038/s41588-021-00978-w",
+      "volume": "53",
+      "author": "E Ferkingstad",
+      "year": "2021",
+      "unstructured": "Ferkingstad, E. et al. Large-scale integration of the plasma proteome with genetics and disease. Nat. Genet. 53, 1712\u20131721 (2021).",
+      "journal-title": "Nat. Genet."
+    },
+    {
+      "key": "45233_CR10",
+      "doi-asserted-by": "publisher",
+      "DOI": "10.1038/s41467-021-27164-0",
+      "volume": "12",
+      "author": "M Pietzner",
+      "year": "2021",
+      "unstructured": "Pietzner, M. et al. Synergistic insights into human health from aptamer- and antibody-based proteomic profiling. Nat. Commun. 12, 6822 (2021).",
+      "journal-title": "Nat. Commun."
+    },
+    {
+      "key": "45233_CR11",
+      "doi-asserted-by": "publisher",
+      "DOI": "10.1038/ncomms5684",
+      "volume": "5",
+      "author": "S Enroth",
+      "year": "2014",
+      "unstructured": "Enroth, S., Johansson, A., Enroth, S. B. & Gyllensten, U. Strong effects of genetic and lifestyle factors on biomarker variation and use of personalized cutoffs. Nat. Commun. 5, 4684 (2014).",
+      "journal-title": "Nat. Commun."
+    },
+    {
+      "key": "45233_CR12",
+      "doi-asserted-by": "publisher",
+      "first-page": "1229",
+      "DOI": "10.1038/s41592-020-00998-0",
+      "volume": "17",
+      "author": "F Meier",
+      "year": "2020",
+      "unstructured": "Meier, F. et al. diaPASEF: parallel accumulation\u2013serial fragmentation combined with data-independent acquisition. Nat. Methods 17, 1229\u20131236 (2020).",
+      "journal-title": "Nat. Methods"
+    },
+    {
+      "key": "45233_CR13",
+      "doi-asserted-by": "publisher",
+      "first-page": "e2100103",
+      "DOI": "10.1002/pmic.202100103",
+      "volume": "22",
+      "author": "JP Schessner",
+      "year": "2022",
+      "unstructured": "Schessner, J. P., Voytik, E. & Bludau, I. A practical guide to interpreting and generating bottom-up proteomics data visualizations. Proteomics 22, e2100103 (2022).",
+      "journal-title": "Proteomics"
+    },
+    {
+      "key": "45233_CR14",
+      "doi-asserted-by": "publisher",
+      "first-page": "198",
+      "DOI": "10.1038/nature01511",
+      "volume": "422",
+      "author": "R Aebersold",
+      "year": "2003",
+      "unstructured": "Aebersold, R. & Mann, M. Mass spectrometry-based proteomics. Nature 422, 198\u2013207 (2003).",
+      "journal-title": "Nature"
+    },
+    {
+      "key": "45233_CR15",
+      "doi-asserted-by": "publisher",
+      "DOI": "10.1038/s41467-022-31492-0",
+      "volume": "13",
+      "author": "V Demichev",
+      "year": "2022",
+      "unstructured": "Demichev, V. et al. dia-PASEF data analysis using FragPipe and DIA-NN for deep proteomics of low sample amounts. Nat. Commun. 13, 3944 (2022).",
+      "journal-title": "Nat. Commun."
+    },
+    {
+      "key": "45233_CR16",
+      "doi-asserted-by": "publisher",
+      "first-page": "371",
+      "DOI": "10.1038/nmeth.4643",
+      "volume": "15",
+      "author": "R Peckner",
+      "year": "2018",
+      "unstructured": "Peckner, R. et al. Specter: linear deconvolution for targeted analysis of data-independent acquisition mass spectrometry proteomics. Nat. Methods 15, 371\u2013378 (2018).",
+      "journal-title": "Nat. Methods"
+    },
+    {
+      "key": "45233_CR17",
+      "doi-asserted-by": "publisher",
+      "first-page": "291",
+      "DOI": "10.1021/acs.accounts.0c00413",
+      "volume": "54",
+      "author": "Y Liu",
+      "year": "2021",
+      "unstructured": "Liu, Y. et al. Nano-Bio interactions in cancer: from therapeutics delivery to early detection. Acc. Chem. Res. 54, 291\u2013301 (2021).",
+      "journal-title": "Acc. Chem. Res."
+    },
+    {
+      "key": "45233_CR18",
+      "doi-asserted-by": "publisher",
+      "first-page": "e2206008",
+      "DOI": "10.1002/adma.202206008",
+      "volume": "34",
+      "author": "S Ferdosi",
+      "year": "2022",
+      "unstructured": "Ferdosi, S. et al. Enhanced competition at the nano-bio interface enables comprehensive characterization of protein corona dynamics and deep coverage of proteomes. Adv. Mater. (Deerfield Beach, Fla) 34, e2206008 (2022).",
+      "journal-title": "Adv. Mater. (Deerfield Beach, Fla)"
+    },
+    {
+      "key": "45233_CR19",
+      "doi-asserted-by": "publisher",
+      "DOI": "10.1038/s41467-020-17033-7",
+      "volume": "11",
+      "author": "JE Blume",
+      "year": "2020",
+      "unstructured": "Blume, J. E. et al. Rapid, deep and precise profiling of the plasma proteome with multi-nanoparticle protein corona. Nat. Commun. 11, 3662 (2020).",
+      "journal-title": "Nat. Commun."
+    },
+    {
+      "key": "45233_CR20",
+      "doi-asserted-by": "publisher",
+      "first-page": "E479",
+      "DOI": "10.1210/jc.2013-3596",
+      "volume": "99",
+      "author": "DO Mook-Kanamori",
+      "year": "2014",
+      "unstructured": "Mook-Kanamori, D. O. et al. 1,5-Anhydroglucitol in saliva is a noninvasive marker of short-term glycemic control. J. Clin. Endocrinol. Metab. 99, E479\u2013E483 (2014).",
+      "journal-title": "J. Clin. Endocrinol. Metab."
+    },
+    {
+      "key": "45233_CR21",
+      "doi-asserted-by": "publisher",
+      "first-page": "1855",
+      "DOI": "10.1007/s00125-015-3636-2",
+      "volume": "58",
+      "author": "NA Yousri",
+      "year": "2015",
+      "unstructured": "Yousri, N. A. et al. A systems view of type 2 diabetes-associated metabolic perturbations in saliva, blood, and urine at different timescales of glycaemic control. Diabetologia 58, 1855\u20131867 (2015).",
+      "journal-title": "Diabetologia"
+    },
+    {
+      "key": "45233_CR22",
+      "first-page": "2062",
+      "volume": "28",
+      "author": "SZ Sharapov",
+      "year": "2019",
+      "unstructured": "Sharapov, S. Z. et al. Defining the genetic control of human blood plasma N-glycome using genome-wide association study. Hum. Mol. Genet. 28, 2062\u20132077 (2019).",
+      "journal-title": "Hum. Mol. Genet."
+    },
+    {
+      "key": "45233_CR23",
+      "first-page": "4851",
+      "volume": "35",
+      "author": "MA Kamat",
+      "year": "2019",
+      "unstructured": "Kamat, M. A. et al. PhenoScanner V2: an expanded tool for searching human genotype-phenotype associations. Bioinforma. (Oxf., Engl.) 35, 4851\u20134853 (2019).",
+      "journal-title": "Bioinforma. (Oxf., Engl.)"
+    },
+    {
+      "key": "45233_CR24",
+      "doi-asserted-by": "publisher",
+      "first-page": "1956",
+      "DOI": "10.2337/dbi21-0004",
+      "volume": "70",
+      "author": "MR Hayes",
+      "year": "2021",
+      "unstructured": "Hayes, M. R., Borner, T. & De Jonghe, B. C. The Role of GIP in the Regulation of GLP-1 Satiety and Nausea. Diabetes 70, 1956\u20131961 (2021).",
+      "journal-title": "Diabetes"
+    },
+    {
+      "key": "45233_CR25",
+      "doi-asserted-by": "publisher",
+      "first-page": "185",
+      "DOI": "10.1038/s41588-020-00757-z",
+      "volume": "53",
+      "author": "N Sinnott-Armstrong",
+      "year": "2021",
+      "unstructured": "Sinnott-Armstrong, N. et al. Genetics of 35 blood and urine biomarkers in the UK Biobank. Nat. Genet. 53, 185\u2013194 (2021).",
+      "journal-title": "Nat. Genet."
+    },
+    {
+      "key": "45233_CR26",
+      "doi-asserted-by": "crossref",
+      "unstructured": "Suhre, K. et al. Lipoprotein profile and metabolic fine-mapping of genetic lipid risk loci. medRxiv, 2022.2006.2012.22276286 (2022).",
+      "DOI": "10.1101/2022.06.12.22276286"
+    },
+    {
+      "key": "45233_CR27",
+      "doi-asserted-by": "publisher",
+      "DOI": "10.1186/s13059-016-0974-4",
+      "volume": "17",
+      "author": "W McLaren",
+      "year": "2016",
+      "unstructured": "McLaren, W. et al. The Ensembl Variant Effect Predictor. Genome Biol. 17, 122 (2016).",
+      "journal-title": "Genome Biol."
+    },
+    {
+      "key": "45233_CR28",
+      "first-page": "1334",
+      "volume": "31",
+      "author": "M Arnold",
+      "year": "2015",
+      "unstructured": "Arnold, M., Raffler, J., Pfeufer, A., Suhre, K. & Kastenm\u00fcller, G. SNiPA: an interactive, genetic variant-centered annotation browser. Bioinforma. (Oxf., Engl.) 31, 1334\u20131336 (2015).",
+      "journal-title": "Bioinforma. (Oxf., Engl.)"
+    },
+    {
+      "key": "45233_CR29",
+      "first-page": "3017",
+      "volume": "37",
+      "author": "AP Boughton",
+      "year": "2021",
+      "unstructured": "Boughton, A. P. et al. LocusZoom.js: interactive and embeddable visualization of genetic association study results. Bioinforma. (Oxf., Engl.) 37, 3017\u20133018 (2021).",
+      "journal-title": "Bioinforma. (Oxf., Engl.)"
+    }
+  ],
+  "container-title": [
+    "Nature Communications"
+  ],
+  "original-title": [],
+  "language": "en",
+  "link": [
+    {
+      "URL": "https://www.nature.com/articles/s41467-024-45233-y.pdf",
+      "content-type": "application/pdf",
+      "content-version": "vor",
+      "intended-application": "text-mining"
+    },
+    {
+      "URL": "https://www.nature.com/articles/s41467-024-45233-y",
+      "content-type": "text/html",
+      "content-version": "vor",
+      "intended-application": "text-mining"
+    },
+    {
+      "URL": "https://www.nature.com/articles/s41467-024-45233-y.pdf",
+      "content-type": "application/pdf",
+      "content-version": "vor",
+      "intended-application": "similarity-checking"
+    }
+  ],
+  "deposited": {
+    "date-parts": [
+      [
+        2024,
+        2,
+        5
+      ]
+    ],
+    "date-time": "2024-02-05T09:30:36Z",
+    "timestamp": 1707125436000
+  },
+  "score": 1,
+  "resource": {
+    "primary": {
+      "URL": "https://www.nature.com/articles/s41467-024-45233-y"
+    }
+  },
+  "subtitle": [],
+  "short-title": [],
+  "issued": {
+    "date-parts": [
+      [
+        2024,
+        2,
+        2
+      ]
+    ]
+  },
+  "references-count": 29,
+  "journal-issue": {
+    "issue": "1",
+    "published-online": {
+      "date-parts": [
+        [
+          2024,
+          12
+        ]
+      ]
+    }
+  },
+  "alternative-id": [
+    "45233"
+  ],
+  "URL": "https://doi.org/10.1038/s41467-024-45233-y",
+  "relation": {
+    "has-preprint": [
+      {
+        "id-type": "doi",
+        "id": "10.1101/2023.04.20.537640",
+        "asserted-by": "object"
+      }
+    ]
+  },
+  "ISSN": [
+    "2041-1723"
+  ],
+  "issn-type": [
+    {
+      "value": "2041-1723",
+      "type": "electronic"
+    }
+  ],
+  "subject": [],
+  "published": {
+    "date-parts": [
+      [
+        2024,
+        2,
+        2
+      ]
+    ]
+  },
+  "assertion": [
+    {
+      "value": "20 April 2023",
+      "order": 1,
+      "name": "received",
+      "label": "Received",
+      "group": {
+        "name": "ArticleHistory",
+        "label": "Article History"
+      }
+    },
+    {
+      "value": "16 January 2024",
+      "order": 2,
+      "name": "accepted",
+      "label": "Accepted",
+      "group": {
+        "name": "ArticleHistory",
+        "label": "Article History"
+      }
+    },
+    {
+      "value": "2 February 2024",
+      "order": 3,
+      "name": "first_online",
+      "label": "First Online",
+      "group": {
+        "name": "ArticleHistory",
+        "label": "Article History"
+      }
+    },
+    {
+      "value": "G.R.V., H.G., M.D., K.M., A.S., and S.B. are employees and/or stockholders of Seer, Inc.; The other authors declare no competing interests.",
+      "order": 1,
+      "name": "Ethics",
+      "group": {
+        "name": "EthicsHeading",
+        "label": "Competing interests"
+      }
+    }
+  ],
+  "article-number": "989"
+}

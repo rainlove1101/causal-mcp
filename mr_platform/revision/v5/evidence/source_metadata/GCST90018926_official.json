@@ -1,0 +1,50 @@
+{
+  "initial_sample_size": "38,841 European ancestry cases, 451,248 European ancestry controls, 45,383 East Asian ancestry cases, 132,032 East Asian ancestry controls",
+  "replication_sample_size": "NA",
+  "gxe": false,
+  "gxg": false,
+  "snp_count": 25845091,
+  "imputed": true,
+  "pooled": false,
+  "accession_id": "GCST90018926",
+  "full_summary_stats_available": true,
+  "user_requested": false,
+  "pubmed_id": 34594039,
+  "platforms": "Affymetrix,Illumina [25845091] (imputed)",
+  "disease_trait": "Type 2 diabetes",
+  "genotyping_technologies": [
+    "Genome-wide genotyping array"
+  ],
+  "efo_traits": [
+    {
+      "efo_id": "MONDO_0005148",
+      "efo_trait": "type 2 diabetes mellitus"
+    }
+  ],
+  "discovery_ancestry": [
+    "177415 East Asian (Japan)",
+    "490089 European (Finland, U.K.)"
+  ],
+  "replication_ancestry": [],
+  "full_summary_stats": "http://ftp.ebi.ac.uk/pub/databases/gwas/summary_statistics/GCST90018001-GCST90019000/GCST90018926",
+  "terms_of_license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "bg_efo_traits": [],
+  "cohort": [
+    "BBJ",
+    "UKB",
+    "FinnGen"
+  ],
+  "array_manufacturer": [
+    "Illumina",
+    "Affymetrix"
+  ],
+  "_links": {
+    "self": {
+      "href": "https://www.ebi.ac.uk/gwas/rest/api/v2/studies/GCST90018926"
+    },
+    "ancestries": {
+      "href": "https://www.ebi.ac.uk/gwas/rest/api/v2/studies/GCST90018926/ancestries{?sort,direction}",
+      "templated": true
+    }
+  }
+}

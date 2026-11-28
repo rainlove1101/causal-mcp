@@ -1,0 +1,25 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    restart: unless-stopped
+    volumes:
+      - gwas_cache:/data/gwas_cache
+      - sessions:/data/sessions
+    expose:
+      - "8765"
+
+  web:
+    build:
+      context: ./web
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      # The host Nginx reverse proxy is the only public entry point.
+      - "127.0.0.1:18080:80"
+
+volumes:
+  gwas_cache:
+  sessions:

@@ -73,7 +73,7 @@ export interface BidirectionalResult {
   forward: Pick<MRAnalysisOutput, 'primary_beta' | 'primary_pval' | 'primary_ci'>;
   reverse: Pick<MRAnalysisOutput, 'primary_beta' | 'primary_pval' | 'primary_ci'>;
   conclusion: {
-    direction: 'A_causes_B' | 'B_causes_A' | 'bidirectional' | 'unclear';
+    direction: 'nominal_association_A_to_B' | 'nominal_association_B_to_A' | 'nominal_association_both_directions' | 'inconclusive' | 'no_clear_nominal_association';
     strength: string;
     forward_pval: number | null;
     reverse_pval: number | null;
@@ -156,4 +156,4 @@ export interface SessionInfo {
   }>;
 }
 
-export type AnalysisStep = 'design' | 'instruments' | 'analysis' | 'sensitivity' | 'advanced' | 'report';
+export type AnalysisStep = 'design' | 'instruments' | 'analysis' | 'sensitivity' | 'advanced' | 'report' | 'help';

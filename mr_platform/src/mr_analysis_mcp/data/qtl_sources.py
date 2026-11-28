@@ -21,6 +21,7 @@ from typing import Optional
 import pandas as pd
 
 from mr_analysis_mcp.data.qtl_schema import QTLAssociation, qtl_from_dataframe
+from mr_analysis_mcp.data.table_io import read_association_table
 
 _SOURCE_QTL_TYPE = {
     "decode": "pqtl",
@@ -40,8 +41,7 @@ _SAMPLE_SIZES = {
 
 
 def _read_table(path: Path) -> pd.DataFrame:
-    sep = "," if path.suffix == ".csv" else "\t"
-    return pd.read_csv(path, sep=sep, compression="infer")
+    return read_association_table(path)
 
 
 def _find_feature_file(directory: Path, feature_id: str) -> Optional[Path]:
@@ -62,6 +62,7 @@ def load_qtl(
     sample_size: Optional[int] = None,
     cis_window_kb: Optional[int] = None,
     tss: Optional[int] = None,
+    column_map: Optional[dict[str, str]] = None,
 ) -> QTLAssociation:
     """Load one feature's QTL summary stats from a local source directory.
 
@@ -88,7 +89,7 @@ def load_qtl(
     qtl = qtl_from_dataframe(
         df, feature_id=feature_id, qtl_type=qtl_type, source=source,
         sample_size=sample_size or _SAMPLE_SIZES.get(src_key),
-        tissue=tissue,
+        tissue=tissue, column_map=column_map,
     )
     if cis_window_kb is not None:
         qtl = qtl.cis_only(window_kb=cis_window_kb, tss=tss)

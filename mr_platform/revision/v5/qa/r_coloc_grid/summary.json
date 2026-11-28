@@ -1,0 +1,15 @@
+{
+  "software_version": "0.1.12",
+  "reference": "Full installed R coloc 5.2.3 coloc.abf",
+  "settings": 90,
+  "posterior_vectors_compared": 90,
+  "components_per_vector": 5,
+  "max_posterior_absolute_difference": 1.7098544802252036e-12,
+  "effect_prior_method": "Equivalent unit rescaling of beta and SE together: .15/sd_prior1 for quant(sdY=1), .20/sd_prior2 for cc; z scores unchanged. No upstream package function modified.",
+  "includes_six_default_effect_prior_cases": true,
+  "independent_biological_replicates": false,
+  "tolerance": 1e-10,
+  "all_passed": true,
+  "input_grid_sha256": "064ec09448d98f344c05302d1f1324037c99eecfafee5285c3c551f611fa0b5a",
+  "reference_script_sha256": "d286b4b887c1297cb2e51d7d2e8cf1b42eea45a460b4c26dc286822f5b915ebe"
+}

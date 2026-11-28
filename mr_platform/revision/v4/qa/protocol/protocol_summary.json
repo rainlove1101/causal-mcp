@@ -1,0 +1,21 @@
+{
+  "kind": "scripted MCP client integration; no LLM",
+  "checks": {
+    "initialization": true,
+    "discovery_24_tools": true,
+    "numerical_parity_direct_engine": true,
+    "repeat_result_hash_equal": true,
+    "explicit_instrument_subset": true,
+    "four_tool_errors_one_protocol_error": true,
+    "all_calls_durably_recorded": true,
+    "import_checksum_recorded": true,
+    "schema_contracts_present": true
+  },
+  "all_passed": true,
+  "tool_count": 24,
+  "call_count": 15,
+  "mcp_sdk": "1.27.2",
+  "protocol_version": "2025-11-25",
+  "python": "3.13.5 | packaged by Anaconda, Inc. | (main, Jun 12 2025, 16:37:03) [MSC v.1929 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26100-SP0"
+}

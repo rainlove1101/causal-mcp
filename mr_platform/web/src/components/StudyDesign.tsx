@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Search, ChevronRight, Database, Users, FileText } from 'lucide-react';
+import { Search, ChevronRight, Database, Users, FileText, KeyRound } from 'lucide-react';
 import { useStore } from '../store';
-import { searchGwas, createSession, recommendMethods } from '../mcp';
+import { searchGwas, createSession, recommendMethods, setOpenGwasJwt } from '../mcp';
 import type { GWASResult, MethodRecommendation } from '../types';
 
 export default function StudyDesign() {
@@ -17,6 +17,7 @@ export default function StudyDesign() {
   } = useStore();
 
   const [hypothesis, setHypothesis] = useState('');
+  const [openGwasToken, setOpenGwasToken] = useState('');
   const [methodsRec, setMethodsRec] = useState<MethodRecommendation | null>(null);
 
   const handleSearchExposure = async () => {
@@ -26,9 +27,9 @@ export default function StudyDesign() {
     try {
       const results = await searchGwas(exposureQuery);
       setExposureResults(results);
-      addLog(`搜索暴露: "${exposureQuery}" → ${results.length} 个数据集`);
+      addLog(`Exposure search: "${exposureQuery}" -> ${results.length} datasets`);
     } catch (e) {
-      setError(`搜索失败: ${e}`);
+      setError(`Search failed: ${e}`);
     } finally {
       setLoading(false);
     }
@@ -41,9 +42,9 @@ export default function StudyDesign() {
     try {
       const results = await searchGwas(outcomeQuery);
       setOutcomeResults(results);
-      addLog(`搜索结局: "${outcomeQuery}" → ${results.length} 个数据集`);
+      addLog(`Outcome search: "${outcomeQuery}" -> ${results.length} datasets`);
     } catch (e) {
-      setError(`搜索失败: ${e}`);
+      setError(`Search failed: ${e}`);
     } finally {
       setLoading(false);
     }
@@ -61,7 +62,7 @@ export default function StudyDesign() {
         hypothesis,
       );
       setSessionId(session.session_id);
-      addLog(`会话创建: ${session.session_id}`);
+      addLog(`Session created: ${session.session_id}`);
 
       // Get method recommendations
       try {
@@ -70,12 +71,12 @@ export default function StudyDesign() {
           outcomeType: selectedOutcome.unit === 'log odds' ? 'binary' : 'continuous',
         });
         setMethodsRec(rec);
-        addLog('方法推荐已生成');
+        addLog('Method recommendations generated');
       } catch { /* non-critical */ }
 
       setCurrentStep('instruments');
     } catch (e) {
-      setError(`启动失败: ${e}`);
+      setError(`Unable to start analysis: ${e}`);
     } finally {
       setLoading(false);
     }
@@ -84,20 +85,43 @@ export default function StudyDesign() {
   return (
     <div className="max-w-4xl mx-auto space-y-6 p-6">
       <div className="card">
-        <h1 className="card-header">研究设计向导</h1>
+        <h1 className="card-header">Study design</h1>
         <p className="text-sm text-slate-500 mb-4">
-          选择暴露和结局的GWAS数据集，启动孟德尔随机化分析。
+          Select exposure and outcome GWAS datasets to begin a Mendelian randomization analysis.
         </p>
+
+        <div className="mb-6 border border-slate-200 rounded-md p-4 bg-slate-50">
+          <div className="flex items-center gap-2 mb-2 text-sm font-semibold text-slate-800">
+            <KeyRound size={16} /> OpenGWAS token
+          </div>
+          <p className="text-xs text-slate-600 mb-3">
+            Use your own token for live OpenGWAS searches and data. It is kept only in this browser tab and sent only with your analysis requests.
+          </p>
+          <input
+            type="password"
+            autoComplete="off"
+            className="input"
+            placeholder="Paste your OpenGWAS JWT token"
+            value={openGwasToken}
+            onChange={(e) => {
+              setOpenGwasToken(e.target.value);
+              setOpenGwasJwt(e.target.value);
+            }}
+          />
+          <a className="inline-block mt-2 text-xs text-primary-700 hover:underline" href="https://api.opengwas.io/profile" target="_blank" rel="noreferrer">
+            Get an OpenGWAS token
+          </a>
+        </div>
 
         {/* Hypothesis */}
         <div className="mb-6">
           <label className="block text-sm font-medium text-slate-700 mb-1">
-            研究假设 (可选)
+            Research hypothesis (optional)
           </label>
           <input
             type="text"
             className="input"
-            placeholder="例：评估 BMI 对冠心病的因果效应"
+            placeholder="Example: Estimate the causal effect of BMI on coronary heart disease"
             value={hypothesis}
             onChange={(e) => setHypothesis(e.target.value)}
           />
@@ -107,19 +131,19 @@ export default function StudyDesign() {
         <div className="mb-6 p-4 bg-blue-50 rounded-lg border border-blue-100">
           <h2 className="text-sm font-semibold text-blue-800 mb-3 flex items-center gap-2">
             <span className="w-6 h-6 rounded-full bg-blue-600 text-white text-xs flex items-center justify-center">1</span>
-            选择暴露 (Exposure)
+            Select exposure
           </h2>
           <div className="flex gap-2">
             <input
               type="text"
               className="input flex-1"
-              placeholder="搜索暴露性状，如：Body mass index, LDL cholesterol..."
+              placeholder="Search exposure traits, e.g. body mass index or LDL cholesterol"
               value={exposureQuery}
               onChange={(e) => setExposureQuery(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleSearchExposure()}
             />
             <button onClick={handleSearchExposure} disabled={isLoading} className="btn-primary flex items-center gap-1">
-              <Search size={16} /> 搜索
+              <Search size={16} /> Search
             </button>
           </div>
           {exposureResults.length > 0 && (
@@ -128,7 +152,7 @@ export default function StudyDesign() {
               selected={selectedExposure}
               onSelect={(g) => {
                 setSelectedExposure(g);
-                addLog(`选择暴露: ${g.trait} (${g.id}, n=${g.sample_size.toLocaleString()})`);
+                addLog(`Exposure selected: ${g.trait} (${g.id}, n=${g.sample_size.toLocaleString()})`);
               }}
             />
           )}
@@ -138,19 +162,19 @@ export default function StudyDesign() {
         <div className="mb-6 p-4 bg-green-50 rounded-lg border border-green-100">
           <h2 className="text-sm font-semibold text-green-800 mb-3 flex items-center gap-2">
             <span className="w-6 h-6 rounded-full bg-green-600 text-white text-xs flex items-center justify-center">2</span>
-            选择结局 (Outcome)
+            Select outcome
           </h2>
           <div className="flex gap-2">
             <input
               type="text"
               className="input flex-1"
-              placeholder="搜索结局性状，如：Coronary heart disease, Type 2 diabetes..."
+              placeholder="Search outcome traits, e.g. coronary heart disease or type 2 diabetes"
               value={outcomeQuery}
               onChange={(e) => setOutcomeQuery(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleSearchOutcome()}
             />
             <button onClick={handleSearchOutcome} disabled={isLoading} className="btn-primary flex items-center gap-1">
-              <Search size={16} /> 搜索
+              <Search size={16} /> Search
             </button>
           </div>
           {outcomeResults.length > 0 && (
@@ -159,7 +183,7 @@ export default function StudyDesign() {
               selected={selectedOutcome}
               onSelect={(g) => {
                 setSelectedOutcome(g);
-                addLog(`选择结局: ${g.trait} (${g.id}, n=${g.sample_size.toLocaleString()})`);
+                addLog(`Outcome selected: ${g.trait} (${g.id}, n=${g.sample_size.toLocaleString()})`);
               }}
             />
           )}
@@ -168,11 +192,11 @@ export default function StudyDesign() {
         {/* Method recommendations */}
         {methodsRec && (
           <div className="mb-4 p-3 bg-slate-50 rounded border border-slate-200">
-            <p className="text-xs font-medium text-slate-500 mb-1">推荐方法</p>
+            <p className="text-xs font-medium text-slate-500 mb-1">Recommended methods</p>
             <p className="text-sm text-slate-700">
-              主方法: <span className="font-mono font-medium">{methodsRec.primary_method}</span>
+              Primary: <span className="font-mono font-medium">{methodsRec.primary_method}</span>
               <span className="text-slate-400 mx-2">|</span>
-              敏感性: <span className="font-mono">{methodsRec.sensitivity_methods.join(', ')}</span>
+              Sensitivity: <span className="font-mono">{methodsRec.sensitivity_methods.join(', ')}</span>
             </p>
           </div>
         )}
@@ -185,7 +209,7 @@ export default function StudyDesign() {
             className="btn-primary flex items-center gap-2 disabled:opacity-50"
           >
             {isLoading ? <span className="spinner" /> : <ChevronRight size={18} />}
-            开始分析
+            Start analysis
           </button>
         </div>
       </div>

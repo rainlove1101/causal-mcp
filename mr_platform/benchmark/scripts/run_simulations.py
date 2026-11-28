@@ -22,6 +22,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import sys
 from pathlib import Path
 
@@ -63,7 +64,7 @@ def _scenario_design(name: str, cfg: dict, design_seed: int = 999999):
     """Fix true per-SNP exposure effects + SEs once per scenario (shared
     across all replicates — only measurement noise, and for "balanced"
     pleiotropy the per-SNP direct effects themselves, vary between reps)."""
-    rng = np.random.default_rng(design_seed + abs(hash(name)) % 10_000)
+    rng = np.random.default_rng(design_seed + int.from_bytes(hashlib.sha256(name.encode()).digest()[:4], "big") % 10_000)
     n_snp = cfg["n_snp"]
     alpha = np.abs(rng.normal(0.12, 0.02, n_snp)) + 0.03
     se_x = alpha / np.sqrt(cfg["f_target"])
@@ -71,8 +72,8 @@ def _scenario_design(name: str, cfg: dict, design_seed: int = 999999):
 
     pleio_mode = cfg["pleio"]
     if pleio_mode == "directional":
-        # Same non-zero intercept for every SNP — the canonical InSIDE
-        # violation that MR-Egger is designed to detect; fixed across reps.
+        # Constant direct effect violates exclusion restriction, but does not
+        # violate InSIDE: direct effects do not covary with instrument strength.
         pleio = np.full(n_snp, 0.06)
     elif pleio_mode == "weak_iv_contam":
         # A few mildly pleiotropic instruments in a consistent direction,

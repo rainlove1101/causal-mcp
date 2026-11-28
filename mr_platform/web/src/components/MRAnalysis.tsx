@@ -1,8 +1,40 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { TrendingUp, Activity } from 'lucide-react';
 import { useStore } from '../store';
 import { selectInstruments, runMr, sensitivityAnalysis, fetchGwas } from '../mcp';
-import type { MRAnalysisOutput, SensitivityResult } from '../types';
+import type { IVSelectionResult, MRAnalysisOutput, SensitivityResult } from '../types';
+
+function responseError(value: unknown, fallback: string): string {
+  if (value && typeof value === 'object' && 'error' in value) {
+    const err = (value as { error?: unknown }).error;
+    if (typeof err === 'string' && err.trim()) return err;
+  }
+  return fallback;
+}
+
+function assertIvResult(value: unknown): asserts value is IVSelectionResult {
+  if (!value || typeof value !== 'object' || typeof (value as IVSelectionResult).n_instruments !== 'number') {
+    throw new Error(responseError(value, 'IV selection returned no usable result'));
+  }
+}
+
+function assertMrResult(value: unknown): asserts value is MRAnalysisOutput {
+  if (!value || typeof value !== 'object' || !Array.isArray((value as MRAnalysisOutput).results)) {
+    throw new Error(responseError(value, 'MR analysis returned no usable result'));
+  }
+}
+
+function assertSensitivityResult(value: unknown): asserts value is SensitivityResult {
+  if (!value || typeof value !== 'object' || !(value as SensitivityResult).summary) {
+    throw new Error(responseError(value, 'Sensitivity analysis returned no usable result'));
+  }
+}
+
+function displayError(err: unknown): string {
+  return err instanceof Error ? err.message : String(err);
+}
+
+const autoRunKeys = new Set<string>();
 
 export default function MRAnalysisPanel() {
   const {
@@ -15,14 +47,14 @@ export default function MRAnalysisPanel() {
     setCurrentStep,
   } = useStore();
 
-  const [autoRun, setAutoRun] = useState(false);
-
   // Auto-run pipeline if not already done
   useEffect(() => {
-    if (autoRun || !selectedExposure || !selectedOutcome) return;
-    setAutoRun(true);
+    if (!selectedExposure || !selectedOutcome) return;
+    const key = `${sessionId || 'no-session'}:${selectedExposure.id}:${selectedOutcome.id}`;
+    if (autoRunKeys.has(key)) return;
+    autoRunKeys.add(key);
     runPipeline();
-  }, [selectedExposure, selectedOutcome]);
+  }, [sessionId, selectedExposure?.id, selectedOutcome?.id]);
 
   const runPipeline = async () => {
     if (!selectedExposure || !selectedOutcome) return;
@@ -31,37 +63,41 @@ export default function MRAnalysisPanel() {
 
     try {
       // Step 0: Load GWAS data into server memory (required for real MCP mode)
-      addLog('正在加载 GWAS 数据...');
+      addLog('Loading GWAS data...');
       await fetchGwas(selectedExposure.id);
       await fetchGwas(selectedOutcome.id);
-      addLog(`GWAS 数据已加载: ${selectedExposure.id}, ${selectedOutcome.id}`);
+      addLog(`GWAS data loaded: ${selectedExposure.id}, ${selectedOutcome.id}`);
 
       // Step 1: IV selection
-      addLog('正在选择工具变量...');
+      addLog('Selecting instruments...');
       const iv = await selectInstruments(selectedExposure.id, selectedOutcome.id);
+      assertIvResult(iv);
       setIvResult(iv);
-      addLog(`工具变量选择完成: ${iv.n_instruments} 个IV`);
+      addLog(`Instrument selection complete: ${iv.n_instruments} IVs`);
 
       // Step 2: Run MR
-      addLog('正在执行 MR 分析...');
+      addLog('Running MR analysis...');
       const mr = await runMr(selectedExposure.id, selectedOutcome.id, {
         outcomeIsBinary: selectedOutcome.unit === 'log odds',
         sessionId: sessionId || undefined,
       });
+      assertMrResult(mr);
       setMrResult(mr);
       const betaStr = typeof mr.primary_beta === 'number' ? mr.primary_beta.toFixed(4) : String(mr.primary_beta ?? '—');
-      addLog(`MR 分析完成: ${mr.primary_method || '?'} beta=${betaStr}`);
+      addLog(`MR analysis complete: ${mr.primary_method || '?'} beta=${betaStr}`);
 
       // Step 3: Sensitivity
-      addLog('正在执行敏感性分析...');
+      addLog('Running sensitivity analysis...');
       const sens = await sensitivityAnalysis(selectedExposure.id, selectedOutcome.id, sessionId || undefined);
+      assertSensitivityResult(sens);
       setSensitivityResult(sens);
-      addLog(`敏感性分析完成: ${sens.summary.overall_robustness}`);
+      addLog(`Sensitivity analysis complete: ${sens.summary.overall_robustness}`);
 
-      addLog('✅ 分析管道完成');
+      addLog('Analysis pipeline complete');
     } catch (e) {
-      setError(`分析失败: ${e}`);
-      addLog(`❌ 错误: ${e}`);
+      const message = displayError(e);
+      setError(`Analysis failed: ${message}`);
+      addLog(`Error: ${message}`);
     } finally {
       setLoading(false);
     }
@@ -73,7 +109,7 @@ export default function MRAnalysisPanel() {
       <div className="card">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="card-header">MR 分析结果</h1>
+            <h1 className="card-header">MR analysis results</h1>
             <p className="text-sm text-slate-500">
               {selectedExposure?.trait} → {selectedOutcome?.trait}
             </p>
@@ -81,7 +117,7 @@ export default function MRAnalysisPanel() {
           <div className="flex gap-2">
             <button onClick={runPipeline} disabled={isLoading} className="btn-secondary text-sm">
               {isLoading ? <span className="spinner" /> : <TrendingUp size={16} />}
-              <span className="ml-1">重新分析</span>
+              <span className="ml-1">Run again</span>
             </button>
           </div>
         </div>
@@ -90,10 +126,10 @@ export default function MRAnalysisPanel() {
       {/* IV Summary */}
       {ivResult && (
         <div className="grid grid-cols-4 gap-4">
-          <StatCard label="工具变量数" value={ivResult.n_instruments.toString()} />
-          <StatCard label="平均 F 统计量" value={(ivResult.diagnostic.mean_f_statistic as number)?.toFixed(1) || '—'} />
-          <StatCard label="最小 F 统计量" value={(ivResult.diagnostic.min_f_statistic as number)?.toFixed(1) || '—'} />
-          <StatCard label="弱工具变量" value={ivResult.diagnostic.mean_f_statistic as number > 10 ? '无' : '⚠️ 有'} color="green" />
+          <StatCard label="Instruments" value={ivResult.n_instruments.toString()} />
+          <StatCard label="Mean F-statistic" value={(ivResult.diagnostic.mean_f_statistic as number)?.toFixed(1) || '—'} />
+          <StatCard label="Minimum F-statistic" value={(ivResult.diagnostic.min_f_statistic as number)?.toFixed(1) || '—'} />
+          <StatCard label="Weak instruments" value={ivResult.diagnostic.mean_f_statistic as number > 10 ? 'No' : 'Yes'} color="green" />
         </div>
       )}
 
@@ -102,13 +138,13 @@ export default function MRAnalysisPanel() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Results Table */}
           <div className="card">
-            <h2 className="card-header">因果效应估计</h2>
+            <h2 className="card-header">Causal effect estimates</h2>
             <ResultsTable results={mrResult} />
           </div>
 
           {/* Forest Plot */}
           <div className="card">
-            <h2 className="card-header">森林图</h2>
+            <h2 className="card-header">Forest plot</h2>
             <ForestPlot results={mrResult} />
           </div>
         </div>
@@ -117,7 +153,7 @@ export default function MRAnalysisPanel() {
       {/* Sensitivity */}
       {sensitivityResult && (
         <div className="card">
-          <h2 className="card-header">敏感性分析</h2>
+          <h2 className="card-header">Sensitivity analysis</h2>
           <SensitivitySummary result={sensitivityResult} />
         </div>
       )}
@@ -129,7 +165,7 @@ export default function MRAnalysisPanel() {
             onClick={() => setCurrentStep('report')}
             className="btn-primary flex items-center gap-2"
           >
-            <Activity size={18} /> 生成报告
+            <Activity size={18} /> Generate report
           </button>
         </div>
       )}
@@ -151,6 +187,12 @@ function StatCard({ label, value, color = 'blue' }: { label: string; value: stri
 }
 
 function ResultsTable({ results }: { results: MRAnalysisOutput }) {
+  const rows = Array.isArray(results.results) ? results.results : [];
+  const showOr = rows.some((r) => typeof r.or === 'number');
+  if (rows.length === 0) {
+    return <p className="text-sm text-slate-400">No MR results available.</p>;
+  }
+
   const formatP = (p: number | null) => {
     if (p === null || p === undefined) return '—';
     if (p < 0.001) return p.toExponential(2);
@@ -162,17 +204,17 @@ function ResultsTable({ results }: { results: MRAnalysisOutput }) {
       <table className="table-mr">
         <thead>
           <tr>
-            <th>方法</th>
-            <th>SNP数</th>
+            <th>Method</th>
+            <th>SNPs</th>
             <th>Beta</th>
             <th>SE</th>
-            <th>P值</th>
+            <th>P value</th>
             <th>95% CI</th>
-            {results.results[0]?.or && <th>OR</th>}
+            {showOr && <th>OR</th>}
           </tr>
         </thead>
         <tbody>
-          {results.results.map((r, i) => {
+          {rows.map((r, i) => {
             const isPrimary = r.method === results.primary_method;
             return (
               <tr key={i} className={isPrimary ? 'bg-primary-50' : ''}>
@@ -185,7 +227,7 @@ function ResultsTable({ results }: { results: MRAnalysisOutput }) {
                 <td className="font-mono">{r.se?.toFixed(4) || '—'}</td>
                 <td className="font-mono">{formatP(r.pval)}</td>
                 <td className="font-mono text-xs">[{r.ci_lower?.toFixed(4)}, {r.ci_upper?.toFixed(4)}]</td>
-                {r.or && <td className="font-mono">{r.or.toFixed(3)}</td>}
+                {showOr && <td className="font-mono">{typeof r.or === 'number' ? r.or.toFixed(3) : '-'}</td>}
               </tr>
             );
           })}
@@ -195,20 +237,20 @@ function ResultsTable({ results }: { results: MRAnalysisOutput }) {
       {/* Diagnostics */}
       <div className="mt-4 p-3 bg-slate-50 rounded text-xs space-y-1">
         <p>
-          <span className="text-slate-500">异质性:</span>{' '}
+          <span className="text-slate-500">Heterogeneity:</span>{' '}
           Q = {results.heterogeneity.Q_statistic?.toFixed(1)}, p = {results.heterogeneity.Q_pval?.toFixed(3)},
           I² = {results.heterogeneity.I2?.toFixed(1)}%
         </p>
         <p>
-          <span className="text-slate-500">多效性:</span>{' '}
+          <span className="text-slate-500">Pleiotropy:</span>{' '}
           MR-Egger intercept = {results.pleiotropy.egger_intercept?.toFixed(4)},
           p = {results.pleiotropy.egger_intercept_pval?.toFixed(3)}
         </p>
         <p>
-          <span className="text-slate-500">方法一致性:</span>{' '}
+          <span className="text-slate-500">Method consistency:</span>{' '}
           {results.diagnostics.consistent_across_methods
-            ? <span className="badge-green">一致</span>
-            : <span className="badge-yellow">不一致</span>}
+            ? <span className="badge-green">Consistent</span>
+            : <span className="badge-yellow">Inconsistent</span>}
         </p>
       </div>
     </div>
@@ -217,10 +259,10 @@ function ResultsTable({ results }: { results: MRAnalysisOutput }) {
 
 function ForestPlot({ results }: { results: MRAnalysisOutput }) {
   if (!results || !results.results || !Array.isArray(results.results)) {
-    return <p className="text-sm text-slate-400">无结果数据</p>;
+    return <p className="text-sm text-slate-400">No result data available.</p>;
   }
   const validResults = results.results.filter(r => r && r.beta !== null && r.se !== null);
-  if (validResults.length === 0) return <p className="text-sm text-slate-400">无结果</p>;
+  if (validResults.length === 0) return <p className="text-sm text-slate-400">No results available.</p>;
 
   const padding = 80;
   const height = validResults.length * 36 + 50;
@@ -284,19 +326,19 @@ function SensitivitySummary({ result }: { result: SensitivityResult }) {
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-4">
-        <span className="text-sm text-slate-600">整体稳健性:</span>
+        <span className="text-sm text-slate-600">Overall robustness:</span>
         <span className={robustnessColor[result.summary.overall_robustness]}>
-          {result.summary.overall_robustness === 'robust' ? '稳健' :
-           result.summary.overall_robustness === 'cautious' ? '需谨慎' : '有关切'}
+          {result.summary.overall_robustness === 'robust' ? 'Robust' :
+           result.summary.overall_robustness === 'cautious' ? 'Cautious' : 'Concerning'}
         </span>
         {result.summary.key_concerns.length > 0 && (
-          <span className="text-xs text-red-600">{result.summary.key_concerns.length} 个关切</span>
+          <span className="text-xs text-red-600">{result.summary.key_concerns.length} concerns</span>
         )}
       </div>
 
       {result.summary.key_concerns.length > 0 && (
         <div className="p-3 bg-red-50 rounded border border-red-100">
-          <p className="text-xs font-medium text-red-700 mb-1">关切事项:</p>
+          <p className="text-xs font-medium text-red-700 mb-1">Concerns:</p>
           <ul className="list-disc list-inside text-xs text-red-600 space-y-1">
             {result.summary.key_concerns.map((c, i) => <li key={i}>{c}</li>)}
           </ul>
@@ -305,7 +347,7 @@ function SensitivitySummary({ result }: { result: SensitivityResult }) {
 
       {/* Leave-one-out mini plot */}
       <div>
-        <p className="text-xs font-medium text-slate-500 mb-2">Leave-one-out 分析</p>
+        <p className="text-xs font-medium text-slate-500 mb-2">Leave-one-out analysis</p>
         <LooPlot looData={result.leave_one_out} />
       </div>
     </div>
@@ -314,7 +356,7 @@ function SensitivitySummary({ result }: { result: SensitivityResult }) {
 
 function LooPlot({ looData }: { looData: SensitivityResult['leave_one_out'] }) {
   const valid = looData.filter(d => d.beta !== null && d.beta !== undefined);
-  if (valid.length === 0) return <p className="text-xs text-slate-400">无数据</p>;
+  if (valid.length === 0) return <p className="text-xs text-slate-400">No data available.</p>;
 
   const w = 500, h = Math.max(80, valid.length * 14 + 30);
   const betas = valid.map(d => d.beta!);

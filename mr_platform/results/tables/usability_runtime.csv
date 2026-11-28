@@ -1,6 +1,0 @@
-task,description,cold_s,warm_mean_s,warm_std_s,mcp_tool_calls,manual_r_lines,r_lines_per_tool_call
-multi_method_mr,"Run 4 MR estimators on harmonised data (IVW, Egger, WM, RAPS)",1.086,0.914,0.0,3,38,12.7
-sensitivity_presso,MR-PRESSO global test + outlier detection (n_sim=500),7.409,7.586,0.0,1,12,12.0
-colocalisation,coloc.abf on 200-variant locus (Bayesian PP.H0–H4),0.0,0.0,0.0,1,22,22.0
-grounded_interpret,Build claims → compute confidence → detect overclaim → STROBE-MR,0.0,0.0,0.0,1,0,0.0
-full_pipeline,Multi-method MR + PRESSO + coloc + grounded interpretation (sequential),8.198,8.274,0.0,7,72,10.3

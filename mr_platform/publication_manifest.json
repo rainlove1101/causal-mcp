@@ -18,7 +18,7 @@
   "files": {
     "FIXED_ATTACHMENT_FILE_MANIFEST_SHA256.json": "1d272eae98801fa81cfa36940f82e03714ade7654aeabbfae938b64a7f20b8c5",
     "LICENSE": "2f6dfa73501a5ec0b7f3fa8722f0187bef27b1e1f4b1b8c0316240f8a91c0ed7",
-    "README.md": "223f9f124da21898995bba5c09333cc5b305ee68ea796817a23870694f3bebc5",
+    "README.md": "c4bf209b62fb0bca68d89c7e2500bcf45579949a2a55cdc7ec337c5ae3b6c617",
     "benchmark/results/frozen_inputs/pair_001.csv": "44e30b9a4c8425a4a8ad82a5871d7507c74c4812cc9cd839e30155f022514d12",
     "benchmark/results/frozen_inputs/pair_002.csv": "16937d2038a3c182da469bc2afceacb45bcf01f7c4bf163678333bb4187b5e7c",
     "benchmark/results/frozen_inputs/pair_003.csv": "aea1ac749b1ad8f56b54a82976dd50dc989e68738041da03352cfc8437274bde",
@@ -117,7 +117,7 @@
     "manuscript/figures/figure4_molecular_sourcev5.png": "d4ab763aadf92404b6297938c6052845551208ea2692b47ea317d993041f20b0",
     "manuscript/figures/figure4_molecular_sourcev5.svg": "5a1cfe730eb780133f151a77a8a40f952ab97ea907be266d6e64d3ab02c57797",
     "pyproject.toml": "2ae5b2f5e2889857670163f7c8846ad99c811a5f22cdd7e3ce627c7c8e74c482",
-    "release_metadata.json": "b0fbf9230962ddd2d9e21da80a96fb4f8e24854bc6a89f462eed29d6e8d43c76",
+    "release_metadata.json": "255a6b1534fd714a0d67b5549d1f359f0260f64acb64fafe16e52a41ce1132c6",
     "revision/v4/REPRODUCING.md": "255ea440fe88097cc9d8adbc01151e8f8392706acc19eea9c71c41902c179f71",
     "revision/v4/audit_reporting.py": "571e0439fda8331981cbf49593cefeaee08548f6482a1d37fd57e7cf9b0f142c",
     "revision/v4/compare_coloc.R": "0c08a717024d8311f93c1554e4ee26343d990ecd8dd58d6567a02a1094605066",
@@ -211,7 +211,7 @@
     "revision/v4/validate_molecular_stdio.py": "712c23864ef9c5a5e34466ae8d56c46a8d0ba13852a4bb9a7f33157eade5b4d8",
     "revision/v4/validate_raw_client.mjs": "cf8df94af0fef966b2cae4457a94cbf376f4189caf90a0e6b6e77fdc23bfc434",
     "revision/v4/verify_real_inputs.py": "1f4ee1f021453e8433dacfd1a489eea08d7eaec26418b1168afafe1c8a104ebc",
-    "revision/v5/REPRODUCING.md": "7242555749a08878e76f16c68898f42565d4c47d905e2018e538e6bb25881a7b",
+    "revision/v5/REPRODUCING.md": "8cbf22dc5f4afe89f2a9fe4fafe4b338258b652450980aee73580f056d8125f3",
     "revision/v5/audit_reporting.py": "885af93c87a3e95b6e58d608da09a4136517d049491c48341a5be7a2b02ccc10",
     "revision/v5/collect_v0112_validation.py": "1435f41dd32f1048018e8963edbe312ec5f12091634e1885a37ef1f25f7d431e",
     "revision/v5/compare_coloc.R": "f2451417f4fe65c6094a55c72a5e14c6e33ac66f407a5f77e35abc3c01c0afcf",
@@ -397,5 +397,7 @@
     "web/tailwind.config.js": "61d54b8302ad60824d5b3db863d5b920895e99913017da18e1a5dab739e3c8bf",
     "web/tsconfig.json": "1a747422336892d5a8543d91c894ab2d96ececbd45330443bb03c8b180016e4c",
     "web/vite.config.ts": "2cd1cd086ba5b097a75a103748564ca331d3bb68e59e46cc4c8cf63c08656f29"
-  }
+  },
+  "packaging_revision": "v0.1.14-r1",
+  "guide_correction": "Current reproduction-guide heading, test count and correction scope synchronized; scientific code unchanged from v0.1.14."
 }

@@ -9,5 +9,7 @@
   "current_validation": "353 regression tests; 15-call/9-check stdio workflow; 128 cases by 7 reporting invariants; endpoint/cache/origin/final-strength boundaries",
   "scope": "Correct browser contracts, requested outcome acquisition, complete query cache identity, synthetic import/report provenance and final F summaries; frozen numerical results retained.",
   "fixed_attachment_baseline_sha256": "4714312c719758538d5c61ecbbeb2735df80b685dc813a3401c8feb7ec8acba3",
-  "backend_scope": "HTTP/browser, requested-association acquisition and query caches, synthetic provenance, final F summaries and discovery wording corrected; estimator calculations unchanged."
+  "backend_scope": "HTTP/browser, requested-association acquisition and query caches, synthetic provenance, final F summaries and discovery wording corrected; estimator calculations unchanged.",
+  "packaging_revision": "v0.1.14-r1",
+  "guide_correction": "Current reproduction-guide heading, test count and correction scope synchronized; scientific code unchanged from v0.1.14."
 }

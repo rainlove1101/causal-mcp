@@ -1,4 +1,4 @@
-# Current 0.1.19 and frozen scientific baselines
+# Application 0.1.19, local packaging v0.1.19-r1 and frozen scientific baselines
 
 Version 0.1.19 reconciles explicit, table-attribute and sidecar feature sample sizes and source-family declarations before replacing either QTL or GWAS state. Missing feature N stays unknown; resource-wide N is not substituted. Equivalent source names are normalized, while conflicting declarations fail. Coordinate-based QTL, instrument selection, local LD and regional coloc use normalized autosomes 1-22; X/Y/MT are explicitly unsupported. Previous origin, inference, acquisition and report-binding repairs are retained. Frozen scientific outputs keep their recorded versions; no new biological validation is claimed.
 

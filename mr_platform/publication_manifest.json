@@ -2,23 +2,16 @@
   "version": "0.1.19",
   "date": "2026-11-28",
   "repository": "https://github.com/rainlove1101/causal-mcp",
-  "tag": "v0.1.19",
+  "tag": "v0.1.19-r1",
   "scope": "Conservative QTL feature sample-size/source reconciliation, unknown N without resource defaults, and normalized autosomal coordinates throughout QTL, selection, local LD and regional coloc. Previous acquisition, origin, inference and report-binding fixes retained.",
   "baseline_tag": "v0.1.12-r1",
   "backend_and_tests_identical_to_baseline": false,
-  "statistical_functions_unchanged": {
-    "engine/mr_methods.py": "b9af19a56a0133562568cf6d29fd00a122efc9692eca52db16478b2d1c330dbd",
-    "engine/coloc.py": "c8e880d707e693562663b2cf65dd67a3246c30e9e9eab88b4b1059c2e0da3fd3",
-    "data/harmonise.py": "a5d3e9f028e8f1376faf764bbd7dfc821c8c905e89ea353e7de60cd431fd3b65",
-    "engine/advanced_mr.py": "3f7997101bd622641f516bcee332f699728589ab5e470242e048a010095deebd",
-    "engine/mediation.py": "e842a09fe3b5c3778feaedc56a94b278560e081e7156fc0b887a4448279270cd"
-  },
   "credentials_included": false,
   "restricted_raw_inputs_included": false,
   "files": {
     "FIXED_ATTACHMENT_FILE_MANIFEST_SHA256.json": "1d272eae98801fa81cfa36940f82e03714ade7654aeabbfae938b64a7f20b8c5",
     "LICENSE": "2f6dfa73501a5ec0b7f3fa8722f0187bef27b1e1f4b1b8c0316240f8a91c0ed7",
-    "README.md": "cd6897e15bebb030225e3942473965218fbcb6b00a62d305c42e5d3339c45ef8",
+    "README.md": "83e0d2c65b07cd55680f01b88aedcd89093a263ae4ff61eb907570439d267edf",
     "benchmark/results/frozen_inputs/pair_001.csv": "44e30b9a4c8425a4a8ad82a5871d7507c74c4812cc9cd839e30155f022514d12",
     "benchmark/results/frozen_inputs/pair_002.csv": "16937d2038a3c182da469bc2afceacb45bcf01f7c4bf163678333bb4187b5e7c",
     "benchmark/results/frozen_inputs/pair_003.csv": "aea1ac749b1ad8f56b54a82976dd50dc989e68738041da03352cfc8437274bde",
@@ -49,7 +42,7 @@
     "benchmark/tasks/live_agent_pilot.json": "b4d27c6752c12757b393c0dda0ef0d165581986f70c334be38621ae943bd7b6d",
     "compose.yaml": "d104fd1a95b6f1f6f8da07ad132ed76060bb2820d2763b54f40ead77f2379bc1",
     "docker/Dockerfile": "9bf22471427ccd0089fe0419bafeaec07dae5e8b8138d344e749b9e2da11883f",
-    "fixed_attachment_metadata.json": "a2f3eec69aca2114ad32eb45cb7e2fca2ebd908acbcaa0690ae013d447e2cfa0",
+    "fixed_attachment_metadata.json": "590b055ab5119f99dc09e5348fd901e05c94e160bfb8ce7799ca1fcfe44fe177",
     "manuscript/evidence/archive_sourcev1/cross_ancestry_summary.csv": "d54fd304254b69252ffcd694ae439a51c4819277581a6ff601a6b231f3ae991d",
     "manuscript/evidence/archive_sourcev1/cross_ancestry_teacher_core_summary.csv": "1531e4912217d7b3572589c0663178be4d8046e6bfe76eaa756e9c809f3658fd",
     "manuscript/evidence/archive_sourcev2/cross_ancestry_summary.csv": "a44c37547433ab1f2551d2ef166e779523e5833c21b32db2b3a2067383067282",
@@ -117,7 +110,7 @@
     "manuscript/figures/figure4_molecular_sourcev5.png": "d4ab763aadf92404b6297938c6052845551208ea2692b47ea317d993041f20b0",
     "manuscript/figures/figure4_molecular_sourcev5.svg": "5a1cfe730eb780133f151a77a8a40f952ab97ea907be266d6e64d3ab02c57797",
     "pyproject.toml": "a5d396aa63290fef9f357f9467f144b729f9a736795666d0de0745fe6966cabb",
-    "release_metadata.json": "b77453a392df85413fd1da03f82138150136e190a7fcbf6674b27e6613699c33",
+    "release_metadata.json": "8db49c116eb9784aef562adde9cbae7fffa70a119577cd8f9bec24ce4b463f6d",
     "revision/v4/REPRODUCING.md": "255ea440fe88097cc9d8adbc01151e8f8392706acc19eea9c71c41902c179f71",
     "revision/v4/audit_reporting.py": "571e0439fda8331981cbf49593cefeaee08548f6482a1d37fd57e7cf9b0f142c",
     "revision/v4/compare_coloc.R": "0c08a717024d8311f93c1554e4ee26343d990ecd8dd58d6567a02a1094605066",
@@ -211,7 +204,7 @@
     "revision/v4/validate_molecular_stdio.py": "712c23864ef9c5a5e34466ae8d56c46a8d0ba13852a4bb9a7f33157eade5b4d8",
     "revision/v4/validate_raw_client.mjs": "cf8df94af0fef966b2cae4457a94cbf376f4189caf90a0e6b6e77fdc23bfc434",
     "revision/v4/verify_real_inputs.py": "1f4ee1f021453e8433dacfd1a489eea08d7eaec26418b1168afafe1c8a104ebc",
-    "revision/v5/REPRODUCING.md": "f6179aa63bdcf702b968f95fde9dbec8408619ffc32886f2d927a6214ea81133",
+    "revision/v5/REPRODUCING.md": "b6870ac3369a598e2c01ad027e57b6b82e6ece4add2246fa3e003ea9de081a9b",
     "revision/v5/audit_reporting.py": "885af93c87a3e95b6e58d608da09a4136517d049491c48341a5be7a2b02ccc10",
     "revision/v5/collect_v0112_validation.py": "1435f41dd32f1048018e8963edbe312ec5f12091634e1885a37ef1f25f7d431e",
     "revision/v5/compare_coloc.R": "f2451417f4fe65c6094a55c72a5e14c6e33ac66f407a5f77e35abc3c01c0afcf",
@@ -313,7 +306,7 @@
     "revision/v9/browser_analysis_binding_0.1.17.json": "d4cc133ca018fd519cd857805e3cd2be045c96e53f1f2197b0315299bce7807b",
     "revision/v9/browser_analysis_binding_0.1.18.json": "ef0d1c104cdc45a19523a7baed99aae227a577f32ad8a112fa008c69d137c2aa",
     "revision/v9/browser_analysis_binding_0.1.19.json": "8ce50eec3f615fcfa82c1f68402ff99a29c1b30521779fe893db16a0c886e5b3",
-    "revision/v9/check_release_metadata.py": "e1001b53288345ac230eaad4ecdc986d85d05fb9c39442e646abc48208b47ef0",
+    "revision/v9/check_release_metadata.py": "1fca3873470784b268d17dc0c44292af6c2fcf872c4ed48061c2fe4706910a85",
     "revision/v9/compare_reference_0_1_17.py": "17cc55122b977e0c60e2b17793aa2510fc03d1a2e2aa3e78b1f9be3f131d0799",
     "revision/v9/i2gx_reference.R": "06a5c12a65856179796ed8522f4d5f39d6dd233acf591fee4ad1dfbd7b67b9ec",
     "revision/v9/protocol_0.1.15_final.log": "1abeea112a933275d9806f1dc37fb34fac94db6b6293c4177dda5e0e19504500",
@@ -453,7 +446,59 @@
     "web/tsconfig.json": "1a747422336892d5a8543d91c894ab2d96ececbd45330443bb03c8b180016e4c",
     "web/vite.config.ts": "2cd1cd086ba5b097a75a103748564ca331d3bb68e59e46cc4c8cf63c08656f29"
   },
-  "packaging_revision": "v0.1.19",
-  "guide_correction": "Current reproduction-guide heading, test count and correction scope synchronized; scientific code unchanged from v0.1.14.",
-  "dependency_lock_correction": "Restore ts-interface-checker 0.1.13 with its existing integrity and use official npm tarball URLs. Runtime application, tests, frontend source and scientific outputs are unchanged from v0.1.14-r1."
+  "packaging_revision": "v0.1.19-r1",
+  "historical_module_hashes_0.1.14": {
+    "engine/mr_methods.py": "b9af19a56a0133562568cf6d29fd00a122efc9692eca52db16478b2d1c330dbd",
+    "engine/coloc.py": "c8e880d707e693562663b2cf65dd67a3246c30e9e9eab88b4b1059c2e0da3fd3",
+    "data/harmonise.py": "a5d3e9f028e8f1376faf764bbd7dfc821c8c905e89ea353e7de60cd431fd3b65",
+    "engine/advanced_mr.py": "3f7997101bd622641f516bcee332f699728589ab5e470242e048a010095deebd",
+    "engine/mediation.py": "e842a09fe3b5c3778feaedc56a94b278560e081e7156fc0b887a4448279270cd"
+  },
+  "current_module_sha256": {
+    "engine/mr_methods.py": "20d8c4a9fb8c42fd5c0b326de0fafa414553dc837695ebfe0aa5b68ebbcff221",
+    "engine/coloc.py": "c8e880d707e693562663b2cf65dd67a3246c30e9e9eab88b4b1059c2e0da3fd3",
+    "data/harmonise.py": "a5d3e9f028e8f1376faf764bbd7dfc821c8c905e89ea353e7de60cd431fd3b65",
+    "engine/advanced_mr.py": "0c7829438eb829718d43859f417086b0a324d525c3148f1b4db0f2372accc00f",
+    "engine/mediation.py": "e842a09fe3b5c3778feaedc56a94b278560e081e7156fc0b887a4448279270cd",
+    "engine/iv_selection.py": "9087767b6f84423e9e3da2d1a41d3042f0c7b6093cb63b70ec00adfe3b7c2771",
+    "data/qtl_sources.py": "6d9a3773964859db2474fd345ea3c5379c8760d85fe420d715c9420289d4bcff",
+    "data/source_metadata.py": "f0fd70055323e0dfa966903cdfc5cd7adaf921eaa99726844a939fd88a4e193f",
+    "data/qtl_schema.py": "ed04b1f7b2042e68c3d2fd318ecc51720a9710c045bbb3feecbf47222b43a87a",
+    "data/local_ld.py": "157bf1152af032f5b51b685cf6a5bfbfe52a2a6cd79b2a4cebfaa2904b613642",
+    "data/chromosomes.py": "e6db66fc4f28d99a5440d65281a17843b4f58adae9b49d7211bb7e33e2b69aa7"
+  },
+  "verified_unchanged_module_scopes": [
+    {
+      "module": "engine/coloc.py",
+      "baseline": "0.1.14",
+      "baseline_sha256": "c8e880d707e693562663b2cf65dd67a3246c30e9e9eab88b4b1059c2e0da3fd3",
+      "current_sha256": "c8e880d707e693562663b2cf65dd67a3246c30e9e9eab88b4b1059c2e0da3fd3"
+    },
+    {
+      "module": "data/harmonise.py",
+      "baseline": "0.1.14",
+      "baseline_sha256": "a5d3e9f028e8f1376faf764bbd7dfc821c8c905e89ea353e7de60cd431fd3b65",
+      "current_sha256": "a5d3e9f028e8f1376faf764bbd7dfc821c8c905e89ea353e7de60cd431fd3b65"
+    },
+    {
+      "module": "engine/mediation.py",
+      "baseline": "0.1.14",
+      "baseline_sha256": "e842a09fe3b5c3778feaedc56a94b278560e081e7156fc0b887a4448279270cd",
+      "current_sha256": "e842a09fe3b5c3778feaedc56a94b278560e081e7156fc0b887a4448279270cd"
+    },
+    {
+      "module": "engine/mr_methods.py",
+      "baseline": "R-checked 0.1.17",
+      "baseline_sha256": "20d8c4a9fb8c42fd5c0b326de0fafa414553dc837695ebfe0aa5b68ebbcff221",
+      "current_sha256": "20d8c4a9fb8c42fd5c0b326de0fafa414553dc837695ebfe0aa5b68ebbcff221"
+    }
+  ],
+  "changed_module_scope": "MR diagnostics/inference availability changed after 0.1.14; advanced target scoring was withdrawn. QTL metadata and coordinate paths changed in 0.1.19. Entire-code identity with 0.1.14 is not asserted.",
+  "publication_state_at_packaging": {
+    "state": "local_candidate",
+    "packaging_tag": "v0.1.19-r1",
+    "verified_public_tag": "v0.1.16",
+    "website_evidence_version": "0.1.16",
+    "snapshot_not_live_status_registry": true
+  }
 }

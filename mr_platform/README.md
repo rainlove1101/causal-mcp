@@ -34,7 +34,7 @@ With Node.js 24, from `mr_platform`, run `node --experimental-strip-types revisi
 
 ## Evidence, figures and access
 
-[Current fixed release](https://github.com/rainlove1101/causal-mcp/releases/tag/v0.1.19). No DOI is assigned to this release. File manifests cover tracked release files and exclude the manifests themselves. Version 0.1.12-r1 remains a frozen scientific/release baseline; older snapshots remain in Git history.
+Application 0.1.19 is supplied here as the local fixed source snapshot `v0.1.19-r1`; this packaging revision corrects documentation and metadata only. At packaging verification, the accessible public release and website remain [v0.1.16](https://github.com/rainlove1101/causal-mcp/releases/tag/v0.1.16). The candidate has not been published or activated. No release DOI is assigned. Manifests cover tracked files and exclude themselves. Older tags and the v0.1.12-r1 scientific baseline remain preserved.
 
 The package includes source, tests, synthetic fixtures, frozen reference outputs, aggregate molecular context and reporting checks. Controlled original UKB-PPP associations, individual-level LD working files, credentials, full restricted-input transcripts, unpublished papers and private reviewer correspondence are excluded. Full molecular replay requires authorized original inputs. PCSK9 is a selected positive control, and primary IL6R is nonsignificant and pruning-sensitive. No new-target, prescribing, live-LLM or independent-human validation is claimed.
 

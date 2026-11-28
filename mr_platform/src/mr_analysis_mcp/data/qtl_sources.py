@@ -63,6 +63,7 @@ def load_qtl(
     cis_window_kb: Optional[int] = None,
     tss: Optional[int] = None,
     column_map: Optional[dict[str, str]] = None,
+    gene_chromosome: Optional[str | int] = None,
 ) -> QTLAssociation:
     """Load one feature's QTL summary stats from a local source directory.
 
@@ -92,7 +93,10 @@ def load_qtl(
         tissue=tissue, column_map=column_map,
     )
     if cis_window_kb is not None:
-        qtl = qtl.cis_only(window_kb=cis_window_kb, tss=tss)
+        qtl = qtl.cis_only(window_kb=cis_window_kb, tss=tss, gene_chromosome=gene_chromosome)
+    else:
+        qtl.metadata['cis_filter'] = {'requested':False,'applied':False,'reason':'not_requested',
+                                      'n_before':qtl.n_variants,'n_after':qtl.n_variants}
     return qtl
 
 

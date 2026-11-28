@@ -1,7 +1,3 @@
-# Current 0.1.15 validation
+# Reproducing Causal-MCP 0.1.16
 
-Run the current 382-test suite and revision/v9 protocol/reporting checks. Frozen scientific calculations retain their explicitly recorded versions; see the version-specific reproduction guide.
-
-# Reproducing Causal-MCP 0.1.14
-
-The active guide is [mr_platform/revision/v5/REPRODUCING.md](mr_platform/revision/v5/REPRODUCING.md). Run commands from `mr_platform`. Frozen numerical evidence and fresh 28 November checks are distinguished in that guide. Controlled original associations must be obtained under their own access conditions.
+Run the current 397-test suite and revision/v9 checks. The active guide is [mr_platform/revision/v5/REPRODUCING.md](mr_platform/revision/v5/REPRODUCING.md). Run commands from mr_platform. Frozen scientific evidence retains its recorded versions; controlled original inputs must be obtained under their own access conditions.

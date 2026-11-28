@@ -76,19 +76,47 @@ class QTLAssociation:
     def n_variants(self) -> int:
         return len(self.rsids)
 
-    def cis_only(self, window_kb: int = 500, tss: Optional[int] = None) -> "QTLAssociation":
-        """Return a copy keeping only cis variants.
+    def cis_only(self, window_kb: Optional[int] = None, tss: Optional[int] = None,
+                 gene_chromosome: Optional[str | int] = None) -> "QTLAssociation":
+        """Filter by an explicit chromosome/TSS window or declared source flags.
 
-        If `is_cis` is populated, uses it directly; otherwise, if a TSS and
-        positions are available, keeps variants within ``window_kb`` of the TSS.
+        Source flags are a separate mode, used only when no coordinate window
+        is requested. A requested window never falls back to flags or all rows.
         """
-        if self.is_cis is not None:
+        if window_kb is None:
+            if self.is_cis is None:
+                raise ValueError("cis filtering requires source flags or an explicit chromosome/TSS window")
             mask = np.asarray(self.is_cis, dtype=bool)
-        elif tss is not None and self.pos is not None:
-            mask = np.abs(self.pos - tss) <= window_kb * 1000
+            scope = {"method":"declared-source-flags", "coordinate_window_applied":False}
         else:
-            return self
-        return self._subset(mask)
+            if isinstance(window_kb, bool) or int(window_kb) != window_kb or window_kb < 0:
+                raise ValueError("cis_window_kb must be a nonnegative integer")
+            if tss is None or isinstance(tss, bool) or int(tss) != tss or tss < 1 or gene_chromosome is None:
+                raise ValueError("cis window requires a positive integer tss and explicit gene_chromosome")
+            if self.chr is None or self.pos is None:
+                raise ValueError("cis window requires chromosome and position for every variant")
+            def chromosome(value):
+                label = str(value).strip().upper()
+                if label.startswith('CHR'): label = label[3:]
+                if label.endswith('.0'): label = label[:-2]
+                if label == 'M': label = 'MT'
+                if label not in {str(i) for i in range(1,23)} | {'X','Y','MT'}:
+                    raise ValueError("Invalid chromosome for cis window")
+                return label
+            target = chromosome(gene_chromosome)
+            chromosomes = np.asarray([chromosome(c) for c in self.chr])
+            positions = np.asarray(self.pos, dtype=float)
+            if not np.isfinite(positions).all() or (positions < 1).any() or (positions != np.floor(positions)).any():
+                raise ValueError("cis window requires finite positive integer variant positions")
+            start, end = max(1, int(tss)-int(window_kb)*1000), int(tss)+int(window_kb)*1000
+            mask = (chromosomes == target) & (positions >= start) & (positions <= end)
+            scope = {"method":"chromosome-and-TSS-window", "coordinate_window_applied":True,
+                     "gene_chromosome":target,"tss":int(tss),"window_kb":int(window_kb),
+                     "start_inclusive":start,"end_inclusive":end}
+        result = self._subset(mask)
+        result.metadata['cis_filter'] = dict(scope, requested=True, applied=True,
+                                             n_before=self.n_variants, n_after=result.n_variants)
+        return result
 
     def to_dataframe(self) -> pd.DataFrame:
         data = {

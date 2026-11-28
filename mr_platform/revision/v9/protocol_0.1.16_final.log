@@ -1,0 +1,44 @@
+INFO:mcp.server.lowlevel.server:Processing request of type ListToolsRequest
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+INFO:mr_analysis_mcp.engine.iv_selection:After p-value filter (p < 5e-08): 20/20 SNPs
+INFO:mr_analysis_mcp.engine.iv_selection:After LD clumping (distance): 20/20 SNPs
+INFO:mr_analysis_mcp.engine.iv_selection:After F-stat filter (F >= 10.0): 20/20 SNPs
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+ERROR:mr-analysis-mcp:Tool not_a_tool failed (ValueError)
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+ERROR:mr-analysis-mcp:Tool run_mr failed (ValidationError)
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+ERROR:mr-analysis-mcp:Tool fetch_gwas failed (ValueError)
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+ERROR:mr-analysis-mcp:Tool import_summary_statistics failed (ValueError)
+{
+  "kind": "scripted MCP client integration; no LLM",
+  "checks": {
+    "initialization": true,
+    "discovery_24_tools": true,
+    "numerical_parity_direct_engine": true,
+    "repeat_result_hash_equal": true,
+    "explicit_instrument_subset": true,
+    "four_tool_errors_one_protocol_error": true,
+    "all_calls_durably_recorded": true,
+    "import_checksum_recorded": true,
+    "schema_contracts_present": true
+  },
+  "all_passed": true,
+  "tool_count": 24,
+  "call_count": 15,
+  "mcp_sdk": "1.27.2",
+  "protocol_version": "2025-11-25",
+  "python": "3.13.5 | packaged by Anaconda, Inc. | (main, Jun 12 2025, 16:37:03) [MSC v.1929 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26100-SP0"
+}

@@ -1070,11 +1070,20 @@
         },
         "cis_window_kb": {
           "type": "integer",
-          "description": "Keep only variants within this window of the TSS"
+          "minimum": 0,
+          "description": "Keep only variants on gene_chromosome within this TSS window; requires chromosome/position columns, tss and gene_chromosome"
         },
         "tss": {
           "type": "integer",
+          "minimum": 1,
           "description": "Transcription start site position for cis filtering"
+        },
+        "gene_chromosome": {
+          "type": [
+            "string",
+            "integer"
+          ],
+          "description": "Explicit target chromosome for a requested cis window, e.g. 1 or chr1"
         },
         "column_map": {
           "type": "object",
@@ -1121,7 +1130,7 @@
   {
     "name": "run_qtl_mr",
     "title": null,
-    "description": "QTL -> outcome MR (cis-MR for a molecular feature loaded via fetch_qtl)",
+    "description": "QTL -> outcome MR for a molecular feature loaded via fetch_qtl; cis restriction applies only when explicitly requested and recorded",
     "inputSchema": {
       "type": "object",
       "properties": {

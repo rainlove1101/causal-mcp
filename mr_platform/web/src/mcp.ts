@@ -198,6 +198,15 @@ export async function selectInstruments(
   }) as Promise<IVSelectionResult>;
 }
 
+export function requireAnalysisId(result: Pick<MRAnalysisOutput, 'analysis_id' | '_audit'>): string {
+  const primary = result.analysis_id;
+  const audited = result._audit?.analysis_id;
+  if (primary && audited && primary !== audited) throw new Error('Conflicting saved analysis identifiers.');
+  const id = primary || audited;
+  if (typeof id !== 'string' || !id.trim()) throw new Error('Re-run the analysis in a session to create its saved report.');
+  return id.trim();
+}
+
 export async function runMr(
   exposureId: string,
   outcomeId: string,
@@ -210,7 +219,7 @@ export async function runMr(
     instrumentSnps?: string[];
   } = {}
 ): Promise<MRAnalysisOutput> {
-  return mcpCall('run_mr', {
+  const result = await mcpCall('run_mr', {
     exposure_gwas_id: exposureId,
     outcome_gwas_id: outcomeId,
     methods: options.methods || ['ivw', 'mr_egger', 'weighted_median'],
@@ -219,7 +228,8 @@ export async function runMr(
     session_id: options.sessionId || '',
     selection_id: options.selectionId,
     instrument_snps: options.instrumentSnps,
-  }) as Promise<MRAnalysisOutput>;
+  }) as MRAnalysisOutput;
+  return { ...result, analysis_id: requireAnalysisId(result) };
 }
 
 export async function sensitivityAnalysis(
@@ -271,6 +281,7 @@ export async function generateReport(
     language?: 'en' | 'zh';
   } = {}
 ): Promise<{ report_path: string; report_preview: string; download?: DownloadArtifact }> {
+  if (!options.analysisId?.trim()) throw new Error('Select a saved analysis before generating its report.');
   return mcpCall('generate_report', {
     session_id: sessionId,
     format: options.format || 'md',

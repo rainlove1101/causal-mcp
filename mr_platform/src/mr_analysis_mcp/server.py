@@ -1495,6 +1495,7 @@ async def handle_fetch_qtl(arguments: Dict) -> List[TextContent]:
             tissue=arguments.get("tissue"),
             cis_window_kb=arguments.get("cis_window_kb"),
             tss=arguments.get("tss"),
+            gene_chromosome=arguments.get("gene_chromosome"),
             sample_size=arguments.get("sample_size"),
             column_map=arguments.get("column_map"),
         )
@@ -1521,6 +1522,7 @@ async def handle_fetch_qtl(arguments: Dict) -> List[TextContent]:
         "column_mapping": qtl.metadata.get("column_mapping", {}),
         "frequency_semantics": qtl.metadata.get("frequency_semantics"),
         "explicit_column_map": qtl.metadata.get("explicit_column_map", {}),
+        "cis_filter": qtl.metadata.get("cis_filter"),
     }, indent=2, default=str))]
 
 
@@ -1778,12 +1780,13 @@ async def list_tools() -> List[Tool]:
                 "source": {"type": "string", "enum": ["deCODE", "UKB-PPP", "GTEx", "eQTLGen", "GoDMC"], "default": "deCODE"},
                 "qtl_type": {"type": "string", "enum": ["pqtl", "eqtl", "mqtl", "sqtl"]},
                 "tissue": {"type": "string"},
-                "cis_window_kb": {"type": "integer", "description": "Keep only variants within this window of the TSS"},
-                "tss": {"type": "integer", "description": "Transcription start site position for cis filtering"},
+                "cis_window_kb": {"type": "integer", "minimum":0, "description": "Keep only variants on gene_chromosome within this TSS window; requires chromosome/position columns, tss and gene_chromosome"},
+                "tss": {"type": "integer", "minimum":1, "description": "Transcription start site position for cis filtering"},
+                "gene_chromosome": {"type":["string","integer"], "description":"Explicit target chromosome for a requested cis window, e.g. 1 or chr1"},
                 "column_map": {"type":"object", "additionalProperties":{"type":"string"}, "description":"Canonical QTL field to source column. AF/freq require an explicit effect-allele-frequency declaration; MAF must first be converted using known allele identity."},
             }, "required": ["qtl_dir", "feature_id"]
         }),
-        Tool(name="run_qtl_mr", description="QTL -> outcome MR (cis-MR for a molecular feature loaded via fetch_qtl)", inputSchema={
+        Tool(name="run_qtl_mr", description="QTL -> outcome MR for a molecular feature loaded via fetch_qtl; cis restriction applies only when explicitly requested and recorded", inputSchema={
             "type": "object", "properties": {
                 "feature_id": {"type": "string"},
                 "outcome_gwas_id": {"type": "string"},

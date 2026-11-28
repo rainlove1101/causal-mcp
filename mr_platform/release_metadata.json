@@ -1,16 +1,17 @@
 {
   "software": "Causal-MCP",
-  "version": "0.1.15",
+  "version": "0.1.16",
   "date": "2026-11-28",
   "repository_url": "https://github.com/rainlove1101/causal-mcp",
   "archive_doi": null,
-  "tag": "v0.1.14",
+  "tag": "v0.1.16",
   "scientific_validation_baseline": "0.1.12 and explicitly frozen earlier results",
-  "current_validation": "353 regression tests; 15-call/9-check stdio workflow; 128 cases by 7 reporting invariants; endpoint/cache/origin/final-strength boundaries",
-  "scope": "Formal acquisition failure and full query-cache identity corrections; frozen scientific calculations retained.",
+  "current_validation": "397 regression tests; 15-call/9-check stdio workflow; 16 TypeScript checks; actual two-analysis HTTP/TypeScript report binding; 128 cases by 7 reporting invariants",
+  "scope": "Chromosome-aware explicit cis-window validation, fail-closed saved analysis ID binding in browser reports, and consistent release metadata. Earlier 0.1.15 formal acquisition corrections retained.",
   "fixed_attachment_baseline_sha256": "4714312c719758538d5c61ecbbeb2735df80b685dc813a3401c8feb7ec8acba3",
-  "backend_scope": "HTTP/browser, requested-association acquisition and query caches, synthetic provenance, final F summaries and discovery wording corrected; estimator calculations unchanged.",
-  "packaging_revision": "v0.1.15",
-  "validation_tests": 382,
-  "formal_query_boundary_regressions": 29
+  "backend_scope": "Explicit cis window requires gene chromosome, TSS and complete variant coordinates; actual filter scope is returned and saved. Browser report target derives from the real audited MR response and must be explicit. Frozen numerical estimators remain unchanged.",
+  "packaging_revision": "v0.1.16",
+  "validation_tests": 397,
+  "formal_query_boundary_regressions": 29,
+  "cis_window_boundary_regressions": 15
 }

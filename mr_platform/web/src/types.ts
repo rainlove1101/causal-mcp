@@ -41,6 +41,7 @@ export interface PleiotropyResult {
 
 export interface MRAnalysisOutput {
   analysis_id?: string;
+  _audit?: { analysis_id?: string | null };
   primary_method: string;
   primary_beta: number | null;
   primary_se: number | null;

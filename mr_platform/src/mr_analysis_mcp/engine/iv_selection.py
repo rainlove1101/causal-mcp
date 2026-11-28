@@ -138,11 +138,13 @@ def select_instruments(
 
     # Step 3: F-statistic filtering
     exp["f_stat"] = (exp[beta_col] / exp[se_col]) ** 2
-    mean_f = float(exp["f_stat"].mean())
-    min_f = float(exp["f_stat"].min())
+    pre_f_mean = float(exp["f_stat"].mean()) if len(exp) else None
+    pre_f_min = float(exp["f_stat"].min()) if len(exp) else None
 
     exp = exp[exp["f_stat"] >= f_stat_threshold].copy()
     n_after_f = len(exp)
+    mean_f = float(exp["f_stat"].mean()) if len(exp) else None
+    min_f = float(exp["f_stat"].min()) if len(exp) else None
     logger.info(f"After F-stat filter (F >= {f_stat_threshold}): {n_after_f}/{n_after_ld} SNPs")
 
     # The former continuous-R2 approximation and cross-SNP P value were not
@@ -184,6 +186,8 @@ def select_instruments(
             "ld_window_kb": ld_clump_kb,
             "mean_f_statistic": mean_f,
             "min_f_statistic": min_f,
+            "pre_f_filter_mean_f_statistic": pre_f_mean,
+            "pre_f_filter_min_f_statistic": pre_f_min,
             "f_stat_threshold": f_stat_threshold,
             "steiger_requested": steiger_filter,
             "steiger_applied": steiger_applied,

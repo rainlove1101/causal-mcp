@@ -152,13 +152,13 @@ def test_formal_tool_path_retains_source_in_saved_analysis_and_rejects_build_con
         outcome.to_csv(path, index=False)
         imp = {'path': str(path), 'dataset_id': 'outcome', 'accession': 'synthetic-outcome',
                'source_url': 'https://example.org/outcome', 'effect_scale': 'linear', 'genome_build': 'GRCh37'}
-        await call('import_summary_statistics', imp)
+        await call('import_summary_statistics', dict(imp,allow_demo=True))
         sid = (await call('create_session', {'study_title': 'cache lineage regression'}))['session_id']
         args = {'session_id': sid, 'exposure_gwas_id': 'fixture', 'outcome_gwas_id': 'outcome',
                 'instrument_snps': ['rs1', 'rs2', 'rs3'], 'methods': ['ivw']}
         failed = await call('run_mr', args, True)
         assert 'build' in failed['error'].lower()
-        await call('import_summary_statistics', dict(imp, genome_build='GRCh38'))
+        await call('import_summary_statistics', dict(imp, genome_build='GRCh38',allow_demo=True))
         passed = await call('run_mr', args)
         context = server.sessions[sid]['analysis_contexts'][passed['_audit']['analysis_id']]
         assert all(context['data_provenance']['fixture']['provenance'][k] == v for k, v in metadata.items())

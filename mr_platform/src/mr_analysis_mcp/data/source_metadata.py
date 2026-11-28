@@ -1,6 +1,7 @@
 """Conservative merging of declared table and on-disk source metadata."""
 from copy import deepcopy
 import json
+import re
 
 
 def _merge(left, right):
@@ -43,10 +44,25 @@ def with_source_metadata(frame, metadata=None):
 
 
 def declared_data_mode(frame):
-    mode = frame.attrs.get('provenance', {}).get('data_mode')
+    return declared_provenance_mode(frame.attrs.get('provenance', {}))
+
+
+def declared_provenance_mode(provenance):
+    mode = provenance.get('data_mode')
     if mode is not None and not isinstance(mode, str):
         raise ValueError('Declared data_mode must be a string')
-    return str(mode).strip() if mode is not None and str(mode).strip() else 'unknown'
+    mode = str(mode).strip() if mode is not None and str(mode).strip() else 'unknown'
+    # These are explicit source declarations, not an inference from file
+    # location or a classifier that purports to authenticate arbitrary inputs.
+    accession = str(provenance.get('accession', provenance.get('source_accession', '')))
+    url = str(provenance.get('source_url', ''))
+    marked = bool(re.match(r'^(?:synthetic|simulation|demo)(?:$|[-:_])',accession,re.I)
+                  or re.search(r'\burn:[^\s]*(?::|-)(?:synthetic|simulation|demo)(?::|-|$)',url,re.I))
+    if marked and not is_synthetic_mode(mode):
+        if mode not in {'unknown','local-association-file','api-response-origin-unverified'}:
+            raise ValueError('Conflicting source metadata field: data_mode and synthetic accession/URN')
+        return 'synthetic-declared'
+    return mode
 
 
 def is_synthetic_mode(mode):

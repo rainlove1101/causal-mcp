@@ -1507,6 +1507,14 @@
             "log_rate"
           ]
         },
+        "data_mode": {
+          "type": "string",
+          "description": "Declared input origin; unknown by default. Synthetic/demo/simulation inputs require allow_demo=true."
+        },
+        "allow_demo": {
+          "type": "boolean",
+          "default": false
+        },
         "column_map": {
           "type": "object",
           "additionalProperties": {

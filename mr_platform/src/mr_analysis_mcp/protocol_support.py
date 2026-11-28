@@ -74,8 +74,13 @@ def import_summary(arguments: dict) -> tuple[pd.DataFrame, dict]:
     frame["id"] = arguments["dataset_id"]
     provenance = {k: arguments[k] for k in
                   ("dataset_id", "accession", "source_url", "genome_build", "effect_scale")}
+    from mr_analysis_mcp.data.source_metadata import declared_provenance_mode, is_synthetic_mode
+    provenance['data_mode'] = arguments.get('data_mode', 'unknown')
+    provenance['data_mode'] = declared_provenance_mode(provenance)
+    if is_synthetic_mode(provenance['data_mode']) and not arguments.get('allow_demo',False):
+        raise ValueError('Declared synthetic/demo input requires allow_demo=true, including local imports.')
     provenance.update(path=str(path), sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
-                      data_mode="local-association-file", n_variants=len(frame),column_map=dict(mapping),
+                      retrieval_kind="local-association-file", n_variants=len(frame),column_map=dict(mapping),
                       frequency_semantics="effect_allele_frequency" if "eaf" in frame else "not_supplied")
     frame.attrs["provenance"] = provenance
     return frame, provenance

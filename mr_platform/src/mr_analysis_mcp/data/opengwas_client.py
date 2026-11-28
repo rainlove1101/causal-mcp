@@ -11,6 +11,7 @@ Required:
 API docs: https://api.opengwas.io/api/docs
 """
 
+import json
 import logging
 import os
 from pathlib import Path
@@ -243,7 +244,7 @@ class OpenGWASClient:
             DataFrame with columns: rsid, chr, position, ea, oa, eaf, beta, se, p, n
         """
         # Check cache first
-        cache_key = f"{gwas_id}_tophits_{clump}_{population}"
+        cache_key = f"v2_{gwas_id}_tophits_{clump}_{population}_{pval_threshold!r}"
         cached = self._load_cache(cache_key)
         if cached is not None:
             return cached
@@ -287,7 +288,13 @@ class OpenGWASClient:
         Returns:
             DataFrame with association results
         """
-        cache_key = f"{gwas_id}_assoc_{'_'.join(sorted(variants))[:50]}"
+        # Hash the complete query in _cache_path. A truncated variant prefix
+        # can alias different instrument sets; population/proxy settings are
+        # also part of the identity. v2 avoids reusing historical collisions.
+        cache_key = 'v2_associations_' + json.dumps(
+            [gwas_id, sorted(set(variants)), bool(proxies), population],
+            separators=(',', ':'),
+        )
         cached = self._load_cache(cache_key)
         if cached is not None:
             return cached
@@ -510,7 +517,8 @@ class OpenGWASClient:
         """Download GWAS summary statistics for MR analysis.
 
         This is the main entry point for fetching data to feed into
-        the MR pipeline. Combines tophits + optional specific variant queries.
+        the MR pipeline. Explicit variant queries retain associations regardless
+        of outcome significance; top-hit discovery is a separate path.
 
         Args:
             gwas_id: GWAS dataset ID
@@ -522,6 +530,26 @@ class OpenGWASClient:
         Returns:
             DataFrame with columns: rsid, chr, position, ea, oa, eaf, beta, se, p, n
         """
+        if snp_list is not None:
+            if not snp_list:
+                raise ValueError('An explicit SNP list must not be empty')
+            # Do not select instruments again on the outcome. Do not replace a
+            # failed requested-association query with unrelated top hits.
+            assoc = self.associations(gwas_id, snp_list, population=population)
+            assoc = assoc[assoc['rsid'].isin(snp_list)].drop_duplicates('rsid')
+            if assoc.empty:
+                raise RuntimeError(f'No requested associations retrieved for {gwas_id}')
+            assoc = assoc.reset_index(drop=True)
+            returned = set(assoc['rsid'].astype(str))
+            assoc.attrs['retrieval_query'] = {
+                'kind':'requested-associations', 'dataset_id':gwas_id,
+                'requested_snps':list(dict.fromkeys(snp_list)),
+                'snp_status':{s:('retrieved' if s in returned else 'not_returned') for s in dict.fromkeys(snp_list)},
+                'population':population, 'proxies':False,
+                'outcome_pvalue_filter_applied':False,
+            }
+            return assoc
+
         dfs = []
 
         # Get top hits (genome-wide significant, optionally clumped)
@@ -532,15 +560,6 @@ class OpenGWASClient:
                     dfs.append(th)
             except Exception as e:
                 logger.warning(f"tophits failed for {gwas_id}: {e}")
-
-        # Get specific variants if requested
-        if snp_list:
-            try:
-                assoc = self.associations(gwas_id, snp_list, population=population)
-                if len(assoc) > 0:
-                    dfs.append(assoc)
-            except Exception as e:
-                logger.warning(f"associations failed for {gwas_id}: {e}")
 
         if not dfs:
             raise RuntimeError(f"No data retrieved for {gwas_id}")

@@ -73,7 +73,8 @@ async def validate_protocol(out: Path):
             for name in ['exposure','outcome']:
                 await call('import_summary_statistics', dict(common, path=str(fixture/f'{name}.csv'),
                     dataset_id=name, accession='SYNTHETIC-PROTOCOL-FIXTURE',
-                    source_url='urn:causal-mcp:synthetic-fixture', genome_build='GRCh37', effect_scale='linear'))
+                    source_url='urn:causal-mcp:synthetic-fixture', genome_build='GRCh37', effect_scale='linear',
+                    data_mode='synthetic-demo', allow_demo=True))
             selected = await call('select_instruments', dict(common, exposure_gwas_id='exposure',
                                   clumping='distance', ld_clump_kb=500, steiger_filter=False))
             snps = [v['rsid'] for v in selected['instruments']]

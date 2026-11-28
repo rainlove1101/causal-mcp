@@ -281,9 +281,12 @@ def build_claims(mr_result: Dict[str, Any]) -> List[Claim]:
         ))
 
     source_context = mr_result.get("analysis_evidence", {}).get("context", {})
-    source_modes = [str(record.get("provenance", {}).get("data_mode", "unknown"))
+    from mr_analysis_mcp.data.source_metadata import declared_provenance_mode, is_synthetic_mode
+    source_modes = [declared_provenance_mode(record.get("provenance", {}))
                     for record in source_context.get("data_provenance", {}).values()]
-    if any("synthetic" in mode.lower() or "demo" in mode.lower() for mode in source_modes):
+    if any(is_synthetic_mode(mode) for mode in source_modes):
+        for claim in claims:
+            claim.limitations = [lim for lim in claim.limitations if 'Results generalise only to populations' not in lim]
         primary = next((c for c in claims if c.claim_id == "primary_effect"), None)
         if primary is not None:
             primary.evidence_fields["input_data_mode"] = "synthetic-demo"

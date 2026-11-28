@@ -382,6 +382,7 @@ async def handle_fetch_gwas(arguments: Dict) -> List[TextContent]:
     provenance.setdefault('dataset_id', gwas_id)
     data.attrs['retrieval'] = {'kind': retrieval_kind, 'description': source_note,
                                'requested_dataset_id': gwas_id,
+                               'query': deepcopy(data.attrs.get('retrieval_query', {})),
                                'identity_certified': False}
     if retrieval_kind == 'opengwas-client':
         gwas_cache.save_gwas_data(gwas_id, data, {})
@@ -1764,6 +1765,8 @@ async def list_tools() -> List[Tool]:
             "source_url": {"type": "string", "minLength": 1},
             "genome_build": {"type": "string", "enum": ["GRCh37", "GRCh38"]},
             "effect_scale": {"type": "string", "enum": ["linear", "log_odds", "log_rate"]},
+            "data_mode": {"type": "string", "description": "Declared input origin; unknown by default. Synthetic/demo/simulation inputs require allow_demo=true."},
+            "allow_demo": {"type": "boolean", "default": False},
             "column_map": {"type": "object", "additionalProperties": {"type": "string"}}
         }, "required": ["path", "dataset_id", "accession", "source_url", "genome_build", "effect_scale"]}))
     for tool in tools:

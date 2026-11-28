@@ -1,4 +1,4 @@
-# Causal-MCP 0.1.13
+# Causal-MCP 0.1.14
 
 Causal-MCP exposes 24 MR/QTL tools through the Model Context Protocol over stdio. The optional browser interface exposes a smaller subset through a separate HTTP adapter.
 
@@ -13,7 +13,11 @@ python -m pytest tests -q
 python benchmark/scripts/validate_mcp_protocol.py revision/v8/offline_run
 ```
 
-Current local validation: 329 regression tests; 15 synthetic stdio calls with 9 checks; 128 computed reporting cases with 7 invariants. These are software checks, not live-agent or biological validation. Frozen numerical comparisons, simulations and molecular results retain their recorded earlier versions; statistical estimation, harmonization, instrument selection and colocalization functions are unchanged by this release. See [the reproduction guide](mr_platform/revision/v5/REPRODUCING.md).
+Current local validation: 353 regression tests; 15 synthetic stdio calls with 9 checks; 128 computed reporting cases with 7 invariants. These are software checks, not live-agent or biological validation. Frozen numerical comparisons, simulations and molecular results retain their recorded earlier versions; estimator, harmonization and colocalization functions are unchanged. Final retained-instrument F summaries are corrected; this does not change the retained variant sets in the frozen runs. See [the reproduction guide](mr_platform/revision/v5/REPRODUCING.md).
+
+Explicit SNP association requests preserve nonsignificant outcome associations and never substitute top hits after a failed association request. Cache identity covers complete variant sets, proxy/population options and discovery thresholds, with a new namespace that avoids reusing earlier query collisions. Twelve offline endpoint/cache/tool regressions cover these corrections. No live-service performance or availability benchmark is implied.
+
+Synthetic-source classification is shared across retrieval, local import and reporting, including simulation declarations and explicit synthetic accessions/URNs. Synthetic imports require explicit permission. File location is recorded separately from input origin; unknown origin stays unknown. Final F summaries describe retained instruments, with separate pre-filter fields.
 
 ## Browser subset
 
@@ -29,7 +33,7 @@ With Node.js 24, from `mr_platform`, run `node --experimental-strip-types revisi
 
 ## Evidence, figures and access
 
-[Current fixed release](https://github.com/rainlove1101/causal-mcp/releases/tag/v0.1.13). No DOI is assigned to this release. File manifests cover tracked release files and exclude the manifests themselves. Version 0.1.12-r1 remains a frozen scientific/release baseline; older snapshots remain in Git history.
+[Current fixed release](https://github.com/rainlove1101/causal-mcp/releases/tag/v0.1.14). No DOI is assigned to this release. File manifests cover tracked release files and exclude the manifests themselves. Version 0.1.12-r1 remains a frozen scientific/release baseline; older snapshots remain in Git history.
 
 The package includes source, tests, synthetic fixtures, frozen reference outputs, aggregate molecular context and reporting checks. Controlled original UKB-PPP associations, individual-level LD working files, credentials, full restricted-input transcripts, unpublished papers and private reviewer correspondence are excluded. Full molecular replay requires authorized original inputs. PCSK9 is a selected positive control, and primary IL6R is nonsignificant and pruning-sensitive. No new-target, prescribing, live-LLM or independent-human validation is claimed.
 

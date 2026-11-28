@@ -32,7 +32,7 @@ async def store_inputs_and_mr(folder,two_chromosomes=True):
     x,y=data(two_chromosomes)
     for key,frame in [('X',x),('Y',y)]:
         path=folder/f'{key}.csv';frame.to_csv(path,index=False)
-        await call('import_summary_statistics',dict(path=str(path),dataset_id=key,accession='SYNTHETIC',source_url='urn:test',genome_build='GRCh37',effect_scale='linear'))
+        await call('import_summary_statistics',dict(path=str(path),dataset_id=key,accession='SYNTHETIC',allow_demo=True,source_url='urn:test',genome_build='GRCh37',effect_scale='linear'))
     sid=(await call('create_session',{'study_title':'locus evidence'}))['session_id']
     selected=await call('select_instruments',dict(session_id=sid,exposure_gwas_id='X',clumping='distance',ld_clump_kb=1,steiger_filter=False))
     await call('run_mr',dict(session_id=sid,exposure_gwas_id='X',outcome_gwas_id='Y',instrument_snps=[f'a{i}' for i in range(5)],selection_id=selected['selection_id'],methods=['ivw']))
@@ -72,7 +72,7 @@ def test_same_locus_repeated_binding_preserves_identity_and_provenance(setup):
 def test_same_table_with_changed_scientific_metadata_cannot_bind_old_mr(setup,field,value):
     async def run():
         sid,args=await store_inputs_and_mr(setup)
-        imp=dict(path=str(setup/'Y.csv'),dataset_id='Y',accession='SYNTHETIC',source_url='urn:test',genome_build='GRCh37',effect_scale='linear');imp[field]=value
+        imp=dict(path=str(setup/'Y.csv'),dataset_id='Y',accession='SYNTHETIC',allow_demo=True,source_url='urn:test',genome_build='GRCh37',effect_scale='linear');imp[field]=value
         await call('import_summary_statistics',imp)
         await call('run_colocalization',dict(args,region={'chromosome':1,'start':1,'end':100000}),True)
         assert not server.sessions[sid].get('coloc_results')

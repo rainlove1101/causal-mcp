@@ -62,8 +62,9 @@ def render_report(session: dict, analysis_id: str, result: dict, *, language="en
     for key in ("primary_method", "primary_beta", "primary_se", "primary_pval", "primary_ci"):
         lines.append(f"| {key} | {result.get(key)} |")
     source_records = result.get("analysis_evidence", {}).get("context", {}).get("data_provenance", {})
-    modes = [str(record.get("provenance", {}).get("data_mode", "unknown")) for record in source_records.values()]
-    if any("synthetic" in mode.lower() or "demo" in mode.lower() for mode in modes):
+    from mr_analysis_mcp.data.source_metadata import declared_provenance_mode, is_synthetic_mode
+    modes = [declared_provenance_mode(record.get("provenance", {})) for record in source_records.values()]
+    if any(is_synthetic_mode(mode) for mode in modes):
         lines.insert(2, "**" + label("Synthetic/demo software check. These outputs provide no biological evidence.", "合成/演示数据软件检查。这些输出不提供生物学证据。") + "**\n")
     elif not modes or any(mode == "unknown" for mode in modes):
         lines.insert(2, "**" + label("Input origin is unknown; source identity has not been certified.", "输入来源未知；数据源身份尚未认证。") + "**\n")

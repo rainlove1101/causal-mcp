@@ -32,7 +32,7 @@ From `mr_platform`, `docker compose up --build -d` starts the HTTP adapter and b
 
 The reviewed analysis backend is version 0.1.12. Its source and tests are byte-identical to the fixed Supplementary Software 1 attachment (SHA-256 `4714312c719758538d5c61ecbbeb2735df80b685dc813a3401c8feb7ec8acba3`); this repository additionally includes the optional browser client and container packaging. The original attachment retains its preparation-time metadata. `mr_platform/publication_manifest.json` records current hashes and the mapping to that attachment.
 
-Earlier manuscript drafts, plans and software are preserved in Git history and branch `archive/pre-0.1.12-20261128`; they do not describe the current analysis. Older repository tags use historical release numbering. This release uses the Python package version 0.1.12. No DOI is assigned or claimed for this release.
+Earlier manuscript drafts, plans and software are preserved in Git history and branch `archive/pre-0.1.12-20261128`; they do not describe the current analysis. Older repository tags use historical release numbering. This release uses the Python package version 0.1.12. Packaging revision `v0.1.12-r1` fixes the source manifest to include only tracked release files; the original `v0.1.12` tag is preserved. The analysis source and tests are unchanged. No DOI is assigned or claimed for this release.
 
 ## Data and interpretation
 

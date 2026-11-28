@@ -5,5 +5,7 @@
   "repository_url": "https://github.com/rainlove1101/causal-mcp",
   "archive_doi": null,
   "fixed_attachment_sha256": "4714312c719758538d5c61ecbbeb2735df80b685dc813a3401c8feb7ec8acba3",
-  "backend_scope": "src and tests unchanged; browser/dependency-lock/container/CI packaging updated"
+  "backend_scope": "src and tests unchanged; browser/dependency-lock/container/CI packaging updated",
+  "packaging_revision": "v0.1.12-r1",
+  "manifest_correction": "Exclude untracked build/cache files; original tag preserved"
 }

@@ -6,7 +6,7 @@ license: MIT
 message: "Please cite the software release and the relevant data sources."
 type: software
 repository-code: https://github.com/rainlove1101/causal-mcp
-url: https://github.com/rainlove1101/causal-mcp/releases/tag/v0.1.12
+url: https://github.com/rainlove1101/causal-mcp/releases/tag/v0.1.12-r1
 authors:
   - family-names: PANG
     given-names: Yajun

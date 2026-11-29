@@ -1,4 +1,6 @@
-# Application 0.1.20, local candidate v0.1.20 and frozen scientific baselines
+# Application 0.1.20, published packaging v0.1.20-r1 and frozen scientific baselines
+
+The fixed source release is [v0.1.20-r1](https://github.com/rainlove1101/causal-mcp/releases/tag/v0.1.20-r1). Application code, tests and frontend assets are identical to v0.1.20, which remains available. The public website runs application 0.1.20. This documentation-only packaging change adds no scientific validation.
 
 Version 0.1.19 reconciles explicit, table-attribute and sidecar feature sample sizes and source-family declarations before replacing either QTL or GWAS state. Missing feature N stays unknown; resource-wide N is not substituted. Equivalent source names are normalized, while conflicting declarations fail. Coordinate-based QTL, instrument selection, local LD and regional coloc use normalized autosomes 1-22; X/Y/MT are explicitly unsupported. Previous origin, inference, acquisition and report-binding repairs are retained. Frozen scientific outputs keep their recorded versions; no new biological validation is claimed.
 

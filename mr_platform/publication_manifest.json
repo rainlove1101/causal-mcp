@@ -2,7 +2,7 @@
   "version": "0.1.20",
   "date": "2026-11-28",
   "repository": "https://github.com/rainlove1101/causal-mcp",
-  "tag": "v0.1.20",
+  "tag": "v0.1.20-r1",
   "scope": "All declared accession aliases independently participate in source-origin guards; conflicting real/synthetic declarations fail and known synthetic origin remains labeled through saved reports. Previous feature metadata, coordinates, inference, acquisition and report binding fixes retained.",
   "baseline_tag": "v0.1.12-r1",
   "backend_and_tests_identical_to_baseline": false,
@@ -11,7 +11,7 @@
   "files": {
     "FIXED_ATTACHMENT_FILE_MANIFEST_SHA256.json": "1d272eae98801fa81cfa36940f82e03714ade7654aeabbfae938b64a7f20b8c5",
     "LICENSE": "2f6dfa73501a5ec0b7f3fa8722f0187bef27b1e1f4b1b8c0316240f8a91c0ed7",
-    "README.md": "2e89f628e612be6009d57451d41ff19ed566c70fc50cedcf239445998c76ccdf",
+    "README.md": "28dd7e318e358276710c6d81d62de615d4f3ba6526db426103165ce96d0c24ae",
     "benchmark/results/frozen_inputs/pair_001.csv": "44e30b9a4c8425a4a8ad82a5871d7507c74c4812cc9cd839e30155f022514d12",
     "benchmark/results/frozen_inputs/pair_002.csv": "16937d2038a3c182da469bc2afceacb45bcf01f7c4bf163678333bb4187b5e7c",
     "benchmark/results/frozen_inputs/pair_003.csv": "aea1ac749b1ad8f56b54a82976dd50dc989e68738041da03352cfc8437274bde",
@@ -42,7 +42,7 @@
     "benchmark/tasks/live_agent_pilot.json": "b4d27c6752c12757b393c0dda0ef0d165581986f70c334be38621ae943bd7b6d",
     "compose.yaml": "d104fd1a95b6f1f6f8da07ad132ed76060bb2820d2763b54f40ead77f2379bc1",
     "docker/Dockerfile": "9bf22471427ccd0089fe0419bafeaec07dae5e8b8138d344e749b9e2da11883f",
-    "fixed_attachment_metadata.json": "7b5be04c55df8601e823a94c11647b42d8a29311bbca6e798598ef8cfc1b8274",
+    "fixed_attachment_metadata.json": "77c4aa13617ee6723764aaf41f06d05cd84f19b21573e6aac3fc3aa8565a2c38",
     "manuscript/evidence/archive_sourcev1/cross_ancestry_summary.csv": "d54fd304254b69252ffcd694ae439a51c4819277581a6ff601a6b231f3ae991d",
     "manuscript/evidence/archive_sourcev1/cross_ancestry_teacher_core_summary.csv": "1531e4912217d7b3572589c0663178be4d8046e6bfe76eaa756e9c809f3658fd",
     "manuscript/evidence/archive_sourcev2/cross_ancestry_summary.csv": "a44c37547433ab1f2551d2ef166e779523e5833c21b32db2b3a2067383067282",
@@ -110,7 +110,7 @@
     "manuscript/figures/figure4_molecular_sourcev5.png": "d4ab763aadf92404b6297938c6052845551208ea2692b47ea317d993041f20b0",
     "manuscript/figures/figure4_molecular_sourcev5.svg": "5a1cfe730eb780133f151a77a8a40f952ab97ea907be266d6e64d3ab02c57797",
     "pyproject.toml": "c0fc0e0a9e1b5ee4a573bac71b6dec8b18bc1863c699f8152cf632303d7a9ec0",
-    "release_metadata.json": "3045517cd69399f75ed9c52898b50618587c6c707ed1b9392cbee2d288b15472",
+    "release_metadata.json": "6dd5a63d5d3369156bc1a731752a3cfdcc0723481ca124b73d7e4bd84394ea94",
     "revision/v4/REPRODUCING.md": "255ea440fe88097cc9d8adbc01151e8f8392706acc19eea9c71c41902c179f71",
     "revision/v4/audit_reporting.py": "571e0439fda8331981cbf49593cefeaee08548f6482a1d37fd57e7cf9b0f142c",
     "revision/v4/compare_coloc.R": "0c08a717024d8311f93c1554e4ee26343d990ecd8dd58d6567a02a1094605066",
@@ -204,7 +204,7 @@
     "revision/v4/validate_molecular_stdio.py": "712c23864ef9c5a5e34466ae8d56c46a8d0ba13852a4bb9a7f33157eade5b4d8",
     "revision/v4/validate_raw_client.mjs": "cf8df94af0fef966b2cae4457a94cbf376f4189caf90a0e6b6e77fdc23bfc434",
     "revision/v4/verify_real_inputs.py": "1f4ee1f021453e8433dacfd1a489eea08d7eaec26418b1168afafe1c8a104ebc",
-    "revision/v5/REPRODUCING.md": "8511c4be18d49874fe1ec9d54862051feea2b81c89d8ab7da6ef79a8fa3a246f",
+    "revision/v5/REPRODUCING.md": "99c9b9a9563456a42534d82d7be9cc6477906167ce9d83509141031224b136af",
     "revision/v5/audit_reporting.py": "885af93c87a3e95b6e58d608da09a4136517d049491c48341a5be7a2b02ccc10",
     "revision/v5/collect_v0112_validation.py": "1435f41dd32f1048018e8963edbe312ec5f12091634e1885a37ef1f25f7d431e",
     "revision/v5/compare_coloc.R": "f2451417f4fe65c6094a55c72a5e14c6e33ac66f407a5f77e35abc3c01c0afcf",
@@ -451,7 +451,7 @@
     "web/tsconfig.json": "1a747422336892d5a8543d91c894ab2d96ececbd45330443bb03c8b180016e4c",
     "web/vite.config.ts": "2cd1cd086ba5b097a75a103748564ca331d3bb68e59e46cc4c8cf63c08656f29"
   },
-  "packaging_revision": "v0.1.20",
+  "packaging_revision": "v0.1.20-r1",
   "historical_module_hashes_0.1.14": {
     "engine/mr_methods.py": "b9af19a56a0133562568cf6d29fd00a122efc9692eca52db16478b2d1c330dbd",
     "engine/coloc.py": "c8e880d707e693562663b2cf65dd67a3246c30e9e9eab88b4b1059c2e0da3fd3",
@@ -501,9 +501,9 @@
   "changed_module_scope": "MR diagnostics/inference availability changed after 0.1.14; advanced target scoring was withdrawn. QTL metadata and coordinate paths changed in 0.1.19. Entire-code identity with 0.1.14 is not asserted. Version 0.1.20 additionally corrects accession-alias source classification; MR calculations are unchanged from the R-checked 0.1.17 module.",
   "publication_state_at_packaging": {
     "state": "local_candidate",
-    "packaging_tag": "v0.1.20",
-    "verified_public_tag": "v0.1.16",
-    "website_evidence_version": "0.1.16",
+    "packaging_tag": "v0.1.20-r1",
+    "verified_public_tag": "v0.1.20",
+    "website_evidence_version": "0.1.20",
     "snapshot_not_live_status_registry": true
   }
 }
